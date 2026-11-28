@@ -183,3 +183,11 @@
 - 前端页面未做（apps/web 仍健康检查页）；E2E at-03/04/06 待前端批次。
 - WP-P0-17 新生培养需先提计划变更（FR-15 与 FR-16 拆分）；`ATTENDANCE`/`RESULT` 导入 handler 仍未开放。
 - 队伍沟通（FR-19 的沟通记录）本期以通知承载，未建独立沟通表；公示范围（全校可见 vs 队内）待评审确认。
+
+**远端交付记录（2026-11-28）**
+
+- 本机 GCM 无上游凭据，设备码登录授权账号为 `lincx7`，对 `Chongchong-bugging/icpc-lab` 无写权限（push 403）。
+- 已按用户要求向上游发起权限请求：issue <https://github.com/Chongchong-bugging/icpc-lab/issues/7>（请求给 lincx7 加 collaborator write）。
+- 分支已推送至 fork `lincx7/icpc-lab`，跨仓库 PR：<https://github.com/Chongchong-bugging/icpc-lab/pull/8>（head `9d385d0`，base master）。
+- PR 的 CI 处于 `action_required`（首次 fork 贡献者需仓库所有者批准运行）；合并 master 与删除已合并分支待所有者授权或直接在 PR 合并。
+- 提交哈希：`2b4d669`（team）→ `1d9622c`（task+winter）→ `8ccc377`（attendance）→ `9d385d0`（docs）。

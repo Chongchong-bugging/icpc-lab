@@ -363,6 +363,8 @@ public class SeedRunner implements ApplicationRunner {
         seedRule("feedback.workdays", "3", "WARN", "反馈处理工作日", "DOM-12 / R-18");
         seedRule("selection.summary_workdays", "3", "WARN", "选拔结果汇总工作日", "DOM-12 / R-19");
         seedRule("exit.notice_workdays", "15", "BLOCK", "退会提前申请工作日", "DOM-12 / R-21");
+        seedRule("task.count_waived", "true", "WARN", "免做任务是否计入完成率（B3 可配口径）", "DOM-33 / FR-11");
+        seedRule("task.count_late", "true", "WARN", "逾期补做是否计入完成率（B3 可配口径）", "DOM-33 / DOM-13");
         seedRule("sim.weekly_min", "3", "WARN", "每周最少模拟赛次数", "DOM-12 / R-24");
         seedRule("absence.consecutive_limit", null, "MANUAL", "连续缺席上限（未确认）", "DOM-12 / DENY-04");
         seedRule("absence.three_times_window_days", null, "MANUAL", "三次缺勤统计窗口（未确认）", "DOM-12 / DENY-04");

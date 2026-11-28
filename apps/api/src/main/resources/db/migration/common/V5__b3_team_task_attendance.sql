@@ -56,3 +56,94 @@ create table team_member (
 create index idx_team_member_team on team_member (team_id, left_at);
 create index idx_team_member_person on team_member (person_id, left_at);
 
+-- 3) 任务（FR-10 / FR-11 / DOM-16 / DOM-33）。kind 区分周任务/个人/队伍/新生/寒假；target_type 决定下发对象。
+create table task (
+    id          uuid                     not null primary key,
+    plan_id     uuid,
+    kind        varchar(16)              not null default 'WEEKLY',
+    title       varchar(200)             not null,
+    description varchar(2000),
+    target_type varchar(16)              not null,
+    due_at      timestamp with time zone,
+    required    boolean                  not null default true,
+    active      boolean                  not null default true,
+    created_by  uuid,
+    updated_by  uuid,
+    created_at  timestamp with time zone not null default current_timestamp,
+    updated_at  timestamp with time zone not null default current_timestamp,
+    constraint ck_task_kind check (kind in ('WEEKLY', 'PERSONAL', 'TEAM', 'NEWBIE', 'WINTER')),
+    constraint ck_task_target check (target_type in ('PERSON', 'TEAM', 'GROUP')),
+    constraint fk_task_plan foreign key (plan_id) references training_plan (id) on delete restrict,
+    constraint fk_task_created_by foreign key (created_by) references person (id) on delete restrict,
+    constraint fk_task_updated_by foreign key (updated_by) references person (id) on delete restrict
+);
+
+create index idx_task_plan_kind on task (plan_id, kind, active);
+
+-- 4) 任务-题目（多算法周任务与三级下钻的数据基础，AT-03）。
+create table task_problem (
+    id         uuid                     not null primary key,
+    task_id    uuid                     not null,
+    problem_id uuid                     not null,
+    created_at timestamp with time zone not null default current_timestamp,
+    constraint uq_task_problem unique (task_id, problem_id),
+    constraint fk_tp_task foreign key (task_id) references task (id) on delete restrict,
+    constraint fk_tp_problem foreign key (problem_id) references problem (id) on delete restrict
+);
+
+create index idx_task_problem_problem on task_problem (problem_id);
+
+-- 5) 任务下发（FR-11：个人/团队差异化；同对象同任务唯一）。
+create table task_assignment (
+    id            uuid                     not null primary key,
+    task_id       uuid                     not null,
+    assignee_type varchar(16)              not null,
+    assignee_id   uuid                     not null,
+    status        varchar(16)              not null default 'ASSIGNED',
+    submitted_at  timestamp with time zone,
+    verified_at   timestamp with time zone,
+    verified_by   uuid,
+    note          varchar(1000),
+    created_by    uuid,
+    created_at    timestamp with time zone not null default current_timestamp,
+    updated_at    timestamp with time zone not null default current_timestamp,
+    constraint uq_task_assignee unique (task_id, assignee_type, assignee_id),
+    constraint ck_task_assignment_assignee check (assignee_type in ('PERSON', 'TEAM')),
+    constraint ck_task_assignment_status check (status in ('ASSIGNED', 'SUBMITTED', 'VERIFIED', 'WAIVED', 'CANCELLED')),
+    constraint fk_ta_task foreign key (task_id) references task (id) on delete restrict,
+    constraint fk_ta_verified_by foreign key (verified_by) references person (id) on delete restrict,
+    constraint fk_ta_created_by foreign key (created_by) references person (id) on delete restrict
+);
+
+create index idx_task_assignment_assignee on task_assignment (assignee_type, assignee_id, status);
+
+-- 6) 完成记录（DOM-16 原始/认定分离；DOM-30 按 (assignment, problem) 唯一去重）。
+-- raw_status 为原始提交事实；verified_status 为认定结论（null=待核实）；counted 仅在认定通过后置 true。
+create table task_completion (
+    id              uuid                     not null primary key,
+    assignment_id   uuid                     not null,
+    problem_id      uuid                     not null,
+    source          varchar(16)              not null default 'SELF',
+    raw_status      varchar(16)              not null default 'SUBMITTED',
+    verified_status varchar(16),
+    counted         boolean                  not null default false,
+    submitted_at    timestamp with time zone,
+    verified_at     timestamp with time zone,
+    created_at      timestamp with time zone not null default current_timestamp,
+    updated_at      timestamp with time zone not null default current_timestamp,
+    constraint uq_task_completion unique (assignment_id, problem_id),
+    constraint ck_task_completion_source check (source in ('SELF', 'IMPORT')),
+    constraint ck_task_completion_raw check (raw_status in ('SUBMITTED', 'LATE')),
+    constraint ck_task_completion_verified check (verified_status is null or verified_status in ('VERIFIED', 'REJECTED')),
+    constraint ck_task_completion_counted check (counted = false or verified_status = 'VERIFIED'),
+    constraint fk_tc_assignment foreign key (assignment_id) references task_assignment (id) on delete restrict,
+    constraint fk_tc_problem foreign key (problem_id) references problem (id) on delete restrict
+);
+
+create index idx_task_completion_problem on task_completion (problem_id, counted);
+
+-- 10) 寒假周任务（WP-P0-18 / FR-18 / BR-06）。复用 task.kind=WINTER + week_no；
+-- 周数读 rule_config.winter.weeks（默认 4）。(plan_id, week_no) 唯一保证周序号不重复（null 周序号不受限）。
+alter table task add column week_no integer;
+alter table task add constraint ck_task_week_no check (week_no is null or week_no >= 1);
+alter table task add constraint uq_task_plan_week unique (plan_id, week_no);

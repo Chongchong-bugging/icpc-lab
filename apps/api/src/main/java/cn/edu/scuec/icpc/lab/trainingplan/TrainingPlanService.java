@@ -380,7 +380,8 @@ public class TrainingPlanService {
         TrainingPlanVersion version = new TrainingPlanVersion();
         version.setPlanId(plan.getId());
         version.setVersionNo(plan.getCurrentVersion());
-        version.setSnapshot(plan.getContent());
+        // snapshot 列 NOT NULL：无内容计划以空对象快照兜底（B3 寒假模板发现 B2 遗留缺陷）。
+        version.setSnapshot(plan.getContent() == null ? "{}" : plan.getContent());
         version.setChangeSummary(summary.length() > 500 ? summary.substring(0, 500) : summary);
         version.setCreatedBy(currentUser.principal().personId());
         versions.save(version);

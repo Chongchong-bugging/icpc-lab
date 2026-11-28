@@ -31,7 +31,8 @@ class SeedIdempotencyTest extends ApiTestSupport {
         int departments = count("department");
 
         assertThat(roles).isEqualTo(11);
-        assertThat(rules).isEqualTo(21);
+        // B3 新增 task.count_waived / task.count_late 两个可配口径键（DOM-33），21 → 23。
+        assertThat(rules).isEqualTo(23);
         // 其他用例可能新增部门；种子最低保证 4 个参考部门
         assertThat(departments).isGreaterThanOrEqualTo(4);
 

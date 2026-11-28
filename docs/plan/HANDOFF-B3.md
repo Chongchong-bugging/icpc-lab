@@ -92,6 +92,8 @@ pnpm -C packages/shared exec tsc --noEmit
 7. **Jackson `non_null`**：空值字段不出现，测试用 `hasNonNull` 不要 `get(...)`。
 8. **审批 ≠ 生效 ≠ 公示**：B3 队伍是「审批通过 → `CONFIRMED`」，公示是另一个动作（写 `published_at` + 通知），测试覆盖两步。
 9. **泛型推断**：`List.of(new String[]{...})` 会编译失败，用 `List.<String[]>of(...)`（B2 的 `ProblemTest` 全部改过）。
+10. **H2 时间类型**（B3 新增）：`JdbcTemplate.queryForList` 对 `timestamp with time zone` 列返回 `OffsetDateTime`，强转 `java.sql.Timestamp` 会 500；用类型化 RowMapper `rs.getObject(col, OffsetDateTime.class)` 或 `rs.getTimestamp(col)`。
+11. **沙箱只读封印**（B3 新增）：DSH 沙箱会把上一个后台 job 写出的构建产物标记为只读，`mvn verify` 的 resources/jar 阶段报"拒绝访问/read-only"；构建前先复位 `apps/api/target` 内文件属性并整体删除。
 
 ## 7. 建议实施顺序（每步 `mvn verify`）
 

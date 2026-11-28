@@ -149,3 +149,37 @@
 - `ATTENDANCE`/`RESULT` 导入 handler 未开放（返回 400 `IMPORT_KIND_NOT_SUPPORTED`），待考勤/成绩模块（WP-P0-16/19）落地后接入。
 - FR-39 学习路线、FR-08 题单、FR-41 题目导入仍 deferred；B2 只提供无环校验与目录/题目基础数据。
 - `TEAM` 数据范围、前端题库/计划页面仍未实现。
+
+## 2026-11-28（B3：队伍 + 任务 + 考勤 + 寒假）
+
+**完成**
+
+- WP-P0-19 队伍：`V5__b3_team_task_attendance.sql` 建 `team`（赛季内队名唯一、5 态）与 `team_member`（区间 + `active_key` 可空唯一）；`ScopeGuard` 补 `canAccessTeam`/`teamIdsOf`/`hasGlobal`（TEAM 范围 SQL 层过滤，B1 遗留补齐）；`ApprovalService.permissionFor` 加 `TEAM → team:approve`；3 人规则读 `team.xcpc.size`（BLOCK）；建队自动授予队长 CAPTAIN（TEAM 范围）；调队 = 结束旧行 + 插新行；审批 ≠ 公示（publish 独立写 `published_at` + 通知）。
+- WP-P0-15 任务：`task`/`task_problem`/`task_assignment`/`task_completion` 四表；原始（`raw_status`）/认定（`verified_status`/`counted`）分离，DB check 保证 counted 仅在 VERIFIED；`(assignment, problem)` 唯一去重；完成率分母 0 → null，WAIVED/逾期口径读新增规则键 `task.count_waived`/`task.count_late`（WARN，种子 21→23）；个人/团队分列统计。
+- WP-P0-16 考勤：`attendance_session`/`attendance_record`/`attendance_amendment`；签到幂等（本人 SELF 模式重复返回原记录；工作人员代录重复 409）；修订先写 amendment（reason 必填 + 前后值）再改记录；三时长分列（planned/checked/self_reported）；close 只发 `ATTENDANCE_REVIEW` 通知，`manualPending=true`，绝不改会员状态。
+- WP-P0-18 寒假：`task.week_no` + `uq_task_plan_week`；`POST /tasks/winter-template` 按 `winter.weeks`（缺省 4）生成周任务，须绑定 WINTER 计划，重复 409；提交 note 承载答疑并通知核验人；完成率复用任务口径。
+- 修复 B2 遗留缺陷：`TrainingPlanService.writeVersion` 无内容计划 snapshot=null 违反 NOT NULL → 409；以 `{}` 兜底（WinterTest 发现，TrainingPlanTest 回归不受影响）。
+- 文档：PLAN v1.6、TRACEABILITY v1.4（§9 B3 条款对照）、B3-plan v1.1（§8 执行回写）、HANDOFF-B3 §6 补两条新坑。
+
+**决策**
+
+- 本批不做 WP-P0-17（FR-16 在 TRACEABILITY 为 P1 deferred，做会越界）；FR-15 移出 B3 批次表，待计划变更单独成批。
+- 已确认队伍调队后人数不符 → 回 DRAFT 重新确认（安全默认）；REJECT→REJECTED、RETURN→DRAFT 均可再提交。
+- 未新增权限码（保持 65）；新增 2 个规则键属 DOM-33 可配口径，`SeedIdempotencyTest` 计数 21→23 同步。
+- 环境：本机为 zip 导出工作区（无 .git），`git init` + fetch origin/master（7d5fe1c）恢复，工作树与远端一致；JDK 21 用 IDEA JBR 21.0.8、Maven 3.9.4（E:\IDEA）、本地仓库 `.cache/m2repo`（交接简报的 C:/Users/23627 路径本机不存在）。
+- 沙箱会把上一后台 job 的构建产物标记只读 → 每次 verify 前清理 `apps/api/target`。
+
+**验证**
+
+- 基线：`mvn -f apps/api/pom.xml verify` → 62 测试全绿（V1..V4）；`node scripts/check-permissions.mjs` → 65 个一致。
+- WP-19 后：71 测试全绿（TeamTest 9：3 人校验/审批公示/阵容留史/退回重提/禁自批/TEAM 范围/重名/队长校验/管理越权）。
+- WP-15 后：80 测试全绿（TaskTest 9：差异化下发/待核实不计分/去重/WAIVED 口径/逾期口径/分母 0/个人团队分列/越权/核验状态机）。首轮 4 例 500：H2 `queryForList` 对 timestamptz 返回 OffsetDateTime 强转 Timestamp 失败 → 改类型化 RowMapper（新坑已录 HANDOFF §6.10）。
+- WP-16/18 后：`mvn verify` → 92 测试全绿（AttendanceTest 7 + WinterTest 5）；权限码仍 65 一致；Flyway H2 应用 V1..V5。
+- 命令环境：`$env:JAVA_HOME='E:\IDEA\IntelliJ IDEA 2025.3\jbr'`；`$env:MAVEN_ARGS='-Dmaven.repo.local=<workspace>/.cache/m2repo'`。
+
+**遗留 / 下一步**
+
+- 待 H2.3 批评审确认 B3 gate：AT-03（待核实不计分/去重）、AT-04 寒假部分（周数/完成率）、AT-06 组队部分（3 人确认/阵容留史）、BR-03（低出勤只提醒）。
+- 前端页面未做（apps/web 仍健康检查页）；E2E at-03/04/06 待前端批次。
+- WP-P0-17 新生培养需先提计划变更（FR-15 与 FR-16 拆分）；`ATTENDANCE`/`RESULT` 导入 handler 仍未开放。
+- 队伍沟通（FR-19 的沟通记录）本期以通知承载，未建独立沟通表；公示范围（全校可见 vs 队内）待评审确认。

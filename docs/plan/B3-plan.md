@@ -1,6 +1,6 @@
 # B3 计划（队伍 + 任务 + 考勤 + 寒假）
 
-- **版本**：v1.0（2026-11-26，B3 计划，待新会话执行）
+- **版本**：v1.1（2026-11-28，B3 执行回写：实现默认口径与环境偏差见 §8）
 - **依据**：`docs/00-开发边界约束.md`（DOM-12/13/14/15/16/33/35、DATA-01/02/05/06/09、ENG-03/06/07）、`docs/plan/PLAN.md` §3 批次表 B3、`docs/plan/TRACEABILITY.md`。
 - **硬约束**：未确认阈值（`absence.*`、`attendance.min_rate`）一律 `MANUAL` → 只提示/人工待办，不阻断、不自动处罚（DOM-12 / DENY-04）。
 
@@ -92,3 +92,28 @@
 5. 考勤是否需要「请假」预审批流（默认请假只是 `LEAVE` 状态，不走审批）。
 6. 寒假周任务是否需要按周自动生成还是手工新建（默认提供模板生成接口，仍需人工触发）。
 7. WP-P0-17 新生培养是否本批不做（默认不做，见 §1）。
+
+## 8. 执行回写（2026-11-28，v1.1）
+
+**范围确认**：本批只做 WP-P0-19/15/16/18，未做 WP-P0-17（FR-16 仍 P1 deferred）；未新增权限码（保持 65）。
+
+**实现默认口径（§7 待确认项的落地默认，评审可改）**：
+
+1. 队伍按学期建队：`team.season_term_id` 设为 NOT NULL（必填）；`code` 可选，缺省自动生成 `T-xxxxxxxx`；队长缺省为创建人，指定他人时创建人同时以 MEMBER 入队；建队即授予队长 CAPTAIN 角色（TEAM 范围，scope_id=队伍）。
+2. 公示独立于审批：仅 CONFIRMED 且未公示过可 publish；重复公示 409 `TEAM_STATUS_INVALID`。
+3. 审批结论映射：APPROVE→CONFIRMED；REJECT→REJECTED；RETURN→DRAFT；DRAFT/REJECTED 均可修改后再提交。
+4. **已确认队伍调队后人数 ≠ `team.xcpc.size` → 自动回 DRAFT 重新走确认**（安全默认，避免"已确认 2 人队"违反 BR-13）；历史区间行不变（DOM-15），写 `team.reopen` 审计。队长不可移除（400 `TEAM_CAPTAIN_REQUIRED`）。
+5. 个人/团队分列统计，互不折算（§7.3 默认）；完成率按 assignment 级：WAIVED 计入时同时计分母与分子（视为完成）；逾期 = `submitted_at > due_at`，`task.count_late=false` 时逾期记录分子分母均剔除；CANCELLED 一律不计；周期过滤按 `task.due_at`（指定周期时无 due_at 的任务不计入）。
+6. `task.count_waived` / `task.count_late` 以 WARN + "true" 入种子（规则键 21→23，`SeedIdempotencyTest` 同步）；`RuleService` 口径不变。
+7. 提交允许空 problemIds（仅 note = 答疑/进度说明，FR-18）；核验 REJECT 后 assignment 回 ASSIGNED 补做，补做重提重置原完成行为待核实（保留原行，DOM-13）；同题重复提交不新增行（DOM-30）。
+8. 考勤 `/records` 双模式：本人签到（source=SELF，仅 PRESENT/LATE，幂等返回原记录）；工作人员代录需 GLOBAL `attendance:write`（任意状态，重复 409）。请假不走审批（§7.5 默认）。
+9. 场次 summary 需 GLOBAL `attendance:read`（聚合他人数据）；非 GLOBAL 的 records 查询 SQL 层只返回本人。close 时存在缺勤者 → 向 `attendance:write` 持有者发 `ATTENDANCE_REVIEW` 通知（只提醒）；`manualPending` = 三个未确认键任一非 BLOCK/空值。
+10. 寒假模板必须绑定 kind=WINTER 的计划（400 `WINTER_PLAN_REQUIRED`）；周数读 `winter.weeks`（缺省 4，上限 52 防误配）；`(plan_id, week_no)` DB 唯一，重复 409 `WINTER_WEEK_EXISTS`；可选 assigneeIds 一并下发；标题缺省"寒假第k周任务"。
+
+**环境偏差（本机与交接简报不同）**：
+
+- 工作区为 zip 导出（无 `.git`）：已 `git init` + fetch `origin/master`（7d5fe1c）恢复历史，工作树与远端完全一致后切分支。
+- 本机无 `C:/Users/23627/...` 路径：JDK 21 用 IDEA JBR 21.0.8（`E:\IDEA\IntelliJ IDEA 2025.3\jbr`），Maven 3.9.4（`E:\IDEA\apache-maven-3.9.4`），本地仓库用工作区内 `.cache/m2repo`。
+- DSH 沙箱会把上一个后台构建产物标记为只读 → 每次 `mvn verify` 前清理 `apps/api/target`（先复位属性再删除）。
+- **新坑（补 HANDOFF §6）**：H2 的 `queryForList` 对 `timestamp with time zone` 列返回 `OffsetDateTime` 而非 `java.sql.Timestamp`，强转即 500；用类型化 RowMapper（`rs.getObject(col, OffsetDateTime.class)`）。
+- V5 在分支内按 WP 顺序增量编写（未发布迁移，DATA-07 允许），合并前定稿；测试用 H2 内存库每次重放全部迁移。

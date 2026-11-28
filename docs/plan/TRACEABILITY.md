@@ -1,6 +1,6 @@
 # 需求追溯矩阵（TRACEABILITY）
 
-- **版本**：1.3（B2 算法目录/题目与标签/导入框架/训练计划回写，2026-11-26）
+- **版本**：1.4（B3 队伍/任务/考勤/寒假回写，2026-11-28）
 - **权威来源**：《需求规格说明书》FR-01..44、BR-01..21、NFR-01..08、AT-01..14
 - **维护规则**：每个 WP 合并前更新本表；`状态` 只能由验证人改为 `verified`；代码/测试列填仓库相对路径（GOV-04）。
 
@@ -28,16 +28,16 @@
 | FR-07 | P0 | 题目字段完整；同来源题号重复提示；多知识点 | WP-P0-12 | `problem/ProblemService.java`、`problem/Problem.java` | `problem/ProblemTest`（字段/重复 409） | implemented |
 | FR-08 | P1 | 题单/题解/资料归档并按对象分配，保留发布版本 | P1-题库 | — | — | deferred |
 | FR-09 | P0 | 学期/寒假/暑假计划；目标/频次/时长/负责人；审批发布 | WP-P0-14 | `trainingplan/TrainingPlanService.java`、`trainingplan/TrainingPlan.java` | `trainingplan/TrainingPlanTest` | implemented |
-| FR-10 | P0 | 个人规划与薄弱点任务；月度调整留前后版本 | WP-P0-15 | — | — | planned |
-| FR-11 | P0 | 观察/新生/非观察/队伍差异化任务；个人与团队不重复计分 | WP-P0-15 | — | — | planned |
-| FR-12 | P0 | 签到/请假/补录/完成/错题；修改留原因 | WP-P0-16 | — | — | planned |
+| FR-10 | P0 | 个人规划与薄弱点任务；月度调整留前后版本 | WP-P0-15 | `task/TaskService.java`、`task/Task.java`（PERSONAL/WEEKLY + task_problem） | `task/TaskTest` | implemented（月度调整版本化随计划版本复用，个人规划模板待前端） |
+| FR-11 | P0 | 观察/新生/非观察/队伍差异化任务；个人与团队不重复计分 | WP-P0-15 | `task/TaskService.java`（target_type 校验、assign、分列完成率） | `task/TaskTest.differentiatedAssignmentAndDuplicateRejected_FR11`、`personAndTeamCountedSeparately_FR11` | implemented |
+| FR-12 | P0 | 签到/请假/补录/完成/错题；修改留原因 | WP-P0-16 | `attendance/AttendanceService.java`、`attendance/AttendanceAmendment.java` | `attendance/AttendanceTest`（幂等/修订留因/三时长） | implemented（错题本随 P1 题库） |
 | FR-13 | P1 | 能力测评与雷达图；证据可追溯；缺数据标未评估 | P1-能力 | — | — | deferred |
 | FR-14 | P1 | 月度/学期考核、评优、提醒；绑定规则版本 | P1-考核 | — | — | deferred |
 | FR-15 | P0 | 新生课程/讲师/课件/录屏/签到/反馈/总结 | WP-P0-17 | — | — | planned |
 | FR-16 | P1 | 新生综合评价、拔高/普及分组、师徒互选；>3 阻断 | P1-培养 | — | — | deferred |
 | FR-17 | P1 | 新生选拔赛、潜力档案、进阶推荐 | P1-培养 | — | — | deferred |
-| FR-18 | P0 | 寒假按周任务；新生第一学期 4 周；提交/答疑/完成率 | WP-P0-18 | — | — | planned |
-| FR-19 | P0 | 组队/队长/沟通/审批/公示/调整；正式 3 人；阵容留史 | WP-P0-19 | — | — | planned |
+| FR-18 | P0 | 寒假按周任务；新生第一学期 4 周；提交/答疑/完成率 | WP-P0-18 | `task/TaskService.java`（winterTemplate、week_no）、V5 `uq_task_plan_week` | `task/WinterTest` | implemented |
+| FR-19 | P0 | 组队/队长/沟通/审批/公示/调整；正式 3 人；阵容留史 | WP-P0-19 | `team/TeamService.java`、`team/TeamMember.java`、`security/ScopeGuard.java`（TEAM） | `team/TeamTest` | implemented |
 | FR-20 | P1 | 团队分工、队长提醒、团队能力报告 | P1-团队 | — | — | deferred |
 | FR-21 | P0 | 暑训名单/队伍/多校/每日任务/周安排；区分年级 | WP-P0-20 | — | — | planned |
 | FR-22 | P1 | 模拟赛/赛前会/赛后复盘/规则检查清单 | P1-团队 | — | — | deferred |
@@ -70,17 +70,17 @@
 |---|---|---|---|---|
 | BR-01 | 按学期生成注册与考核记录，支持观察名单 | WP-P0-09 | 注册唯一 + 观察状态流转 | implemented |
 | BR-02 | 连续不合格次数未确认：只生成待审名单，保留决定 | WP-P0-09 | 未配置时不自动除名 | implemented（`RegistrationService` 只记录结论，不改生命周期） |
-| BR-03 | 三次缺勤/出勤率 50% 未确认：只提醒 + 人工审议 | WP-P0-16 | 低出勤提醒不改变资格 | planned |
+| BR-03 | 三次缺勤/出勤率 50% 未确认：只提醒 + 人工审议 | WP-P0-16 | 低出勤提醒不改变资格 | implemented（`AttendanceService.closeSession` 只发 ATTENDANCE_REVIEW 通知；summary `manualPending=true`；`AttendanceTest.lowAttendanceOnlyRemindsAndNeverChangesMembership_BR03` 断言 lifecycle 不变） |
 | BR-04 | 集训队退出提前 15 个工作日校验，审批链可配置 | WP-P0-10 | 不足 15 日阻断提交并说明 | implemented（`validateExitNotice`；普通会员不阻断） |
 | BR-05 | 开学 2 周内完成计划，按业务日历计算 | WP-P0-14 | `plan.submit_deadline_weeks`=2（BLOCK）：超期提交 400 PLAN_SUBMIT_DEADLINE_PASSED | implemented（节假日/调休日历待 P0-24） |
-| BR-06 | 培训 ≥8 次、每次 ≥90 分钟；寒假 4 周；第二学期 12 周 | WP-P0-17/18 | 次数与时长分别统计 | planned |
+| BR-06 | 培训 ≥8 次、每次 ≥90 分钟；寒假 4 周；第二学期 12 周 | WP-P0-17/18 | 次数与时长分别统计 | implemented（寒假部分：`winter.weeks` 可配，`WinterTest.weeksFollowRuleConfig_BR06`；培训次数/时长统计与 12 周模板待 WP-17） |
 | BR-07 | 培训结束 3 个工作日内反馈/总结提醒 | WP-P0-17 | 到期提醒 + 逾期状态 | planned |
 | BR-08 | 拔高组约 15 人，允许说明调整原因 | WP-P0-17 | 规模提示不阻断 | planned |
 | BR-09 | 师傅 ≤3 人阻断；普及 5–7 人仅提示 | WP-P0-17 | 第 4 人阻断；4/8 人提示 | planned |
 | BR-10 | 指导小组 2–3 名干事，可多人指导 | WP-P0-17 | 多人指导关系有效 | planned |
 | BR-11 | 选拔赛 3 个工作日内排名与总结 | WP-P0-17 | 成绩/总结分别计时 | planned |
 | BR-12 | 大一暑假前能力测评；每月复盘 | P1-能力 | 名单与月度任务生成 | deferred |
-| BR-13 | XCPC 正式队 3 人；草稿可不满员 | WP-P0-19 | 2 人确认失败、3 人成功 | planned |
+| BR-13 | XCPC 正式队 3 人；草稿可不满员 | WP-P0-19 | 2 人确认失败、3 人成功 | implemented（`TeamService.assertConfirmedSize` 读 `team.xcpc.size` BLOCK；`TeamTest.draftAllowsTwoButSubmitRequiresThree_BR13`） |
 | BR-14 | 暑训周一至周六，周日休；周六下午集体活动 | WP-P0-20 | 日历模板生成正确 | planned |
 | BR-15 | 高年级多校、新生可只牛客；混合队待确认 | WP-P0-20 | 按阶段校验报名 | planned |
 | BR-16 | 暑训起止由负责人确认，不预置日期 | WP-P0-20 | 空日期不允许发布 | planned |
@@ -96,10 +96,10 @@
 |---|---|---|---|---|---|
 | AT-01 | 竞赛类/综合管理类入会申请分别处理，学号不重复 | FR-02..04 | WP-P0-08 | e2e/at-01.spec.ts（服务端：`ApplicationFlowTest`） | in_progress |
 | AT-02 | 会员+任职+队长，任期结束后权限调整、历史保留 | FR-01/03/19 | WP-P0-06 | e2e/at-02.spec.ts（服务端：`OrgAssignmentTest`） | in_progress |
-| AT-03 | 多算法周任务 + 重复/待核实成绩；按三级下钻 | FR-06..12/37..44 | WP-P0-15 | e2e/at-03.spec.ts | planned |
-| AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17 | e2e/at-04.spec.ts | planned |
+| AT-03 | 多算法周任务 + 重复/待核实成绩；按三级下钻 | FR-06..12/37..44 | WP-P0-15 | e2e/at-03.spec.ts（服务端：`TaskTest` 待核实不计分/去重/口径可配） | in_progress（B3 服务端已交付） |
+| AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17/18 | e2e/at-04.spec.ts（服务端寒假部分：`WinterTest`） | in_progress（寒假部分已交付；新生培训待 WP-17） |
 | AT-05 | 第 4 名同期徒弟被阻断 | FR-16 | WP-P0-17 | e2e/at-05.spec.ts | planned |
-| AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19 | e2e/at-06.spec.ts | planned |
+| AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19 | e2e/at-06.spec.ts（服务端：`TeamTest` 3 人校验/审批公示/阵容留史） | in_progress（组队部分已交付；成绩阵容快照待 WP-P0-23） |
 | AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | e2e/at-07.spec.ts | planned |
 | AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | e2e/at-08.spec.ts | planned |
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
@@ -132,7 +132,7 @@
 | NFR | 8 | 8 | 0 | 0 | 0 |
 
 > P0 的 23 条 FR 与 GOV-001 §8 一致；P1/P2 在本表用 `deferred` 明确"未交付"，不得以 P0 验收宣称全量完成。
-> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。`verified` 仍为 0，须经 H2.2 人工评审与 AT 端到端后才可改为 `verified`。
+> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3 人工评审与 AT 端到端后才可改为 `verified`。
 ## 6. B0 基础设施条款对照（2026-11-26）
 
 | 条款 / 需求 | 落地位置 | 验证 | 状态 |
@@ -199,3 +199,34 @@
 3. `ATTENDANCE`/`RESULT` 两类导入仅登记 kind 枚举，暂无 handler，调用返回 400 `IMPORT_KIND_NOT_SUPPORTED`；`MEMBER` 已开放。
 4. `publish` 只改状态不写版本快照（内容未变，重复写会违反 `uq_training_plan_version`）；内容修订走 `POST /{id}/versions`。
 5. `DOM-22`（未审核题不进正式题单）随 P1 题单模型实现，B2 只保证停用题不进入默认列表。
+
+## 9. B3 条款对照（2026-11-28）
+
+| 条款 / 需求 | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| DOM-15 阵容历史不可改写 | `db/migration/common/V5__b3_team_task_attendance.sql`（`team_member` 区间 + `active_key` 可空唯一）、`team/TeamService.removeMember`（结束旧行 + 插新行，无 UPDATE 覆盖） | `TeamTest.memberAdjustmentEndsOldRowAndKeepsHistory_DOM15`（离队行 joined_at 不变、left_at 非空） | implemented |
+| DOM-12 / BR-13 阈值配置化 | `TeamService.confirmedSize` 只读 `rule_config.team.xcpc.size`（BLOCK）；MANUAL/空值不阻断 | `TeamTest.draftAllowsTwoButSubmitRequiresThree_BR13` | implemented |
+| DOM-04 / TECH-11 TEAM 数据范围 | `security/ScopeGuard.java`（`canAccessTeam`/`teamIdsOf`/`hasGlobal`）；`TeamService.list`、`TaskService.list/assignments/completionRate`、`AttendanceService.records` 均 SQL 层注入范围条件 | `TeamTest.teamListAndDetailScopedToOwnTeams_DOM04`、`TaskTest.taskWriteVerifyAndForeignSubmitForbidden_TECH11`、`AttendanceTest.attendanceWriteAmendAndSummaryRequirePermission_TECH11` | implemented |
+| DOM-16 原始/认定分离 | `task_completion.raw_status`（原始）与 `verified_status`/`counted`（认定）分列；`ck_task_completion_counted` DB 兜底 | `TaskTest.pendingVerificationNotCountedUntilVerified_DOM16`（待核实 rate=0，核验后 rate=1） | implemented |
+| DOM-30 去重计数 | `uq_task_completion(assignment_id, problem_id)`；重复提交不新增行；完成率 `count(distinct problem_id)` | `TaskTest.duplicateSubmissionAndCrossTaskDedup_DOM30`（跨任务同题仍计 1） | implemented |
+| DOM-33 完成率口径可配 | `task.count_waived`/`task.count_late`（WARN 种子键，21→23）；分母 0 → rate=null | `TaskTest.waivedInclusionFollowsRuleConfig_DOM33`、`lateInclusionFollowsRuleConfig_DOM33`、`zeroDenominatorReturnsNotApplicable_DOM33` | implemented |
+| DOM-14 / DOM-27 修订留因 | `attendance_amendment` 只追加（reason NOT NULL + check）；`AttendanceService.amend` 先写修订再改记录；审计前后值 | `AttendanceTest.amendRequiresReasonAndKeepsBeforeAfter_DOM14`（无原因 400、二次修订首条不改写） | implemented |
+| DOM-12 / DENY-04 低出勤只提醒 | `AttendanceService.closeSession` 只发 `ATTENDANCE_REVIEW` 通知；`manualPending()` 检测三个 MANUAL 键；不触碰 membership | `AttendanceTest.lowAttendanceOnlyRemindsAndNeverChangesMembership_BR03`（lifecycle 仍 PROBATION） | implemented |
+| DOM-35 三时长分列 | `attendance_session.planned_minutes`、`attendance_record.checked_minutes`、`self_reported_minutes`；summary 分列返回 | `AttendanceTest.threeDurationColumnsStaySeparate_DOM35`（150/120/100 互不替代） | implemented |
+| DOM-13 补交保留原截止 | `task.due_at` 不因补做改写；`raw_status=LATE` 标记逾期；被拒后重提重置原行为待核实 | `TaskTest.lateInclusionFollowsRuleConfig_DOM33`、`verifyRejectAndStatusGuards_DOM16` | implemented |
+| BR-06 / FR-18 寒假周模板 | `task.week_no` + `uq_task_plan_week(plan_id, week_no)`；`TaskService.winterTemplate` 读 `winter.weeks`（缺省 4） | `WinterTest.templateGeneratesConfiguredWeeks_BR06`、`weeksFollowRuleConfig_BR06`、`duplicateWeekRejected_WINTER_WEEK_EXISTS` | implemented |
+| I-07 禁自批（队伍） | `ApprovalService.permissionFor` 增加 `TEAM → team:approve`；`decide` 复用禁自批 | `TeamTest.selfApprovalDenied_I07` | implemented |
+| 审批 ≠ 公示 | `TeamService.publish` 独立接口：仅 CONFIRMED 且未公示；写 `published_at` + 通知队员 | `TeamTest.approveConfirmThenPublishSeparately_AT06` | implemented |
+| DATA-05 不变量双保险 | DB：`uq_team_season_name`、`uq_team_member_active`、`uq_task_assignee`、`uq_task_completion`、`uq_attendance_record`、`uq_task_plan_week`；服务：先校验后写 | 各测试 409 用例（TEAM_NAME_EXISTS / TEAM_MEMBER_EXISTS / TASK_ASSIGNMENT_EXISTS / ATTENDANCE_RECORD_EXISTS / WINTER_WEEK_EXISTS） | implemented |
+| DATA-06 / DATA-09 | V5 全 snake_case、新表含 created_at/updated_at（amendment/task_problem 只追加除外）；列表 size 截断 100；批量取 task_problem 防 N+1 | 迁移与实体对齐；`TeamTest`/`TaskTest` 分页断言 | implemented |
+| ENG-02 / ENG-03 | 复用 `GlobalExceptionHandler` 与 `PageResponse{items,page,size,total}` | 各测试 `$.code`/`$.size` 断言 | implemented |
+| TECH-09 权限码 | 未新增（仍 65）；复用 team/task/attendance 既有 11 个权限码 | `node scripts/check-permissions.mjs` → 65 个一致 | implemented |
+| B2 遗留缺陷修复 | `TrainingPlanService.writeVersion`：无内容计划 snapshot 以 `{}` 兜底（原 null 违反 NOT NULL → 409） | `WinterTest`（无内容 WINTER 计划创建成功）；`TrainingPlanTest` 7 例回归不受影响 | implemented |
+
+已知偏差（须在 H2.3 评审确认）：
+1. 已确认队伍调队后人数 ≠ 规则值 → 自动回 DRAFT 重新确认（安全默认，B3-plan §8.4）；历史区间行不受影响。
+2. 完成率周期过滤按 `task.due_at`；指定周期时无 due_at 的任务不计入（B3-plan §8.5）。
+3. 考勤 `/records` 为双模式接口（本人签到幂等 + 工作人员代录），`@PreAuthorize('attendance:read')` + 服务层区分；summary 需 GLOBAL（B3-plan §8.8/8.9）。
+4. 寒假模板必须绑定 WINTER 计划；`winter.weeks` 上限 52 防误配（B3-plan §8.10）。
+5. FR-15 新生培养未做（WP-P0-17 含 P1 deferred 的 FR-16，需先计划变更）；BR-06 的培训次数/时长统计与第二学期 12 周模板随 WP-17。
+6. 规则键 21→23（`task.count_waived`/`task.count_late`），`SeedIdempotencyTest` 计数同步；权限码不变。

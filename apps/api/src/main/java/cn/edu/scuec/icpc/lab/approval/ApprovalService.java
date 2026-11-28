@@ -17,6 +17,7 @@ import java.util.UUID;
 public class ApprovalService {
 
     public static final String MEMBERSHIP_APPLICATION = "MEMBERSHIP_APPLICATION";
+    public static final String TEAM = "TEAM";
 
     private final ApprovalInstanceRepository instanceRepository;
     private final ApprovalNodeRepository nodeRepository;
@@ -122,6 +123,9 @@ public class ApprovalService {
         }
         if ("TRAINING_PLAN".equals(bizType)) {
             return "plan:approve";
+        }
+        if (TEAM.equals(bizType)) {
+            return "team:approve";
         }
         return "approval:act";
     }

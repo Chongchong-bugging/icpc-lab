@@ -142,6 +142,78 @@ create table task_completion (
 
 create index idx_task_completion_problem on task_completion (problem_id, counted);
 
+-- 7) 训练场次（FR-12 / DOM-35）。planned_minutes 为计划时长，与签到时段/自报时长分列。
+create table attendance_session (
+    id              uuid                     not null primary key,
+    plan_id         uuid,
+    semester_id     uuid,
+    title           varchar(200)             not null,
+    start_at        timestamp with time zone not null,
+    end_at          timestamp with time zone not null,
+    planned_minutes integer                  not null,
+    location        varchar(200),
+    status          varchar(16)              not null default 'SCHEDULED',
+    created_by      uuid,
+    updated_by      uuid,
+    created_at      timestamp with time zone not null default current_timestamp,
+    updated_at      timestamp with time zone not null default current_timestamp,
+    constraint ck_attendance_session_status check (status in ('SCHEDULED', 'CLOSED')),
+    constraint ck_attendance_session_minutes check (planned_minutes > 0),
+    constraint ck_attendance_session_times check (end_at > start_at),
+    constraint fk_as_plan foreign key (plan_id) references training_plan (id) on delete restrict,
+    constraint fk_as_semester foreign key (semester_id) references semester (id) on delete restrict,
+    constraint fk_as_created_by foreign key (created_by) references person (id) on delete restrict,
+    constraint fk_as_updated_by foreign key (updated_by) references person (id) on delete restrict
+);
+
+create index idx_attendance_session_semester on attendance_session (semester_id, status);
+
+-- 8) 考勤记录（FR-12）。同人同场次唯一；签到幂等由唯一约束兜底。
+create table attendance_record (
+    id                    uuid                     not null primary key,
+    session_id            uuid                     not null,
+    person_id             uuid                     not null,
+    state                 varchar(16)              not null,
+    checked_in_at         timestamp with time zone,
+    checked_minutes       integer,
+    self_reported_minutes integer,
+    source                varchar(16)              not null default 'SELF',
+    note                  varchar(500),
+    created_by            uuid,
+    created_at            timestamp with time zone not null default current_timestamp,
+    updated_at            timestamp with time zone not null default current_timestamp,
+    constraint uq_attendance_record unique (session_id, person_id),
+    constraint ck_attendance_record_state check (state in ('PRESENT', 'LATE', 'LEAVE', 'ABSENT')),
+    constraint ck_attendance_record_source check (source in ('SELF', 'MANUAL', 'IMPORT')),
+    constraint ck_attendance_record_minutes check (
+        (checked_minutes is null or checked_minutes >= 0)
+        and (self_reported_minutes is null or self_reported_minutes >= 0)),
+    constraint fk_ar_session foreign key (session_id) references attendance_session (id) on delete restrict,
+    constraint fk_ar_person foreign key (person_id) references person (id) on delete restrict,
+    constraint fk_ar_created_by foreign key (created_by) references person (id) on delete restrict
+);
+
+create index idx_attendance_record_person on attendance_record (person_id, state);
+
+-- 9) 考勤修订（DOM-14 / DOM-27）。只追加：先写修订（原因 + 前后值）再改记录；无更新/删除入口。
+create table attendance_amendment (
+    id                      uuid                     not null primary key,
+    record_id               uuid                     not null,
+    before_state            varchar(16)              not null,
+    after_state             varchar(16)              not null,
+    before_checked_minutes  integer,
+    after_checked_minutes   integer,
+    reason                  varchar(500)             not null,
+    amended_by              uuid                     not null,
+    amended_at              timestamp with time zone not null default current_timestamp,
+    created_at              timestamp with time zone not null default current_timestamp,
+    constraint ck_attendance_amendment_reason check (length(reason) > 0),
+    constraint fk_aa_record foreign key (record_id) references attendance_record (id) on delete restrict,
+    constraint fk_aa_person foreign key (amended_by) references person (id) on delete restrict
+);
+
+create index idx_attendance_amendment_record on attendance_amendment (record_id, amended_at);
+
 -- 10) 寒假周任务（WP-P0-18 / FR-18 / BR-06）。复用 task.kind=WINTER + week_no；
 -- 周数读 rule_config.winter.weeks（默认 4）。(plan_id, week_no) 唯一保证周序号不重复（null 周序号不受限）。
 alter table task add column week_no integer;

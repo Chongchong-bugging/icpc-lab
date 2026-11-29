@@ -48,7 +48,7 @@
 | FR-27 | P1 | 内部排序/名额/选择；公式未定只能人工 | P1-排序 | — | — | deferred |
 | FR-28 | P1 | 正赛备战/每周模拟/赛站资料/成绩奖项总结 | P1-备战 | — | — | deferred |
 | FR-29 | P0 | 审批待办/通知/提醒/结果/归档；退回可重提 | WP-P0-24 | `approval/ApprovalService.java`、`notification/NotificationService.java` | `application/ApplicationFlowTest`（待办/退回重提/通知） | implemented |
-| FR-30 | P0 | 按学期/年级/状态/部门/队伍统计与导出；同权限+审计 | WP-P0-25 | — | — | planned |
+| FR-30 | P0 | 按学期/年级/状态/部门/队伍统计与导出；同权限+审计 | WP-P0-25 | `export/ExportService.java`、`export/ExportController.java`、`V8__b4_export.sql` | `ExportTest` 6 例 | implemented |
 | FR-31 | P2 | 财务账簿/凭证/报销/双审批/公示 | P2-财务 | — | — | deferred |
 | FR-32 | P2 | 资产台账/保管/维护/盘点/交接 | P2-资产 | — | — | deferred |
 | FR-33 | P2 | 对外活动策划/审核/校方批准/总结 | P2-活动 | — | — | deferred |
@@ -105,7 +105,7 @@
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | e2e/at-10.spec.ts（服务端：`ExitFlowTest`、`RegistrationTest`） | in_progress |
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | e2e/at-11.spec.ts（B0 服务端负向：AuthorizationTest / FileAccessTest） | in_progress |
-| AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30 | WP-P0-25 | e2e/at-12.spec.ts（服务端：`AttendanceTest` 修订、`ResultTest.importIsValidatedFirstThenIdempotent`、B0 `AuditAndRuleTest`；导出待 WP-25） | in_progress（考勤修订与成绩导入已交付） |
+| AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30 | WP-P0-25 | e2e/at-12.spec.ts（服务端：`AttendanceTest` 修订、`ResultTest.importIsValidatedFirstThenIdempotent`、`ExportTest.downloadBeforeApprovalIsRejectedThenGeneratesSignedCsv_DATA12`、B0 `AuditAndRuleTest`；前端 e2e 待前端批次） | in_progress（考勤修订、成绩导入、导出链路服务端已交付） |
 | AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | FR-37..42 | WP-P0-11/12/13 | e2e/at-13.spec.ts（服务端：`CategoryTest`/`ProblemTest`/`ImportTest`） | in_progress（B2 服务端已交付） |
 | AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | FR-43/44 | P1-统计 | e2e/at-14.spec.ts | deferred |
 
@@ -132,7 +132,7 @@
 | NFR | 8 | 8 | 0 | 0 | 0 |
 
 > P0 的 23 条 FR 与 GOV-001 §8 一致；P1/P2 在本表用 `deferred` 明确"未交付"，不得以 P0 验收宣称全量完成。
-> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）、FR-23（WP-21 校赛成绩发布/修订留痕/奖项统计；名单导出待 WP-25）、FR-26（WP-23 赛季视图 + 每场报名快照 + 成绩证据）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
+> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）、FR-23（WP-21 校赛成绩发布/修订留痕/奖项统计；名单导出待 WP-25）、FR-26（WP-23 赛季视图 + 每场报名快照 + 成绩证据）、FR-30（WP-25 报表导出申请/审批/下载、同源范围过滤与审计）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
 ## 6. B0 基础设施条款对照（2026-11-26）
 
 | 条款 / 需求 | 落地位置 | 验证 | 状态 |
@@ -303,3 +303,17 @@
 
 1. **Q-B4-11**：XCPC 队伍人数规则若在赛季中调整（如从 3 改 4），已报名队伍的旧快照不重算；当前策略是「旧版本不动、重报生成新版本」，如需强制重报需额外动作。
 2. **Q-B4-12**：Q-08 的赛站选择顺序/交叉排序未确认，赛季视图只汇总场次与状态，不提供自动出线计算；确认后在 `season()` 增 `advance` 字段与审批。
+### WP-P0-25 报表与导出（追加 2026-11-29）
+
+| 条款 / 需求 | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| FR-30 统计与导出 | `GET /api/v1/exports/catalog`（4 个数据集：成员/队伍/考勤/成绩）、`POST /api/v1/exports` 申请、`GET /{id}/download` 下载（APPROVED 惰性生成 CSV） | `ExportTest.catalogListsReportsAndValidatesRequests_DATA13`（SECRET/XLSX/伪造 scope 400、无权限 403）、`downloadBeforeApprovalIsRejectedThenGeneratesSignedCsv_DATA12` | implemented |
+| DATA-12 导出授权与审计 | 申请 `export:request`、审批 `export:approve`、下载 `export:download` 三权分离；`audit_log` 记 `export.request/approve/generate/download/fail`（含类型、筛选、行数） | `ExportTest.requesterCannotApproveOwnExport_I07`、`rejectRequiresReasonAndBlocksDownload` | implemented |
+| DATA-13 导出与页面同源同权限 | `ExportService.request` 冻结 `scope_json`（GLOBAL 或 personId），生成时按同一 SQL 范围子句追加过滤，客户端不可注入范围 | `ExportTest.scopedExportOnlyContainsOwnRows_TECH11`（SELF 申请仅 1 行）、`onlyRequesterOrGlobalDownloaderMayFetch`（他人 403） | implemented |
+| TECH-11 范围过滤进 SQL | 四个数据集均在 SQL 层追加 `person_id = ?` 或队伍子查询/所在队集合，分页接口同源 | 同上 `scopedExportOnlyContainsOwnRows_TECH11` | implemented |
+| TECH-09 权限码 | 未新增（仍 65）：导出三权沿用 `export:request/approve/download`，报表数据沿用 `report:read` | `node scripts/check-permissions.mjs` → 65 个一致；`RoutePermissionTest` | implemented |
+
+已知偏差（须在 H2.4 评审确认，登记为 Q-B4-13/14）：
+
+1. **Q-B4-13**：导出为「审批后首次下载时惰性生成」，未建后台线程轮询；接口语义按 `PENDING/APPROVED/COMPLETED/REJECTED/FAILED` 保留异步状态，后续可平滑替换为 `@Scheduled` worker。
+2. **Q-B4-14**：本地 Maven 仓库无 Apache POI，本期仅支持 CSV；`format=XLSX` 返回 400 `EXPORT_FORMAT_UNSUPPORTED`，需要 Excel 时再引入依赖并登记计划变更。

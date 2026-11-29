@@ -62,6 +62,44 @@ public class FileService {
         }
     }
 
+    /**
+     * 由服务端生成内容（如报表导出）落盘并登记元数据；归属当前登录人，审计与上传一致。
+     * 供 B4 WP-P0-25 导出使用：导出文件同样走 file_object + 签名下载（TECH-13 / DATA-12）。
+     */
+    @Transactional
+    public FileView storeGenerated(String originalName, String contentType, byte[] content,
+                                   String visibility, String objectType, UUID objectId) {
+        if (content == null || content.length == 0) {
+            throw ApiException.badRequest("EMPTY_FILE", "导出内容为空");
+        }
+        if (content.length > properties.maxSizeBytes()) {
+            throw ApiException.badRequest("FILE_TOO_LARGE", "导出内容超过大小限制");
+        }
+        String normalizedVisibility = visibility == null ? FileObject.PRIVATE : visibility.toUpperCase(Locale.ROOT);
+        AccountPrincipal principal = currentUser.principal();
+        String storedName = UUID.randomUUID() + extension(originalName);
+        Path target = resolve(storedName);
+        String sha256 = writeWithDigest(content, target);
+
+        FileObject object = new FileObject();
+        object.setOwnerPersonId(principal.personId());
+        object.setOriginalName(originalName(originalName));
+        object.setStoredName(storedName);
+        object.setContentType(contentType);
+        object.setSizeBytes((long) content.length);
+        object.setSha256(sha256);
+        object.setVisibility(normalizedVisibility);
+        object.setObjectType(objectType);
+        object.setObjectId(objectId);
+        repository.saveAndFlush(object);
+        auditService.record("file.generate", "file_object", object.getId(), null,
+                new FileView(object.getId(), object.getOriginalName(), object.getContentType(),
+                        object.getSizeBytes(), object.getSha256(), object.getVisibility(),
+                        object.getObjectType(), object.getObjectId(), object.getCreatedAt(), null).toAudit(),
+                null);
+        return view(object);
+    }
+
     @Transactional
     public FileView store(MultipartFile file, String visibility, String objectType, UUID objectId) {
         if (file == null || file.isEmpty()) {
@@ -188,6 +226,21 @@ public class FileService {
             throw ApiException.badRequest("INVALID_STORAGE_NAME", "非法的存储名");
         }
         return path;
+    }
+
+    private String writeWithDigest(byte[] content, Path target) {
+        try {
+            Files.write(target, content);
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(content));
+        } catch (IOException | java.security.NoSuchAlgorithmException ex) {
+            try {
+                Files.deleteIfExists(target);
+            } catch (IOException ignored) {
+                // 清理失败不掩盖原始错误
+            }
+            throw new IllegalStateException("附件写入失败", ex);
+        }
     }
 
     private String copyWithDigest(MultipartFile file, Path target) {

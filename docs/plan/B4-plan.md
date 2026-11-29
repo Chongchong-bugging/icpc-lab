@@ -1,6 +1,6 @@
 # B4 执行计划：竞赛 / 报名 / 暑训 / 报表导出（P0 收口）
 
-- 版本：v1.4（2026-11-29；WP-P0-22、WP-P0-20、WP-P0-21、WP-P0-23 已交付，待 H2.4）
+- 版本：v1.5（2026-11-29；WP-P0-22、WP-P0-20、WP-P0-21、WP-P0-23、WP-P0-25 全部已交付，待 H2.4）
 - 前置：H2.3 评审通过（`docs/plan/REVIEW-H2.3.md`），B3 转 `verified`
 - 覆盖需求：FR-21、FR-23、FR-24、FR-26、FR-30；BR-13、BR-14、BR-15、BR-16；AT-06（服务端部分）、AT-07、AT-08、AT-12
 - 覆盖工作包：WP-P0-20 暑训、WP-P0-21 校赛、WP-P0-22 非 XCPC 报名、WP-P0-23 XCPC 赛季与预选赛、WP-P0-25 统计与导出
@@ -80,9 +80,11 @@
 - 验收状态：同赛季多场预选、每场独立快照、成绩 + 证据、修订留史均由 `XcpcSeasonTest` 覆盖；AT-06 前端展示待前端批次。
 - 交付记录：`ContestService` 增 `season()`/`xcpcRequiredSize()`、`ContestController` 增赛季路由、`ContestResultService.assertEvidence()`；`XcpcSeasonTest` 5 例；全量 115 测试全绿、权限码 65、二次种子幂等。
 
-### WP-P0-25 统计与导出（FR-30 / AT-12 / DATA-12/13）
-- `report` 包：数据集 `members|teams|attendance|tasks|registrations|results`，全部先 SQL 过滤再导出（TECH-11）；导出申请 → 审批（`export:approve`，申请人不得自批）→ 异步生成 → 下载（`export:download` 单独授权）→ 审计含筛选条件/行数。
+### WP-P0-25 统计与导出（FR-30 / AT-12 / DATA-12/13）——✅ 已交付 2026-11-29，review
+- `report` 包：数据集 `members|teams|attendance|results`，全部先 SQL 过滤再导出（TECH-11）；导出申请 → 审批（`export:approve`，申请人不得自批）→ 惰性生成 → 下载（`export:download` 单独授权）→ 审计含筛选条件/行数。
 - 验收：AT-12 修订考勤、导入成绩、导出名单三条链路日志与回执完整；分页查询与导出结果同源同权限。
+- 实现：`V8__b4_export.sql`（`export_job`：状态 PENDING/APPROVED/REJECTED/COMPLETED/FAILED、`scope_json` 冻结范围、`file_id` 指向生成文件、行数/错误/时间戳）；`export/ExportService.java` + `export/ExportController.java`（catalog/申请/我的/审批/驳回/下载 8 路由）；`FileService.storeGenerated()` 生成 CSV 并落 `file_object`；CSV 带 BOM、CRLF、转义，按 `scope_json` 决定是否追加 `scopeClause()`（GLOBAL 不加，SELF 按 `personId` 过滤）。
+- 交付记录：`export` 包 2 类、`V8__b4_export.sql`、`ExportTest` 6 例；全量 121 测试全绿、权限码 65、二次种子幂等。仅支持 CSV（Q-B4-14），惰性生成（Q-B4-13）。
 
 ## 5. 门禁与回写
 

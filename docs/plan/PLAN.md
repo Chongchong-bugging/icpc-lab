@@ -1,7 +1,7 @@
 # 开发计划（PLAN）
 
-- **版本**：1.10（B3 转 verified；B4 执行中：WP-P0-22 竞赛共享核心、WP-P0-20 暑训日历、WP-P0-21 校赛成绩、WP-P0-23 XCPC 赛季与预选已交付）
-- **当前阶段**：G0 与 B0 均完成（H1、H2.0 于 2026-11-26 人工确认通过）；B1（FR-01..05 + FR-29）、B2（FR-06/07/09/37/38/40 + NFR-05）仍待 H2.1 / H2.2 批评审；B3（FR-10/11/12/18/19）已按 `docs/plan/REVIEW-H2.3.md` 逐条核验通过，转 `verified`。**B4 进行中**：WP-P0-22（竞赛共享核心 + 非 XCPC 报名，V6 + ContestTest 8 例）、WP-P0-20（暑训日历，V7 + SummerCalendarTest 5 例）、WP-P0-21（校赛成绩发布/修订留痕/奖项统计，ContestResultService + ResultTest 5 例）与 WP-P0-23（XCPC 赛季视图、三人在队校验、成绩证据校验，XcpcSeasonTest 5 例）代码与测试完成，待 H2.4；WP-P0-25 按 `docs/plan/B4-plan.md` 顺序跟进。**FR-15 新生培养未做**：WP-P0-17 含 P1 deferred 的 FR-16，需先走计划变更单独成批（见 B3-plan §1/§8）
+- **版本**：1.11（B3 转 verified；B4 五个工作包全部交付：WP-P0-22 竞赛共享核心、WP-P0-20 暑训日历、WP-P0-21 校赛成绩、WP-P0-23 XCPC 赛季与预选、WP-P0-25 报表导出，待 H2.4）
+- **当前阶段**：G0 与 B0 均完成（H1、H2.0 于 2026-11-26 人工确认通过）；B1（FR-01..05 + FR-29）、B2（FR-06/07/09/37/38/40 + NFR-05）仍待 H2.1 / H2.2 批评审；B3（FR-10/11/12/18/19）已按 `docs/plan/REVIEW-H2.3.md` 逐条核验通过，转 `verified`。**B4 进行中**：WP-P0-22（竞赛共享核心 + 非 XCPC 报名，V6 + ContestTest 8 例）、WP-P0-20（暑训日历，V7 + SummerCalendarTest 5 例）、WP-P0-21（校赛成绩发布/修订留痕/奖项统计，ContestResultService + ResultTest 5 例）与 WP-P0-23（XCPC 赛季视图、三人在队校验、成绩证据校验，XcpcSeasonTest 5 例）、WP-P0-25（报表导出申请→审批→惰性生成→签名下载，V8 + ExportTest 6 例）代码与测试完成，待 H2.4；B4 批次验证与 H2.4 评审为下一步。**FR-15 新生培养未做**：WP-P0-17 含 P1 deferred 的 FR-16，需先走计划变更单独成批（见 B3-plan §1/§8）
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
 ## 1. 阶段与门禁
@@ -44,7 +44,7 @@
 | WP-P0-22 | 非 XCPC：赛事类型配置、个人/团队报名、截止 | 19 | FR-24 / AT-08（V6 + ContestTest 8 例） | review |
 | WP-P0-23 | XCPC：赛季/预选/报名/成绩/证据；成员快照 | 19 | FR-26 / BR-13（`/contest-seasons/{termId}`、三人规则、证据校验；XcpcSeasonTest 5 例） | review |
 | WP-P0-24 | 审批与通知：通用 N 级、待办、提醒、退回重提 | 04 | FR-29（ApprovalService + NotificationService） | review |
-| WP-P0-25 | 报表与导出：范围过滤、导出授权、审计 | 07 | FR-30 / AT-12 | proposed |
+| WP-P0-25 | 报表与导出：范围过滤、导出授权、审计 | 07 | FR-30 / AT-12 / DATA-12/13（ExportTest 6 例） | review |
 | WP-P0-26 | 权限回归与 AT 全量 E2E | 全部 | AT-01..08/10..13 | proposed |
 
 > P1/P2 的 WP 在进入对应阶段时按同样粒度拆分，不得提前实现（SCOPE 红线）。
@@ -117,5 +117,6 @@
 | 2026-11-29 | 1.8 | WP-P0-20 交付（V7 暑训日历 + 名单复用报名域 gradeBand，SummerCalendarTest 5 例，BR-14/16、AT-07 后端通过；全量 105 测试），→ review，待 H2.4 |
 | 2026-11-29 | 1.9 | WP-P0-21 交付（成绩 DRAFT→PUBLISHED 发布、正式成绩修订留前后值与原因、导入先校验后写且幂等、DOM-34 奖项去重/人次、Q-08 人工名次；ResultTest 5 例；全量 110 测试），→ review，待 H2.4 |
 | 2026-11-29 | 1.10 | WP-P0-23 交付（赛季视图 `/contest-seasons/{termId}`、XCPC 队伍人数取 `team.xcpc.size`、每场报名独立快照、成绩证据必须已上传；XcpcSeasonTest 5 例；全量 115 测试），→ review，待 H2.4 |
+| 2026-11-29 | 1.11 | WP-P0-25 交付（`V8__b4_export.sql`、`export` 包申请/审批/驳回/下载、`scope_json` 服务端冻结、CSV 同源范围过滤、惰性生成；ExportTest 6 例；全量 121 测试），B4 五个 WP 全部 → review，待 H2.4 与 B4 批次验收 |
 
 

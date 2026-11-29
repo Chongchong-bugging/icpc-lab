@@ -293,3 +293,15 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 - **验证**：全量 `mvn -f apps/api/pom.xml -B verify` → 115 测试全绿；`node scripts/check-permissions.mjs` → 65 个一致（无新增权限码）；二次种子幂等不变。
 - **缺陷与决策**：①测试初版未显式 `{"teamConfirmed":false}`，先命中「队伍尚未确认」而非人数校验 → 在测试中显式声明；②快照成员 JSON 字段是 `personName`（非 `name`），断言按实际字段；③赛季中调整人数规则不重算旧快照（Q-B4-11）；④Q-08 出线/交叉排序未确认（Q-B4-12），不做自动计算。
 - **遗留**：H2.4 评审确认 Q-B4-11/12；AT-06 前端展示待前端批次；报表导出 WP-P0-25 待做。
+## 2026-11-29（B4 WP-25：报表导出申请/审批/下载）
+
+- **计划**：B4-plan §WP-P0-25（FR-30 / AT-12 / DATA-12 / DATA-13 / TECH-11）；沿用 `export:request/approve/download` 三权分离，申请人不得自批；导出与页面同源同权限同 SQL 过滤（TECH-11）。
+- **执行**：
+  - `V8__b4_export.sql`：`export_job`（`job_type/format/filters_json/scope_json/status/requested_by/approved_by/reject_reason/row_count/file_id/error_message/finished_at` + 状态/格式/驳回原因/行数 CHECK + 请求人/审批人/文件 FK + 两个索引）。
+  - `file/FileService.storeGenerated(...)`：生成时落盘（SHA-256 摘要）并写 `file_object`（`saveAndFlush`，保证同一事务内后续 FK 可见）。
+  - `export/ExportService.java`：`request`（`report:read`，冻结 `scope_json`：GLOBAL 或 personId）、`approve`/`reject`（`export:approve` + 禁自批）、`download`（`export:download`，非申请人且非全局下载 403；APPROVED 时惰性 `generate`）、`generate`（CSV：BOM/CRLF/转义，按 `scope_json` 追加 `scopeClause()`，ATTENDANCE 支持 `from/to`）、`catalog/mine/list/view`；审计 `export.request/approve/generate/download/fail`。
+  - `export/ExportController.java`：`/api/v1/exports` 8 路由，每方法 `@PreAuthorize`。
+  - 测试 `ExportTest` 6 例：目录与参数校验（DATA-13）、禁自批（I-07）、未批不可下载 + 签名 CSV（DATA-12）、SELF 范围只含本人行（TECH-11）、驳回需原因、仅申请人/全局下载者可取。
+- **验证**：全量 `mvn -f apps/api/pom.xml -B verify` → 121 测试全绿；`node scripts/check-permissions.mjs` → 65 个一致（无新增权限码）。
+- **缺陷与决策**：①`becomeMember` 创建的账号 scope=SELF，`requireGlobal` 接口不可用 → 申请/下载用 OFFICE 成员，自批判定改用 PRESIDENT 自请求；②`List.of(...)` 对 `department/grade` 为 null 的行抛 NPE → 改 `Arrays.asList`；③`fileService.storeGenerated` 的 JPA `save` 未 flush，随后 JDBC `update export_job set file_id=?` 触发 `fk_export_job_file` 违反 → 改 `saveAndFlush`；④本地无 POI，仅 CSV（Q-B4-14）；⑤惰性生成而非后台线程（Q-B4-13）。
+- **遗留**：H2.4 评审确认 Q-B4-13/14；AT-12 前端 e2e 待前端批次；B4 全部交付后进入批次验收。

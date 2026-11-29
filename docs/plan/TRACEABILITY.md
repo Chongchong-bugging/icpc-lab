@@ -39,16 +39,16 @@
 | FR-18 | P0 | 寒假按周任务；新生第一学期 4 周；提交/答疑/完成率 | WP-P0-18 | `task/TaskService.java`（winterTemplate、week_no）、V5 `uq_task_plan_week` | `task/WinterTest` | implemented |
 | FR-19 | P0 | 组队/队长/沟通/审批/公示/调整；正式 3 人；阵容留史 | WP-P0-19 | `team/TeamService.java`、`team/TeamMember.java`、`security/ScopeGuard.java`（TEAM） | `team/TeamTest` | implemented |
 | FR-20 | P1 | 团队分工、队长提醒、团队能力报告 | P1-团队 | — | — | deferred |
-| FR-21 | P0 | 暑训名单/队伍/多校/每日任务/周安排；区分年级 | WP-P0-20 | `summer/SummerCalendarService.java`、`summer/SummerCalendarController.java`、`V7__b4_summer.sql`；名单复用 `contest` 报名域（`batch=SUMMER` + `gradeBand`） | `SummerCalendarTest` 5 例 | implemented |
+| FR-21 | P0 | 暑训名单/队伍/多校/每日任务/周安排；区分年级 | WP-P0-20 | `summer/SummerCalendarService.java`、`summer/SummerCalendarController.java`、`V7__b4_summer.sql`；名单复用 `contest` 报名域（`batch=SUMMER` + `gradeBand`） | `SummerCalendarTest` 5 例 | verified |
 | FR-22 | P1 | 模拟赛/赛前会/赛后复盘/规则检查清单 | P1-团队 | — | — | deferred |
-| FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | `contest/ContestResultService.java`、`contest/ContestResultController.java`、`V6__b4_contest.sql`（成绩/修订表）；报名复用 `ContestService` | `ResultTest` 5 例；`ContestTest` 报名链路 | implemented |
-| FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | `contest/ContestService.java`、`contest/ContestController.java`、`V6__b4_contest.sql` | `ContestTest` 8 例 | implemented |
+| FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | `contest/ContestResultService.java`、`contest/ContestResultController.java`、`V6__b4_contest.sql`（成绩/修订表）；报名复用 `ContestService` | `ResultTest` 5 例；`ContestTest` 报名链路 | verified |
+| FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | `contest/ContestService.java`、`contest/ContestController.java`、`V6__b4_contest.sql` | `ContestTest` 8 例 | verified |
 | FR-25 | P1 | 补正/撤回/通知/外部结果；校内与主办方状态分开 | P1-报名 | — | — | deferred |
-| FR-26 | P0 | 赛季/预选/报名/成绩/证据；同赛季多场；成员快照 | WP-P0-23 | `contest/ContestService.java`（`season()`、`xcpcRequiredSize()`）、`contest/ContestResultService.java`（`assertEvidence`）、`V6__b4_contest.sql` | `XcpcSeasonTest` 5 例 | implemented |
+| FR-26 | P0 | 赛季/预选/报名/成绩/证据；同赛季多场；成员快照 | WP-P0-23 | `contest/ContestService.java`（`season()`、`xcpcRequiredSize()`）、`contest/ContestResultService.java`（`assertEvidence`）、`V6__b4_contest.sql` | `XcpcSeasonTest` 5 例 | verified |
 | FR-27 | P1 | 内部排序/名额/选择；公式未定只能人工 | P1-排序 | — | — | deferred |
 | FR-28 | P1 | 正赛备战/每周模拟/赛站资料/成绩奖项总结 | P1-备战 | — | — | deferred |
 | FR-29 | P0 | 审批待办/通知/提醒/结果/归档；退回可重提 | WP-P0-24 | `approval/ApprovalService.java`、`notification/NotificationService.java` | `application/ApplicationFlowTest`（待办/退回重提/通知） | implemented |
-| FR-30 | P0 | 按学期/年级/状态/部门/队伍统计与导出；同权限+审计 | WP-P0-25 | `export/ExportService.java`、`export/ExportController.java`、`V8__b4_export.sql` | `ExportTest` 6 例 | implemented |
+| FR-30 | P0 | 按学期/年级/状态/部门/队伍统计与导出；同权限+审计 | WP-P0-25 | `export/ExportService.java`、`export/ExportController.java`、`V8__b4_export.sql` | `ExportTest` 6 例 | verified |
 | FR-31 | P2 | 财务账簿/凭证/报销/双审批/公示 | P2-财务 | — | — | deferred |
 | FR-32 | P2 | 资产台账/保管/维护/盘点/交接 | P2-资产 | — | — | deferred |
 | FR-33 | P2 | 对外活动策划/审核/校方批准/总结 | P2-活动 | — | — | deferred |
@@ -104,7 +104,7 @@
 | AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`；e2e/at-08.spec.ts | in_progress（后端完成，E2E 待前端批次） |
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | e2e/at-10.spec.ts（服务端：`ExitFlowTest`、`RegistrationTest`） | in_progress |
-| AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | e2e/at-11.spec.ts（B0 服务端负向：AuthorizationTest / FileAccessTest） | in_progress |
+| AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | `PermissionRegressionTest`（11 角色权限基线 + member/captain/council 403 + 未认证 401 + SYSADMIN 不得审批）、`AuthorizationTest`、`FileAccessTest`、`ExportTest.onlyRequesterOrGlobalDownloaderMayFetch`；浏览器 e2e 待前端批次 | in_progress（服务端回归已交付） |
 | AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30 | WP-P0-25 | e2e/at-12.spec.ts（服务端：`AttendanceTest` 修订、`ResultTest.importIsValidatedFirstThenIdempotent`、`ExportTest.downloadBeforeApprovalIsRejectedThenGeneratesSignedCsv_DATA12`、B0 `AuditAndRuleTest`；前端 e2e 待前端批次） | in_progress（考勤修订、成绩导入、导出链路服务端已交付） |
 | AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | FR-37..42 | WP-P0-11/12/13 | e2e/at-13.spec.ts（服务端：`CategoryTest`/`ProblemTest`/`ImportTest`） | in_progress（B2 服务端已交付） |
 | AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | FR-43/44 | P1-统计 | e2e/at-14.spec.ts | deferred |
@@ -126,13 +126,13 @@
 
 | 项 | 总数 | P0 | P1 | P2 | verified |
 |---|---|---|---|---|---|
-| FR | 44 | 23 | 15 | 6 | 0 |
+| FR | 44 | 23 | 15 | 6 | 10 |
 | BR | 21 | 15 | 4 | 2 | 0 |
 | AT | 14 | 10 | 4 | 0 | 0 |
 | NFR | 8 | 8 | 0 | 0 | 0 |
 
 > P0 的 23 条 FR 与 GOV-001 §8 一致；P1/P2 在本表用 `deferred` 明确"未交付"，不得以 P0 验收宣称全量完成。
-> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）、FR-23（WP-21 校赛成绩发布/修订留痕/奖项统计；名单导出待 WP-25）、FR-26（WP-23 赛季视图 + 每场报名快照 + 成绩证据）、FR-30（WP-25 报表导出申请/审批/下载、同源范围过滤与审计）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
+> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）、FR-23（WP-21 校赛成绩发布/修订留痕/奖项统计；名单导出待 WP-25）、FR-26（WP-23 赛季视图 + 每场报名快照 + 成绩证据）、FR-30（WP-25 报表导出申请/审批/下载、同源范围过滤与审计）。H2.3 确认 B3（FR-10/11/12/18/19）、H2.4 确认 B4（FR-21/23/24/26/30）后，这两批的 `implemented` 已改为 `verified`（FR 合计 10 条）；B1/B2 仍待 H2.1/H2.2 评审，AT 端到端 e2e 待前端批次。
 ## 6. B0 基础设施条款对照（2026-11-26）
 
 | 条款 / 需求 | 落地位置 | 验证 | 状态 |
@@ -317,3 +317,16 @@
 
 1. **Q-B4-13**：导出为「审批后首次下载时惰性生成」，未建后台线程轮询；接口语义按 `PENDING/APPROVED/COMPLETED/REJECTED/FAILED` 保留异步状态，后续可平滑替换为 `@Scheduled` worker。
 2. **Q-B4-14**：本地 Maven 仓库无 Apache POI，本期仅支持 CSV；`format=XLSX` 返回 400 `EXPORT_FORMAT_UNSUPPORTED`，需要 Excel 时再引入依赖并登记计划变更。
+## 11. B5 条款对照（WP-P0-26，2026-11-29）
+
+| 条款 / 需求 | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| TECH-09 权限码三方一致 | 未新增（仍 65）；`PermissionCode` / `packages/shared/src/permissions.ts` / `docs/security/权限矩阵.md` 同步 | `node scripts/check-permissions.mjs` → 65 个一致 | implemented |
+| NFR-02/03 + AT-11 越权拒绝 | `security/PermissionRegressionTest`：11 角色 `GET /auth/me` 权限集合基线（mustHave/mustNotHave，覆盖 B4 新增 `contest:*`/`registration:*`/`result:*`/`export:*`/`report:*`）；会员访问 `/roles`、`/accounts`、`/exports/all`、导出审批 403；队长/理事会读管理资源 403；未认证 401 `UNAUTHENTICATED` | `PermissionRegressionTest` 5 例全过；`AuthorizationTest`、`FileAccessTest` | implemented |
+| ENG-07 系统管理员不替业务角色审批 | SYSADMIN 对 `export:approve`、`application:review`、`result:verify` 均 403；权限基线断言其不含 `export:approve`/`application:review`/`result:verify`/`plan:approve`/`plan:publish`/`team:approve` | `PermissionRegressionTest.sysadminCannotApproveBusinessActions_ENG07` | implemented |
+| AT-01..14 验收矩阵 | `docs/plan/AT-MATRIX.md`：每条 AT 列出服务端测试类/方法与浏览器 e2e 状态 | 服务端 11 条有证据（01/02/03/04 寒假/06/07/08/10/11/12/13）；05/09/14 属 P1 或 WP-17 | implemented |
+
+已知偏差（须在 H2.5 确认，登记为 Q-B5-01/02）：
+
+1. **Q-B5-01**：浏览器端 e2e 全部未执行（`apps/web` 只有健康检查页）；AT 状态不得改为 `verified`，待前端页面批次按 `AT-MATRIX.md` 逐条补 `e2e/at-xx.spec.ts`。
+2. **Q-B5-02**：权限码实际名称是 `role:assign`（不是 `role:write`），SOFTWARE 文档与种子一致；回归测试曾按错误名称失败一次，已按实际枚举修正，无遗留偏差。

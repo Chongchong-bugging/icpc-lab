@@ -305,3 +305,17 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 - **验证**：全量 `mvn -f apps/api/pom.xml -B verify` → 121 测试全绿；`node scripts/check-permissions.mjs` → 65 个一致（无新增权限码）。
 - **缺陷与决策**：①`becomeMember` 创建的账号 scope=SELF，`requireGlobal` 接口不可用 → 申请/下载用 OFFICE 成员，自批判定改用 PRESIDENT 自请求；②`List.of(...)` 对 `department/grade` 为 null 的行抛 NPE → 改 `Arrays.asList`；③`fileService.storeGenerated` 的 JPA `save` 未 flush，随后 JDBC `update export_job set file_id=?` 触发 `fk_export_job_file` 违反 → 改 `saveAndFlush`；④本地无 POI，仅 CSV（Q-B4-14）；⑤惰性生成而非后台线程（Q-B4-13）。
 - **遗留**：H2.4 评审确认 Q-B4-13/14；AT-12 前端 e2e 待前端批次；B4 全部交付后进入批次验收。
+## 2026-11-29（B5 WP-26：权限回归与 AT 验收矩阵）
+
+- **计划**：B5-plan v1.0——服务端权限基线回归 + AT-01..14 证据矩阵；浏览器 e2e 因 `apps/web` 只有健康检查页，登记 Q-B5-01 延后到前端批次，不伪造通过。
+- **执行**：
+  - `apps/api/src/test/java/cn/edu/scuec/icpc/lab/security/PermissionRegressionTest.java` 5 例：
+    - `rolePermissionBaselineMatchesMatrix`：APPLICANT/MEMBER/TEAM_MEMBER/CAPTAIN/MENTOR/MINISTER/PRESIDENT/COUNCIL/ADVISOR/OFFICE/SYSADMIN 11 角色的 `GET /api/v1/auth/me` 权限集合按矩阵 §4 断言 mustHave + mustNotHave（覆盖 B4 新增 `contest:*`、`registration:*`、`result:*`、`export:*`、`report:*`）。
+    - `memberCannotReachGlobalAdminEndpoints_AT11`：`/roles`、`/accounts`、`/exports/all`、导出审批均 403。
+    - `captainAndCouncilCannotReadAdminResources_AT11`：队长/理事会读账号与角色 403。
+    - `sysadminCannotApproveBusinessActions_ENG07`：SYSADMIN 对导出审批、申请审核、成绩发布均 403。
+    - `unauthenticatedRequestsAreRejected_AT11`：未认证 401 且错误码 `UNAUTHENTICATED`。
+  - `docs/plan/AT-MATRIX.md`：AT-01..14 逐条映射服务端测试方法与浏览器 e2e 状态；AT-05/09/14 标未启动（P1/WP-17）。
+- **验证**：全量 `mvn -f apps/api/pom.xml -B verify` → **126 测试全绿**（121 + 5）；`node scripts/check-permissions.mjs` → 65 一致（未新增权限码）。
+- **缺陷与决策**：①未认证响应码是 `UNAUTHENTICATED`（非 `UNAUTHORIZED`），按实际修正断言；②SYSADMIN 基线里写的是 `role:write`，实际权限码是 `role:assign`（枚举/shared/矩阵一致）→ 修正测试与 B5-plan 文本；③不新增权限码基线改用角色→码集合断言，避免与种子同源导致空转。
+- **遗留**：H2.5 确认后 WP-26 转 `verified`；浏览器 e2e 全量待前端页面批次；WP-17（FR-15/16）需先走计划变更。

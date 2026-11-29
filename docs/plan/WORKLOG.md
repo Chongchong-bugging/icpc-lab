@@ -370,3 +370,17 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 **验证**：`tsc --noEmit` 通过；`vite build` 通过（255.42 kB / gzip 78.88 kB）。未做浏览器联调（Q-B7-01）。
 
 **遗留**：WP-29 训练域、WP-30 竞赛与导出、WP-31 Playwright。
+## 2026-11-29（B7 WP-28 审查通过 + WP-29 训练域页面）
+
+**计划**：用户（m01226）「已经审查继续下一步」→ WP-P0-28 转 `verified`，进入 WP-P0-29。
+
+**H2.7 回写**：PLAN → v1.19，WP-P0-27/28 `verified`。
+
+**执行（WP-29）**：
+- `TeamsPage`：`GET /teams`、`GET /teams/{id}/members`、`POST /teams`、加/移成员、`submit`、`approve`、`publish`；状态中文映射（DRAFT/SUBMITTED/CONFIRMED/PUBLISHED）。
+- `TasksPage`：`GET /tasks?kind=`、`POST /tasks`（WEEKLY/PERSONAL/TEAM/NEWBIE/WINTER）、`POST /tasks/{id}/assign`、`GET /tasks/{id}/assignments`、`GET /tasks/completion-rate`（展示 waived/late 口径与「不适用」）、`POST /tasks/winter-template`（必须绑定 WINTER 计划）。
+- `AttendancePage`：`GET/POST /attendance-sessions`、`GET/POST /attendance-sessions/{id}/records`（本人签到不带 personId，服务端识别 SELF；代录带 personId + source=MANUAL）、`close`、`summary`（出勤率/人工待确认提示）、`POST /attendance-records/{id}/amend`（原因必填）。
+
+**验证**：`tsc --noEmit` 通过；`vite build` 通过（274.82 kB / gzip 82.69 kB）。未做浏览器联调（Q-B7-01）。
+
+**遗留**：WP-30 竞赛与导出页面、WP-31 Playwright。

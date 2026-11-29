@@ -31,4 +31,5 @@
 ## 4. 交付记录
 
 - 2026-11-29 WP-P0-27：`api.ts`、`auth.tsx`、`Shell.tsx`、`LoginPage/HomePage/PermissionsPage/ModulePlaceholder`、hash 路由；`tsc --noEmit` 与 `vite build` 通过；→ `review`。
-- 2026-11-29 WP-P0-28：`ProfilePage`、`RegistrationsPage`、`ApplicationsPage`（草稿/提交/撤回/审批/生效）、`ApprovalsPage`、`NotificationsPage`；导航权限键修正；`tsc --noEmit` 与 `vite build` 通过；→ `review`。
+- 2026-11-29 WP-P0-28：`ProfilePage`、`RegistrationsPage`、`ApplicationsPage`（草稿/提交/撤回/审批/生效）、`ApprovalsPage`、`NotificationsPage`；导航权限键修正；`tsc --noEmit` 与 `vite build` 通过；→ `review`（H2.7 审查通过，`verified`）。
+- 2026-11-29 WP-P0-29：`TeamsPage`、`TasksPage`、`AttendancePage`（含寒假模板与考勤修订）；`tsc --noEmit` 与 `vite build` 通过；→ `review`。

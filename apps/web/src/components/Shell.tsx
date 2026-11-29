@@ -81,7 +81,7 @@ export const NAV_ITEMS: NavItem[] = [
     key: "attendance",
     label: "考勤",
     permission: "attendance:read",
-    endpoint: "/api/v1/attendance/records",
+    endpoint: "/api/v1/attendance-sessions",
     batch: "WP-P0-29",
   },
   {

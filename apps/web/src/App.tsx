@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./auth";
 import { NAV_ITEMS, Shell, type RouteKey } from "./components/Shell";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
+import { AttendancePage } from "./pages/AttendancePage";
 import { ApprovalsPage } from "./pages/ApprovalsPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
@@ -10,6 +11,8 @@ import { NotificationsPage } from "./pages/NotificationsPage";
 import { PermissionsPage } from "./pages/PermissionsPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { RegistrationsPage } from "./pages/RegistrationsPage";
+import { TasksPage } from "./pages/TasksPage";
+import { TeamsPage } from "./pages/TeamsPage";
 
 function readRoute(): RouteKey {
   const key = window.location.hash.replace(/^#\/?/, "");
@@ -68,11 +71,14 @@ export default function App() {
       {route === "applications" && allowed && <ApplicationsPage />}
       {route === "approvals" && allowed && <ApprovalsPage />}
       {route === "notifications" && allowed && <NotificationsPage />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications"].includes(
+      {route === "teams" && allowed && <TeamsPage />}
+      {route === "tasks" && allowed && <TasksPage />}
+      {route === "attendance" && allowed && <AttendancePage />}
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance"].includes(
         route,
       ) &&
         allowed && <ModulePlaceholder item={item} />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications"].includes(
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance"].includes(
         route,
       ) &&
         !allowed && (

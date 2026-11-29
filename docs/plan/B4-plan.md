@@ -1,6 +1,6 @@
 # B4 执行计划：竞赛 / 报名 / 暑训 / 报表导出（P0 收口）
 
-- 版本：v1.3（2026-11-29；WP-P0-22、WP-P0-20、WP-P0-21 已交付，待 H2.4）
+- 版本：v1.4（2026-11-29；WP-P0-22、WP-P0-20、WP-P0-21、WP-P0-23 已交付，待 H2.4）
 - 前置：H2.3 评审通过（`docs/plan/REVIEW-H2.3.md`），B3 转 `verified`
 - 覆盖需求：FR-21、FR-23、FR-24、FR-26、FR-30；BR-13、BR-14、BR-15、BR-16；AT-06（服务端部分）、AT-07、AT-08、AT-12
 - 覆盖工作包：WP-P0-20 暑训、WP-P0-21 校赛、WP-P0-22 非 XCPC 报名、WP-P0-23 XCPC 赛季与预选赛、WP-P0-25 统计与导出
@@ -73,10 +73,12 @@
 - 验收状态：成绩导入幂等、奖项去重 + 人次分列（DOM-34）已由 `ResultTest` 覆盖；名单导出依赖 WP-P0-25（`export_job`，DATA-12/13）；校赛总结/公告暂未建表（Q-B4-09）。
 - 交付记录：`contest/ContestResultService.java` + `contest/ContestResultController.java`（6 路由）、`ResultTest` 5 例；全量 110 测试全绿、权限码 65、二次种子幂等。
 
-### WP-P0-23 XCPC 赛季与网络预选赛（FR-26 / AT-06 服务端）
-- 赛季 = `term`，多场 `contest_type=XCPC_NETWORK` 实例；团队报名强制 3 人（rule `team.xcpc.size`，BLOCK），快照含当场 3 人。
-- Q-08 未定：只提供 `rank_no`/`seed` 人工录入与依据字段，不做自动排序/交叉排序。
-- 验收：同赛季多场预选赛、每场独立快照、成绩+证据、修订留史。
+### WP-P0-23 XCPC 赛季与网络预选赛（✅ 已交付 2026-11-29，`review`）
+- 赛季 = `term`，多场 `contest_type=XCPC_NETWORK` 实例；团队报名人数取 `rule_config.team.xcpc.size`（BLOCK，默认 3；非 BLOCK 不阻断），快照含当场名单。
+- Q-08 未定：只提供 `rank_no`/`score` 人工录入与依据字段，不做自动排序/交叉排序。
+- 实现：`GET /api/v1/contest-seasons/{termId}` 汇总同赛季每场赛事（类型、状态、报名数、待外部确认数、成绩数）与 `xcpcRoundCount`、`teamSize`；`ContestService.checkTeamEligibility` 对 `XCPC_NETWORK` 默认按规则校验人数；成绩登记校验 `evidence_file_id` 指向已上传 `file_object`（不存在 400 `EVIDENCE_FILE_NOT_FOUND`）；快照按每次报名版本独立写入，调队不改写旧版本（DOM-15）。
+- 验收状态：同赛季多场预选、每场独立快照、成绩 + 证据、修订留史均由 `XcpcSeasonTest` 覆盖；AT-06 前端展示待前端批次。
+- 交付记录：`ContestService` 增 `season()`/`xcpcRequiredSize()`、`ContestController` 增赛季路由、`ContestResultService.assertEvidence()`；`XcpcSeasonTest` 5 例；全量 115 测试全绿、权限码 65、二次种子幂等。
 
 ### WP-P0-25 统计与导出（FR-30 / AT-12 / DATA-12/13）
 - `report` 包：数据集 `members|teams|attendance|tasks|registrations|results`，全部先 SQL 过滤再导出（TECH-11）；导出申请 → 审批（`export:approve`，申请人不得自批）→ 异步生成 → 下载（`export:download` 单独授权）→ 审计含筛选条件/行数。

@@ -281,3 +281,15 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 
 - WP-P0-23 XCPC 赛季/预选（FR-26）：同赛季多场、当场成员快照、成绩证据、修订留史。
 - WP-P0-25 报表导出（FR-30 / DATA-12/13 / AT-12）：V8 export_job、导出申请审批异步、与页面同权限同 SQL 过滤；同时补名单导出与 CSV/Excel 模板。
+
+## 2026-11-29（B4 WP-23：XCPC 赛季与网络预选赛）
+
+- **计划**：B4-plan §WP-P0-23（FR-26 / BR-13 / DOM-15 / AT-06 服务端）；Q-08 未定，只做人工名次与证据，不做自动出线。
+- **执行**：
+  - `contest/ContestService.java`：新增 `season(termId)`（按 `contest.season_term_id` 汇总场次、状态、报名数、待外部确认数、成绩数、`xcpcRoundCount`、`teamSize`）与 `xcpcRequiredSize()`（读 `rule_config.team.xcpc.size`，BLOCK 默认 3，非 BLOCK 不阻断）；`checkTeamEligibility` 对 `XCPC_NETWORK` 套用该人数。
+  - `contest/ContestController.java`：`GET /api/v1/contest-seasons/{termId}`（`contest:read`）。
+  - `contest/ContestResultService.java`：新增 `assertEvidence`，成绩登记/导入前校验 `evidence_file_id` 必须是已上传的 `file_object`（400 `EVIDENCE_FILE_NOT_FOUND`，避免 FK 500）。
+  - 测试 `apps/api/src/test/java/cn/edu/scuec/icpc/lab/contest/XcpcSeasonTest.java` 5 例：赛季汇总、三人规则、快照冻结、证据校验 + 修订、同赛季按场独立计分。
+- **验证**：全量 `mvn -f apps/api/pom.xml -B verify` → 115 测试全绿；`node scripts/check-permissions.mjs` → 65 个一致（无新增权限码）；二次种子幂等不变。
+- **缺陷与决策**：①测试初版未显式 `{"teamConfirmed":false}`，先命中「队伍尚未确认」而非人数校验 → 在测试中显式声明；②快照成员 JSON 字段是 `personName`（非 `name`），断言按实际字段；③赛季中调整人数规则不重算旧快照（Q-B4-11）；④Q-08 出线/交叉排序未确认（Q-B4-12），不做自动计算。
+- **遗留**：H2.4 评审确认 Q-B4-11/12；AT-06 前端展示待前端批次；报表导出 WP-P0-25 待做。

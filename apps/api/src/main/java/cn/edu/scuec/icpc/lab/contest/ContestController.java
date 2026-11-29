@@ -43,6 +43,12 @@ public class ContestController {
         return contestService.list(termId, status, page, size);
     }
 
+    @GetMapping("/contest-seasons/{termId}")
+    @PreAuthorize("hasAuthority('contest:read')")
+    public ContestService.SeasonView season(@PathVariable UUID termId) {
+        return contestService.season(termId);
+    }
+
     @GetMapping("/contests/{id}")
     @PreAuthorize("hasAuthority('contest:read')")
     public ContestService.ContestView get(@PathVariable UUID id) {

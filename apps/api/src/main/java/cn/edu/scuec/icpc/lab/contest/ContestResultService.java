@@ -76,6 +76,7 @@ public class ContestResultService {
         if (command.score() != null && command.score().signum() < 0) {
             throw ApiException.badRequest("RESULT_SCORE_INVALID", "分数不能为负");
         }
+        assertEvidence(command.evidenceFileId());
 
         ResultView existing = find(contestId, reg.subjectKey());
         if (existing == null) {
@@ -114,6 +115,7 @@ public class ContestResultService {
                 if (row.rankNo() != null && row.rankNo() < 1) {
                     throw ApiException.badRequest("RESULT_RANK_INVALID", "名次必须大于等于 1");
                 }
+                assertEvidence(row.evidenceFileId());
                 registrations.add(reg);
             } catch (ApiException ex) {
                 Map<String, Object> error = new LinkedHashMap<>();
@@ -274,6 +276,18 @@ public class ContestResultService {
             return false;
         }
         return command.evidenceFileId() == null || command.evidenceFileId().equals(before.evidenceFileId());
+    }
+
+    /** 成绩证据必须是已上传附件（FR-26「成绩和证据」；不存在则拒绝，避免 FK 500）。 */
+    private void assertEvidence(UUID evidenceFileId) {
+        if (evidenceFileId == null) {
+            return;
+        }
+        Integer count = jdbc.queryForObject("select count(*) from file_object where id = ?", Integer.class,
+                evidenceFileId);
+        if (count == null || count == 0) {
+            throw ApiException.badRequest("EVIDENCE_FILE_NOT_FOUND", "成绩证据文件不存在，请先上传附件");
+        }
     }
 
     private Registration requireRegistration(UUID contestId, UUID registrationId) {

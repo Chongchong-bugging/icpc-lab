@@ -111,6 +111,38 @@ public class ContestService {
         return load(id);
     }
 
+    // ------------------------------------------------------------------ 赛季（FR-26 / WP-P0-23）
+
+    /** 赛季视图：同一 term 下的多场赛事（含同赛季多轮网络预选赛）与报名/成绩计数。 */
+    public SeasonView season(UUID termId) {
+        List<Map<String, Object>> terms = jdbc.queryForList("select code, name from term where id = ?", termId);
+        if (terms.isEmpty()) {
+            throw ApiException.notFound("赛季不存在");
+        }
+        List<SeasonRound> rounds = jdbc.query("""
+                select c.id, c.name, c.registration_mode, c.status,
+                       c.registration_open_at, c.registration_close_at,
+                       t.code as type_code, t.name as type_name,
+                       (select count(*) from contest_registration r where r.contest_id = c.id
+                          and r.status in ('SUBMITTED', 'PENDING_EXTERNAL', 'CONFIRMED')) as registration_count,
+                       (select count(*) from contest_registration r where r.contest_id = c.id
+                          and r.status = 'PENDING_EXTERNAL') as pending_external_count,
+                       (select count(*) from contest_result r where r.contest_id = c.id) as result_count
+                from contest c join contest_type t on t.id = c.contest_type_id
+                where c.season_term_id = ?
+                order by c.registration_open_at nulls last, c.created_at
+                """, (rs, i) -> new SeasonRound(rs.getObject("id", UUID.class), rs.getString("name"),
+                rs.getString("type_code"), rs.getString("type_name"), rs.getString("registration_mode"),
+                rs.getString("status"), instant(rs, "registration_open_at"),
+                instant(rs, "registration_close_at"), rs.getLong("registration_count"),
+                rs.getLong("pending_external_count"), rs.getLong("result_count")), termId);
+        int xcpcRounds = (int) rounds.stream()
+                .filter(round -> "XCPC_NETWORK".equals(round.contestTypeCode())).count();
+        return new SeasonView(termId, String.valueOf(terms.get(0).get("code")),
+                String.valueOf(terms.get(0).get("name")), rounds.size(), xcpcRounds,
+                xcpcRequiredSize(), rounds);
+    }
+
     @Transactional
     public ContestView create(CreateCommand command) {
         scopeGuard.requireGlobal("contest:write");
@@ -528,6 +560,11 @@ public class ContestService {
         }
         Integer requiredSize = eligibility == null || !eligibility.hasNonNull("teamSize")
                 ? null : eligibility.path("teamSize").asInt();
+        if (requiredSize == null && "XCPC_NETWORK".equals(contest.contestTypeCode())) {
+            // BR-13 / DOM-12：XCPC 队伍人数取规则 team.xcpc.size（BLOCK，默认 3 人）；
+            // 规则改为非 BLOCK 时只提示不阻断（阈值判定仍以规则配置为准）。
+            requiredSize = xcpcRequiredSize();
+        }
         if (requiredSize != null) {
             Integer size = jdbc.queryForObject(
                     "select count(*) from team_member where team_id = ? and left_at is null", Integer.class, teamId);
@@ -535,6 +572,27 @@ public class ContestService {
                 throw ApiException.conflict("REGISTRATION_ELIGIBILITY_FAILED",
                         "队伍人数不符合赛事要求（要求 " + requiredSize + " 人）");
             }
+        }
+    }
+
+    /** XCPC 队伍人数：取 rule_config；空/非法回退 3；非 BLOCK 时返回 null（不阻断，安全默认）。 */
+    private Integer xcpcRequiredSize() {
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "select rule_value, mode from rule_config where rule_key = 'team.xcpc.size'");
+        if (rows.isEmpty()) {
+            return 3;
+        }
+        if (!"BLOCK".equals(rows.get(0).get("mode"))) {
+            return null;
+        }
+        Object value = rows.get(0).get("rule_value");
+        if (value == null) {
+            return 3;
+        }
+        try {
+            return Integer.parseInt(value.toString().trim());
+        } catch (NumberFormatException ex) {
+            return 3;
         }
     }
 
@@ -675,6 +733,16 @@ public class ContestService {
     // ------------------------------------------------------------------ 视图与命令
 
     public record ContestTypeView(UUID id, String code, String name, String description, boolean active) {
+    }
+
+    public record SeasonView(UUID termId, String termCode, String termName, int roundCount, int xcpcRoundCount,
+                             Integer teamSize, List<SeasonRound> rounds) {
+    }
+
+    public record SeasonRound(UUID id, String name, String contestTypeCode, String contestTypeName,
+                              String registrationMode, String status, Instant registrationOpenAt,
+                              Instant registrationCloseAt, long registrationCount, long pendingExternalCount,
+                              long resultCount) {
     }
 
     public record ContestView(UUID id, UUID seasonTermId, String contestTypeCode, String contestTypeName,

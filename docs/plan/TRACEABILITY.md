@@ -44,7 +44,7 @@
 | FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | `contest/ContestResultService.java`、`contest/ContestResultController.java`、`V6__b4_contest.sql`（成绩/修订表）；报名复用 `ContestService` | `ResultTest` 5 例；`ContestTest` 报名链路 | implemented |
 | FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | `contest/ContestService.java`、`contest/ContestController.java`、`V6__b4_contest.sql` | `ContestTest` 8 例 | implemented |
 | FR-25 | P1 | 补正/撤回/通知/外部结果；校内与主办方状态分开 | P1-报名 | — | — | deferred |
-| FR-26 | P0 | 赛季/预选/报名/成绩/证据；同赛季多场；成员快照 | WP-P0-23 | — | — | planned |
+| FR-26 | P0 | 赛季/预选/报名/成绩/证据；同赛季多场；成员快照 | WP-P0-23 | `contest/ContestService.java`（`season()`、`xcpcRequiredSize()`）、`contest/ContestResultService.java`（`assertEvidence`）、`V6__b4_contest.sql` | `XcpcSeasonTest` 5 例 | implemented |
 | FR-27 | P1 | 内部排序/名额/选择；公式未定只能人工 | P1-排序 | — | — | deferred |
 | FR-28 | P1 | 正赛备战/每周模拟/赛站资料/成绩奖项总结 | P1-备战 | — | — | deferred |
 | FR-29 | P0 | 审批待办/通知/提醒/结果/归档；退回可重提 | WP-P0-24 | `approval/ApprovalService.java`、`notification/NotificationService.java` | `application/ApplicationFlowTest`（待办/退回重提/通知） | implemented |
@@ -99,7 +99,7 @@
 | AT-03 | 多算法周任务 + 重复/待核实成绩；按三级下钻 | FR-06..12/37..44 | WP-P0-15 | e2e/at-03.spec.ts（服务端：`TaskTest` 待核实不计分/去重/口径可配） | in_progress（B3 服务端已交付） |
 | AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17/18 | e2e/at-04.spec.ts（服务端寒假部分：`WinterTest`） | in_progress（寒假部分已交付；新生培训待 WP-17） |
 | AT-05 | 第 4 名同期徒弟被阻断 | FR-16 | WP-P0-17 | e2e/at-05.spec.ts | planned |
-| AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19 | e2e/at-06.spec.ts（服务端：`TeamTest` 3 人校验/审批公示/阵容留史） | in_progress（组队部分已交付；成绩阵容快照待 WP-P0-23） |
+| AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19/23 | `TeamTest` + `XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15` + e2e | in_progress（组队与报名快照服务端已交付；前端展示待前端批次） |
 | AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`、`registrationSplitsNewbieAndHighGradeBands_AT07`；e2e/at-07.spec.ts | in_progress（后端完成，E2E 待前端批次） |
 | AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`；e2e/at-08.spec.ts | in_progress（后端完成，E2E 待前端批次） |
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
@@ -132,7 +132,7 @@
 | NFR | 8 | 8 | 0 | 0 | 0 |
 
 > P0 的 23 条 FR 与 GOV-001 §8 一致；P1/P2 在本表用 `deferred` 明确"未交付"，不得以 P0 验收宣称全量完成。
-> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）、FR-23（WP-21 校赛成绩发布/修订留痕/奖项统计；名单导出待 WP-25）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
+> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）、FR-23（WP-21 校赛成绩发布/修订留痕/奖项统计；名单导出待 WP-25）、FR-26（WP-23 赛季视图 + 每场报名快照 + 成绩证据）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
 ## 6. B0 基础设施条款对照（2026-11-26）
 
 | 条款 / 需求 | 落地位置 | 验证 | 状态 |
@@ -287,3 +287,19 @@
 
 1. **Q-B4-09**：FR-23「校赛总结」与公告未建独立表（当前由 `contest` 状态 `ARCHIVED` + 审计承载）；如评审要求结构化总结/公示，再补 `contest_summary` 表与审批。
 2. **Q-B4-10**：成绩导入当前接受 JSON 行（`{registrationId,rankNo,score,award,awardLevel,evidenceFileId,reason}`），Excel/CSV 解析留待前端导出模板批次（WP-25 一并处理）；证据文件仅存 `evidence_file_id`，上传走既有附件接口。
+
+### WP-P0-23 XCPC 赛季与网络预选赛（追加 2026-11-29）
+
+| 条款 / 需求 | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| FR-26 同赛季多场预选赛 | `GET /api/v1/contest-seasons/{termId}`：按 `contest.season_term_id` 列出全部赛事，`roundCount`/`xcpcRoundCount`，每场带报名数、待外部确认数、成绩数 | `XcpcSeasonTest.seasonListsAllRoundsWithXcpcTeamSize`（2 轮 XCPC + 1 校赛 → roundCount=3、xcpcRoundCount=2）、`sameSeasonResultsArePerRound`（每场独立成绩计数） | implemented |
+| BR-13 / DOM-12 队伍人数 | `ContestService.checkTeamEligibility`：`XCPC_NETWORK` 赛事在未显式配置 `teamSize` 时取 `rule_config.team.xcpc.size`（BLOCK，默认 3；非 BLOCK 不阻断） | `XcpcSeasonTest.xcpcTeamRegistrationRequiresThreeMembers_BR13`（2 人队 409，补到 3 人 200） | implemented |
+| DOM-15 / AT-06 当场成员快照 | 报名时按 `version_no` 写 `contest_registration_member`，此后调队不改写旧版本；`GET /registrations/{id}/members` 返回当版快照 | `XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15`（加第 4 人后旧快照仍 3 人且姓名不变；第二场需重新确认队伍） | implemented |
+| FR-26 成绩证据 | `ContestResultService.assertEvidence`：`evidence_file_id` 必须存在于 `file_object`，否则 400 `EVIDENCE_FILE_NOT_FOUND`（避免 FK 500） | `XcpcSeasonTest.resultEvidenceMustExistAndRevisionKeepsHistory`（随机 UUID 400；发布后修订 revision=2 且留原因） | implemented |
+| Q-08 排序未定 | 只存人工 `rank_no`/`score`，不做自动折算或赛站交叉排序 | `ResultTest.rankingOrdersByRankNoAndPublishNeedsVerify` | implemented |
+| TECH-09 权限码 | 未新增（仍 65）：赛季读用 `contest:read`，成绩证据登记沿用 `result:write` | `node scripts/check-permissions.mjs` → 65 个一致；`RoutePermissionTest` | implemented |
+
+已知偏差（须在 H2.4 评审确认，登记为 Q-B4-11/12）：
+
+1. **Q-B4-11**：XCPC 队伍人数规则若在赛季中调整（如从 3 改 4），已报名队伍的旧快照不重算；当前策略是「旧版本不动、重报生成新版本」，如需强制重报需额外动作。
+2. **Q-B4-12**：Q-08 的赛站选择顺序/交叉排序未确认，赛季视图只汇总场次与状态，不提供自动出线计算；确认后在 `season()` 增 `advance` 字段与审批。

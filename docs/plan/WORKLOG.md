@@ -355,3 +355,18 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 **验证**：`tsc --noEmit` 通过；`vite build` 通过；未跑浏览器联调（Q-B7-01）。
 
 **遗留**：WP-28/29/30 页面与 WP-31 Playwright。
+## 2026-11-29（B7 WP-28：个人域页面）
+
+**计划**：`docs/plan/B7-plan.md` WP-28，覆盖档案、学期注册、入会申请、审批待办、通知；权限以 `auth/me` 返回为准，页面级导航过滤，接口仍由服务端二次校验。
+
+**执行**：
+- `ProfilePage`：`GET /members/me`，只读展示基本信息、成员身份（生命周期中文映射）与在任职务。
+- `RegistrationsPage`：`GET /org/semesters` → `GET /semester-registrations?semesterId=`，`POST` 注册、`POST /{id}/decline` 不注册。
+- `ApplicationsPage`：`GET /applications/mine` 列表 + 新建草稿、提交、撤回、生效（`member:write`）；`application:review` 时展示 `GET /applications/pending` 并通过 `POST /{id}/review` 以 APPROVE/RETURN/REJECT 决定。申请人与审批人分离由服务端 `SELF_APPROVAL_DENIED` 保证。
+- `ApprovalsPage`：`GET /approvals/todo` + `GET /approvals/{id}` 查看节点与决定；说明各业务决定入口。
+- `NotificationsPage`：`GET /notifications`、`unread-count`、`/{id}/read`、`read-all`。
+- 导航：新增 `profile`、`registrations`，修正 applications/approvals/notifications 的权限键与端点；`styles.css` 增加 select/textarea 样式。
+
+**验证**：`tsc --noEmit` 通过；`vite build` 通过（255.42 kB / gzip 78.88 kB）。未做浏览器联调（Q-B7-01）。
+
+**遗留**：WP-29 训练域、WP-30 竞赛与导出、WP-31 Playwright。

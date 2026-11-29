@@ -270,3 +270,17 @@ code {
     flex-wrap: wrap;
   }
 }
+.field select,
+.field textarea {
+  background: #0b1222;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.field textarea {
+  resize: vertical;
+}

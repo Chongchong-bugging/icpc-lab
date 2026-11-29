@@ -4,6 +4,8 @@ import { useAuth } from "../auth";
 export type RouteKey =
   | "home"
   | "permissions"
+  | "profile"
+  | "registrations"
   | "applications"
   | "approvals"
   | "notifications"
@@ -27,24 +29,38 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "首页", endpoint: "/api/v1/auth/me", batch: "WP-P0-27" },
   { key: "permissions", label: "权限与角色", endpoint: "/api/v1/auth/me", batch: "WP-P0-27" },
   {
+    key: "profile",
+    label: "我的档案",
+    permission: "profile:read:self",
+    endpoint: "/api/v1/members/me",
+    batch: "WP-P0-28",
+  },
+  {
+    key: "registrations",
+    label: "学期注册",
+    permission: "member:read",
+    endpoint: "/api/v1/semester-registrations",
+    batch: "WP-P0-28",
+  },
+  {
     key: "applications",
     label: "入会申请",
-    permission: "application:create",
-    endpoint: "/api/v1/membership-applications",
+    permission: "application:read:self",
+    endpoint: "/api/v1/applications/mine",
     batch: "WP-P0-28",
   },
   {
     key: "approvals",
     label: "审批待办",
-    permission: "approval:act",
+    permission: "approval:read",
     endpoint: "/api/v1/approvals/todo",
     batch: "WP-P0-28",
   },
   {
     key: "notifications",
     label: "通知",
-    permission: "notification:read",
-    endpoint: "/api/v1/notifications/mine",
+    permission: "notification:read:self",
+    endpoint: "/api/v1/notifications",
     batch: "WP-P0-28",
   },
   {

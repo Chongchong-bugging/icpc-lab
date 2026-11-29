@@ -353,7 +353,9 @@
 | 条款 / WP | 落地位置 | 验证 | 状态 |
 |---|---|---|---|
 | WP-P0-27 前端基座 | `apps/web/src/api.ts`（Bearer + 401 静默 refresh + `{code,message}` 错误）、`apps/web/src/auth.tsx`（AuthProvider、`can()`）、`apps/web/src/components/Shell.tsx`（按 `me.permissions` 过滤导航）、`apps/web/src/pages/LoginPage.tsx`、`HomePage.tsx`、`PermissionsPage.tsx`、hash 路由 | `node node_modules/typescript/bin/tsc --noEmit` 通过；`node node_modules/vite/bin/vite.js build` 通过（239 kB / gzip 75 kB） | implemented |
-| AT-01..14 浏览器 e2e | 页面路径随 WP-P0-28..30 交付；`e2e/at-xx.spec.ts` 随 WP-P0-31 | 未开始 | planned |
+| AT-01/02/10 页面路径（WP-P0-28） | `apps/web/src/pages/ProfilePage.tsx`、`RegistrationsPage.tsx`、`ApplicationsPage.tsx`、`ApprovalsPage.tsx`、`NotificationsPage.tsx`；导航按 `profile:read:self`/`member:read`/`application:read:self`/`approval:read`/`notification:read:self` 过滤 | `tsc --noEmit` 通过；`vite build` 通过；待 e2e | implemented（页面可用，e2e 待 WP-31） |
+| AT-03/04/06/07/08/12 页面路径（WP-P0-29/30） | 由 WP-29/30 交付 | 未开始 | planned |
+| AT-01..14 浏览器 e2e | `e2e/at-xx.spec.ts` 随 WP-P0-31 | 未开始 | planned |
 
 已知偏差（登记 Q-B7-01/02/03）：
 

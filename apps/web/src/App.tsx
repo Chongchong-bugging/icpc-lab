@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "./auth";
 import { NAV_ITEMS, Shell, type RouteKey } from "./components/Shell";
+import { ApplicationsPage } from "./pages/ApplicationsPage";
+import { ApprovalsPage } from "./pages/ApprovalsPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { ModulePlaceholder } from "./pages/ModulePlaceholder";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { PermissionsPage } from "./pages/PermissionsPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { RegistrationsPage } from "./pages/RegistrationsPage";
 
 function readRoute(): RouteKey {
   const key = window.location.hash.replace(/^#\/?/, "");
@@ -58,8 +63,19 @@ export default function App() {
     >
       {route === "home" && <HomePage />}
       {route === "permissions" && <PermissionsPage />}
-      {route !== "home" && route !== "permissions" && allowed && <ModulePlaceholder item={item} />}
-      {route !== "home" && route !== "permissions" && !allowed && (
+      {route === "profile" && allowed && <ProfilePage />}
+      {route === "registrations" && allowed && <RegistrationsPage />}
+      {route === "applications" && allowed && <ApplicationsPage />}
+      {route === "approvals" && allowed && <ApprovalsPage />}
+      {route === "notifications" && allowed && <NotificationsPage />}
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications"].includes(
+        route,
+      ) &&
+        allowed && <ModulePlaceholder item={item} />}
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications"].includes(
+        route,
+      ) &&
+        !allowed && (
         <main className="card">
           <h1>403</h1>
           <p className="error">当前账号没有访问该页面的权限（{item.permission}）。</p>

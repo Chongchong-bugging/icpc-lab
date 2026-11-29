@@ -41,7 +41,7 @@
 | FR-20 | P1 | 团队分工、队长提醒、团队能力报告 | P1-团队 | — | — | deferred |
 | FR-21 | P0 | 暑训名单/队伍/多校/每日任务/周安排；区分年级 | WP-P0-20 | `summer/SummerCalendarService.java`、`summer/SummerCalendarController.java`、`V7__b4_summer.sql`；名单复用 `contest` 报名域（`batch=SUMMER` + `gradeBand`） | `SummerCalendarTest` 5 例 | implemented |
 | FR-22 | P1 | 模拟赛/赛前会/赛后复盘/规则检查清单 | P1-团队 | — | — | deferred |
-| FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | — | — | planned |
+| FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | `contest/ContestResultService.java`、`contest/ContestResultController.java`、`V6__b4_contest.sql`（成绩/修订表）；报名复用 `ContestService` | `ResultTest` 5 例；`ContestTest` 报名链路 | implemented |
 | FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | `contest/ContestService.java`、`contest/ContestController.java`、`V6__b4_contest.sql` | `ContestTest` 8 例 | implemented |
 | FR-25 | P1 | 补正/撤回/通知/外部结果；校内与主办方状态分开 | P1-报名 | — | — | deferred |
 | FR-26 | P0 | 赛季/预选/报名/成绩/证据；同赛季多场；成员快照 | WP-P0-23 | — | — | planned |
@@ -105,7 +105,7 @@
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | e2e/at-10.spec.ts（服务端：`ExitFlowTest`、`RegistrationTest`） | in_progress |
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | e2e/at-11.spec.ts（B0 服务端负向：AuthorizationTest / FileAccessTest） | in_progress |
-| AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30 | WP-P0-25 | e2e/at-12.spec.ts（B0 审计部分：AuditAndRuleTest） | in_progress |
+| AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30 | WP-P0-25 | e2e/at-12.spec.ts（服务端：`AttendanceTest` 修订、`ResultTest.importIsValidatedFirstThenIdempotent`、B0 `AuditAndRuleTest`；导出待 WP-25） | in_progress（考勤修订与成绩导入已交付） |
 | AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | FR-37..42 | WP-P0-11/12/13 | e2e/at-13.spec.ts（服务端：`CategoryTest`/`ProblemTest`/`ImportTest`） | in_progress（B2 服务端已交付） |
 | AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | FR-43/44 | P1-统计 | e2e/at-14.spec.ts | deferred |
 
@@ -132,7 +132,7 @@
 | NFR | 8 | 8 | 0 | 0 | 0 |
 
 > P0 的 23 条 FR 与 GOV-001 §8 一致；P1/P2 在本表用 `deferred` 明确"未交付"，不得以 P0 验收宣称全量完成。
-> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
+> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）、FR-23（WP-21 校赛成绩发布/修订留痕/奖项统计；名单导出待 WP-25）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
 ## 6. B0 基础设施条款对照（2026-11-26）
 
 | 条款 / 需求 | 落地位置 | 验证 | 状态 |
@@ -270,3 +270,20 @@
 1. **Q-B4-06**：BR-14 模板是否允许按学期配置休息日（当前固定周日休息、周六下午活动）；如需「调休」「考试周停训」由临时变更承载并留因。
 2. **Q-B4-07**：混合年级队伍（高年级+新生）的暑训报名档位未定义（BR-15 原文待确认），当前只支持单档赛事；确认后在 `eligibility.gradeBand` 增加 `MIXED` 语义。
 3. **Q-B4-08**：暑训「名单」当前复用竞赛报名域（`contest.batch=SUMMER`，个人报名 + 年级档），未建独立 `summer_list` 表；若评审要求与竞赛报名解耦再拆表（不影响接口字段）。
+
+### WP-P0-21 校赛成绩与奖项（追加 2026-11-29）
+
+| 条款 / 需求 | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| FR-23 成绩录入与发布 | `contest/ContestResultService.java`：成绩先 `DRAFT`，`POST /contests/{id}/results/publish` 需 `result:verify` 且只发布 `DRAFT`，无待发布 → 409 `RESULT_NOTHING_TO_PUBLISH` | `ResultTest.rankingOrdersByRankNoAndPublishNeedsVerify`（导师 403、主席发布 2 条、二次发布 409） | implemented |
+| DOM-14 正式成绩修订留原因与前后值 | `entry`：已发布成绩无原因 → 400 `RESULT_REVISION_REASON_REQUIRED`；`update` 写 `contest_result_revision`（`before_json`/`after_json`/`reason`）且 `revision_no+1`，原行只更新状态字段不删除 | `ResultTest.officialResultRevisionKeepsBeforeAndAfter_DOM14`（revision=2，`beforeJson` 含 rankNo 2、`afterJson` 含 rankNo 1） | implemented |
+| FR-23 成绩导入幂等 | `POST /contests/{id}/results/import`：逐行校验（报名存在、属于本赛、状态已通过），有错误整批不写并返回错误行（NFR-05）；相同值计 `unchanged` 不产修订；变更计 `updated` | `ResultTest.importIsValidatedFirstThenIdempotent`（错误行 400 且零写入；重复导入 unchanged=2；改排名 updated=2） | implemented |
+| DOM-34 奖项去重 + 人次分列 | `GET /contests/{id}/results/awards`：按 `award|awardLevel` 聚合，团队奖项计 1 项、`teamAwards` 单列，`personTimes` 按报名快照成员数累计 | `ResultTest.awardsDedupeTeamAwardAndCountPersonTimes_DOM34`（3 人团队 1 项奖 → totalAwards=1、personTimes=3） | implemented |
+| Q-08 排名人工登记 | 只接收 `rankNo`/`score`，不做公式折算或自动交叉排序；列表按 `rank_no nulls last, score desc` | `ResultTest.rankingOrdersByRankNoAndPublishNeedsVerify`（先录第 2 名再录第 1 名，返回按名次） | implemented |
+| 成绩只能登记已通过校内审核的报名 | `requireRegistration` + 状态白名单 `PENDING_EXTERNAL/CONFIRMED`，否则 409 `RESULT_REGISTRATION_NOT_APPROVED` | `ResultTest.resultEntryRequiresApprovedRegistrationAndResultWrite`（SUBMITTED 时 409；会员 403） | implemented |
+| TECH-09 权限码 | 未新增（仍 65）：`result:write`（MRNTOR/PRESIDENT/ADMIN）、`result:verify`（PRESIDENT/ADMIN）、`contest:read` | `node scripts/check-permissions.mjs` → 65 个一致；`RoutePermissionTest` | implemented |
+
+已知偏差（须在 H2.4 评审确认，登记为 Q-B4-09/10）：
+
+1. **Q-B4-09**：FR-23「校赛总结」与公告未建独立表（当前由 `contest` 状态 `ARCHIVED` + 审计承载）；如评审要求结构化总结/公示，再补 `contest_summary` 表与审批。
+2. **Q-B4-10**：成绩导入当前接受 JSON 行（`{registrationId,rankNo,score,award,awardLevel,evidenceFileId,reason}`），Excel/CSV 解析留待前端导出模板批次（WP-25 一并处理）；证据文件仅存 `evidence_file_id`，上传走既有附件接口。

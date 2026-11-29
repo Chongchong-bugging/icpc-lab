@@ -255,3 +255,29 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 
 - WP-P0-21 校赛（FR-23）：成绩录入/导入、排名、奖项去重（DOM-34）、名单导出（依赖 WP-25 的 export_job）、成绩修订留因（DOM-14）。
 - WP-P0-23 XCPC 赛季/预选（FR-26）；WP-P0-25 报表导出 V8 与 DATA-12 异步审计。
+
+## 2026-11-29（B4 WP-21：校赛成绩、修订留痕与奖项统计）
+
+**计划**：按 B4-plan v1.2 第 3 个 WP 执行；V6 已建 contest_result / contest_result_revision 两表，本 WP 只补服务、路由与测试，不再新增迁移。
+
+**执行**
+
+- contest/ContestResultService.java（JdbcTemplate）：entry（只允许 `PENDING_EXTERNAL/CONFIRMED` 报名；DRAFT 可直接改、已发布改必须给原因）、importRows（逐行校验，有错误整批不写；相同内容 unchanged、变更 updated 并留修订）、publish（result:verify，只发 DRAFT，无待发 409）、awards（DOM-34：团队奖计 1 项、获奖人次按快照成员数累加）、revisions（历史前值/后值/原因）。
+- contest/ContestResultController.java：6 路由（list/entry/import/publish/awards/revisions），权限 contest:read、result:write、result:verify。
+- ResultTest 5 例：成绩只登记已通过报名（409/403）、正式成绩修订必须留因（DOM-14）、导入先校验后写且幂等、团队奖项去重 + 3 人次（DOM-34）、按名次排序与发布需 result:verify。
+
+**验证**
+
+- mvn -f apps/api/pom.xml -B test -Dtest=ResultTest → 5/5 通过。
+- mvn -f apps/api/pom.xml -B verify → **110 测试全绿**（ResultTest 5 + 既有 105 回归）。
+- node scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
+
+**缺陷 / 决策**
+
+- 编译期两处：`ApiException` 的访问器是 `code()` 不是 `getCode()`；`int draft = queryForObject(...)` 与 `draft == null` 拆箱错误 → 改 `Integer`。
+- 决策：导入只接受 JSON 行，不解析 Excel/CSV（Q-B4-10）；校赛总结不建独立表（Q-B4-09）；名次人工登记，不做自动排序（Q-08）。
+
+**遗留 / 下一步**
+
+- WP-P0-23 XCPC 赛季/预选（FR-26）：同赛季多场、当场成员快照、成绩证据、修订留史。
+- WP-P0-25 报表导出（FR-30 / DATA-12/13 / AT-12）：V8 export_job、导出申请审批异步、与页面同权限同 SQL 过滤；同时补名单导出与 CSV/Excel 模板。

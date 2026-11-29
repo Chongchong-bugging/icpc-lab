@@ -1,6 +1,6 @@
 # B4 执行计划：竞赛 / 报名 / 暑训 / 报表导出（P0 收口）
 
-- 版本：v1.2（2026-11-29；WP-P0-22、WP-P0-20 已交付，待 H2.4）
+- 版本：v1.3（2026-11-29；WP-P0-22、WP-P0-20、WP-P0-21 已交付，待 H2.4）
 - 前置：H2.3 评审通过（`docs/plan/REVIEW-H2.3.md`），B3 转 `verified`
 - 覆盖需求：FR-21、FR-23、FR-24、FR-26、FR-30；BR-13、BR-14、BR-15、BR-16；AT-06（服务端部分）、AT-07、AT-08、AT-12
 - 覆盖工作包：WP-P0-20 暑训、WP-P0-21 校赛、WP-P0-22 非 XCPC 报名、WP-P0-23 XCPC 赛季与预选赛、WP-P0-25 统计与导出
@@ -66,9 +66,12 @@
 - 验收：高年级/新生两队分别按规则报名（AT-07）；日历展示训练/分享/补题/活动/休息；起止日期人工确认（不预置 9 月）。
 - 交付记录：`V7__b4_summer.sql`（summer_calendar/summer_calendar_day/summer_calendar_change）、`summer/SummerCalendarService.java` + `SummerCalendarController.java`（6 路由）、`ContestService` 增 `gradeBand` 资格；`SummerCalendarTest` 5 例；全量 105 测试全绿、权限码 65、二次种子幂等。
 
-### WP-P0-21 校赛（FR-23）
+### WP-P0-21 校赛（✅ 已交付 2026-11-29，`review`）
 - 在 `contest` 加 `SCHOOL` 类型实例：计划 → 报名 → 审核 → 名单导出 → 成绩导入 → 排名 → 奖项 → 总结；成绩修订走 `contest_result_revision`。
-- 验收：名单可导出（`export_job`，与页面同权限 DATA-13）、成绩导入幂等（同人同项目只更新并留修订）、奖项去重 + 人次分列（DOM-34）。
+- 实现：成绩先 `DRAFT`，`result:verify` 发布为 `PUBLISHED`；正式成绩再改必须给原因，`revision_no+1` 并追加快照（DOM-14）；导入先逐行校验、有错误整批不写（NFR-05），相同内容重复导入计 `unchanged` 不产生修订；奖项统计团队奖按奖项计 1 项、人员另算人次（DOM-34）；排名人工登记（Q-08）。
+- 接口：`GET/POST /api/v1/contests/{id}/results`、`POST .../results/import`、`POST .../results/publish`、`GET .../results/awards`、`GET .../results/{resultId}/revisions`。
+- 验收状态：成绩导入幂等、奖项去重 + 人次分列（DOM-34）已由 `ResultTest` 覆盖；名单导出依赖 WP-P0-25（`export_job`，DATA-12/13）；校赛总结/公告暂未建表（Q-B4-09）。
+- 交付记录：`contest/ContestResultService.java` + `contest/ContestResultController.java`（6 路由）、`ResultTest` 5 例；全量 110 测试全绿、权限码 65、二次种子幂等。
 
 ### WP-P0-23 XCPC 赛季与网络预选赛（FR-26 / AT-06 服务端）
 - 赛季 = `term`，多场 `contest_type=XCPC_NETWORK` 实例；团队报名强制 3 人（rule `team.xcpc.size`，BLOCK），快照含当场 3 人。

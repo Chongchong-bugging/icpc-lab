@@ -9,8 +9,8 @@
 | AT-01 | 竞赛类/综合管理类入会申请分别处理，学号不重复 | `application/ApplicationFlowTest`（双路径、7 态、重复学号 409） | 待前端批次（`e2e/at-01.spec.ts`） |
 | AT-02 | 会员+任职+队长，任期结束权限调整、历史保留 | `org/OrgAssignmentTest`（结束任职回收角色、轨迹保留） | 待前端批次（`e2e/at-02.spec.ts`） |
 | AT-03 | 多算法周任务 + 重复/待核实成绩；三级下钻 | `task/TaskTest`（待核实不计分、去重、口径可配） | 待前端批次（`e2e/at-03.spec.ts`） |
-| AT-04 | 新生培训 + 寒假任务；次数/时长/周数/反馈分别检查 | `task/WinterTest`（寒假 4 周模板、周任务、完成率）；新生培训待 WP-17 | 待前端批次（`e2e/at-04.spec.ts`） |
-| AT-05 | 第 4 名同期徒弟被阻断 | 未实现（FR-16 P1 deferred，需计划变更拆批） | 未开始 |
+| AT-04 | 新生培训 + 寒假任务；次数/时长/周数/反馈分别检查 | `task/WinterTest`（寒假 4 周模板、周任务、完成率）+ `newbie/NewbieTest`（BR-06 次数/单次时长/周数分别统计、BR-07 反馈 3 个工作日与逾期） | 待前端批次（`e2e/at-04.spec.ts`） |
+| AT-05 | 第 4 名同期徒弟被阻断 | 未实现（FR-16 随计划变更 01 移入 P1） | 未开始（P1） |
 | AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | `team/TeamTest`（不满员 DRAFT、确认）+ `contest/XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15`（调队不改写快照） | 待前端批次（`e2e/at-06.spec.ts`） |
 | AT-07 | 暑训报名与训练安排；年级/日历分别校验 | `summer/SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`（12 训练/2 休息/周六下午活动）、`SummerCalendarTest` 年级分档用例（NEWBIE/HIGH 拒收） | 待前端批次（`e2e/at-07.spec.ts`） |
 | AT-08 | 校内通过但无外部回执：显示「待外部确认」 | `contest/ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`（APPROVE → `PENDING_EXTERNAL`，`CONFIRMED` 仅由外部确认产生） | 待前端批次（`e2e/at-08.spec.ts`） |

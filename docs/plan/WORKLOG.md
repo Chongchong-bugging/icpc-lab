@@ -384,3 +384,18 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 **验证**：`tsc --noEmit` 通过；`vite build` 通过（274.82 kB / gzip 82.69 kB）。未做浏览器联调（Q-B7-01）。
 
 **遗留**：WP-30 竞赛与导出页面、WP-31 Playwright。
+## 2026-11-29（B7 WP-30：竞赛、新生培养与导出页面）
+
+**计划**：用户（m01274）「已确认 下一步」→ WP-P0-29 转 erified（H2.8），进入 WP-P0-30。
+
+**H2.8 回写**：PLAN → v1.20，WP-P0-29 erified、WP-P0-30 eview。
+
+**执行（WP-30）**：
+- ContestsPage：赛事类型/列表/创建；个人或团队报名（团队按 teamId）；校内审核后显示「待外部确认」，收到回执再 external-confirm 才显示「已确认报名」（DOM-28）；报名统计按状态分列（DOM-36）；成绩录入、发布（result:verify）、修订版本展示、奖项统计（团队奖计 1 项、人员另计人次，DOM-34）。
+- NewbiePage：培训计划创建/提交/批准；课程场次添加（默认 90 分钟）；本人签到、反馈提交；统计展示次数、总时长、单次区间、覆盖周数、材料缺失、反馈逾期，仅提示不阻断（BR-06/07）。
+- ExportsPage：报表目录、导出申请（仅 CSV，Q-B4-14）、我的导出与下载、审批列表（驳回原因必填）；下载由服务端惰性生成并返回签名 URL（DATA-12/13）。
+
+**验证**：cd apps/web; node node_modules/typescript/bin/tsc --noEmit 通过；
+ode node_modules/vite/bin/vite.js build 通过（51 modules / 295.70 kB，gzip 86.93 kB）。
+
+**遗留**：WP-31 Playwright e2e（AT-01..14，Q-B7-01 需联网安装）。

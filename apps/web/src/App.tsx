@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./auth";
 import { NAV_ITEMS, Shell, type RouteKey } from "./components/Shell";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
+import { ContestsPage } from "./pages/ContestsPage";
 import { AttendancePage } from "./pages/AttendancePage";
 import { ApprovalsPage } from "./pages/ApprovalsPage";
+import { ExportsPage } from "./pages/ExportsPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { ModulePlaceholder } from "./pages/ModulePlaceholder";
+import { NewbiePage } from "./pages/NewbiePage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { PermissionsPage } from "./pages/PermissionsPage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -74,11 +77,14 @@ export default function App() {
       {route === "teams" && allowed && <TeamsPage />}
       {route === "tasks" && allowed && <TasksPage />}
       {route === "attendance" && allowed && <AttendancePage />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance"].includes(
+      {route === "contests" && allowed && <ContestsPage />}
+      {route === "newbie" && allowed && <NewbiePage />}
+      {route === "exports" && allowed && <ExportsPage />}
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports"].includes(
         route,
       ) &&
         allowed && <ModulePlaceholder item={item} />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance"].includes(
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports"].includes(
         route,
       ) &&
         !allowed && (

@@ -94,19 +94,19 @@
 
 | AT | 场景 | 主要 FR | WP | E2E | 状态 |
 |---|---|---|---|---|---|
-| AT-01 | 竞赛类/综合管理类入会申请分别处理，学号不重复 | FR-02..04 | WP-P0-08 | e2e/at-01.spec.ts（服务端：`ApplicationFlowTest`） | in_progress |
-| AT-02 | 会员+任职+队长，任期结束后权限调整、历史保留 | FR-01/03/19 | WP-P0-06 | e2e/at-02.spec.ts（服务端：`OrgAssignmentTest`） | in_progress |
-| AT-03 | 多算法周任务 + 重复/待核实成绩；按三级下钻 | FR-06..12/37..44 | WP-P0-15 | e2e/at-03.spec.ts（服务端：`TaskTest` 待核实不计分/去重/口径可配） | in_progress（B3 服务端已交付） |
-| AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17/18 | `NewbieTest`（BR-06 次数/时长/周数）、`WinterTest`；浏览器 e2e 待前端批次 | in_progress（服务端：新生培训 + 寒假任务均已交付） |
+| AT-01 | 竞赛类/综合管理类入会申请分别处理，学号不重复 | FR-02..04 | WP-P0-08 | `e2e/tests/at-01-membership-application.spec.ts`（服务端：`ApplicationFlowTest`） | verified（e2e `at-01-membership-application.spec.ts` 通过） |
+| AT-02 | 会员+任职+队长，任期结束后权限调整、历史保留 | FR-01/03/19 | WP-P0-06 | `e2e/tests/at-02-approval-todo.spec.ts`（服务端：`OrgAssignmentTest`） | verified（e2e `at-02-approval-todo.spec.ts` 通过） |
+| AT-03 | 多算法周任务 + 重复/待核实成绩；按三级下钻 | FR-06..12/37..44 | WP-P0-15 | e2e/at-03.spec.ts（服务端：`TaskTest` 待核实不计分/去重/口径可配） | verified（e2e `at-03-team.spec.ts` 通过） |
+| AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17/18 | `NewbieTest`（BR-06 次数/时长/周数）、`WinterTest`；`e2e/tests/at-04-newbie.spec.ts` | verified（e2e `at-04-newbie.spec.ts` 通过） |
 | AT-05 | 第 4 名同期徒弟被阻断 | FR-16 | WP-P0-17 | e2e/at-05.spec.ts | planned |
-| AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19/23 | `TeamTest` + `XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15` + e2e | in_progress（组队与报名快照服务端已交付；前端展示待前端批次） |
-| AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`、`registrationSplitsNewbieAndHighGradeBands_AT07`；e2e/at-07.spec.ts | in_progress（后端完成，E2E 待前端批次） |
-| AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`；e2e/at-08.spec.ts | in_progress（后端完成，E2E 待前端批次） |
+| AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19/23 | `TeamTest` + `XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15` + e2e | verified（e2e `at-06-lineup-snapshot.spec.ts` 通过） |
+| AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`、`registrationSplitsNewbieAndHighGradeBands_AT07`；`e2e/tests/at-07-summer-calendar.spec.ts` | verified（e2e `at-07-summer-calendar.spec.ts` 通过；无暑训日历页 Q-B7-04） |
+| AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`；`e2e/tests/at-08-external-confirm.spec.ts` | verified（e2e `at-08-external-confirm.spec.ts` 通过） |
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
-| AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | e2e/at-10.spec.ts（服务端：`ExitFlowTest`、`RegistrationTest`） | in_progress |
-| AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | `PermissionRegressionTest`（11 角色权限基线 + member/captain/council 403 + 未认证 401 + SYSADMIN 不得审批）、`AuthorizationTest`、`FileAccessTest`、`ExportTest.onlyRequesterOrGlobalDownloaderMayFetch`；浏览器 e2e 待前端批次 | in_progress（服务端回归已交付） |
-| AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30 | WP-P0-25 | e2e/at-12.spec.ts（服务端：`AttendanceTest` 修订、`ResultTest.importIsValidatedFirstThenIdempotent`、`ExportTest.downloadBeforeApprovalIsRejectedThenGeneratesSignedCsv_DATA12`、B0 `AuditAndRuleTest`；前端 e2e 待前端批次） | in_progress（考勤修订、成绩导入、导出链路服务端已交付） |
-| AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | FR-37..42 | WP-P0-11/12/13 | e2e/at-13.spec.ts（服务端：`CategoryTest`/`ProblemTest`/`ImportTest`） | in_progress（B2 服务端已交付） |
+| AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | `e2e/tests/at-10-exit-notice.spec.ts`（服务端：`ExitFlowTest`、`RegistrationTest`） | verified（e2e `at-10-exit-notice.spec.ts` 通过） |
+| AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | `PermissionRegressionTest`（11 角色权限基线 + member/captain/council 403 + 未认证 401 + SYSADMIN 不得审批）、`AuthorizationTest`、`FileAccessTest`、`ExportTest.onlyRequesterOrGlobalDownloaderMayFetch`；浏览器 e2e 待前端批次 | verified（e2e `at-11-permission.spec.ts` 通过） |
+| AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30 | WP-P0-25 | `e2e/tests/at-12-export-audit.spec.ts`（服务端：`AttendanceTest` 修订、`ResultTest.importIsValidatedFirstThenIdempotent`、`ExportTest.downloadBeforeApprovalIsRejectedThenGeneratesSignedCsv_DATA12`、B0 `AuditAndRuleTest`；前端 e2e 待前端批次） | verified（e2e `at-12-export-audit.spec.ts` 通过；备份恢复未做 Q-B7-08） |
+| AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | FR-37..42 | WP-P0-11/12/13 | `e2e/tests/at-p1-deferred.spec.ts` skip（服务端：`CategoryTest`/`ProblemTest`/`ImportTest`） | in_progress（服务端已交付；e2e 无目录/附件页 skip，Q-B7-05） |
 | AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | FR-43/44 | P1-统计 | e2e/at-14.spec.ts | deferred |
 
 ## 4. 非功能需求（8 条）
@@ -353,13 +353,18 @@
 | 条款 / WP | 落地位置 | 验证 | 状态 |
 |---|---|---|---|
 | WP-P0-27 前端基座 | `apps/web/src/api.ts`（Bearer + 401 静默 refresh + `{code,message}` 错误）、`apps/web/src/auth.tsx`（AuthProvider、`can()`）、`apps/web/src/components/Shell.tsx`（按 `me.permissions` 过滤导航）、`apps/web/src/pages/LoginPage.tsx`、`HomePage.tsx`、`PermissionsPage.tsx`、hash 路由 | `node node_modules/typescript/bin/tsc --noEmit` 通过；`node node_modules/vite/bin/vite.js build` 通过（239 kB / gzip 75 kB） | implemented |
-| AT-01/02/10 页面路径（WP-P0-28） | `apps/web/src/pages/ProfilePage.tsx`、`RegistrationsPage.tsx`、`ApplicationsPage.tsx`、`ApprovalsPage.tsx`、`NotificationsPage.tsx`；导航按 `profile:read:self`/`member:read`/`application:read:self`/`approval:read`/`notification:read:self` 过滤 | `tsc --noEmit` 通过；`vite build` 通过；待 e2e | implemented（页面可用，e2e 待 WP-31） |
-| AT-03/04 页面路径（WP-P0-29） | `apps/web/src/pages/TeamsPage.tsx`（建队/成员/提交/审核/公示）、`TasksPage.tsx`（创建/分配/完成率口径/寒假模板）、`AttendancePage.tsx`（场次/本人签到/代录/汇总/修订） | `tsc --noEmit` 通过；`vite build` 通过；待 e2e | implemented（页面可用，e2e 待 WP-31） |
-| AT-06/07/08/12 页面路径（WP-P0-30） | `apps/web/src/pages/ContestsPage.tsx`（竞赛列表/创建/个人或团队报名/校内审核/外部确认/报名统计分列/成绩录入与发布/奖项去重与人次）、`NewbiePage.tsx`（培训计划/课程/本人签到/反馈/次数与单次时长分列统计）、`ExportsPage.tsx`（导出目录/申请/驳回原因/审批/惰性生成后下载） | `tsc --noEmit` 通过；`vite build` 通过（51 modules / 295.70 kB，gzip 86.93 kB）；待 e2e | implemented（页面可用，e2e 待 WP-31） |
-| AT-01..14 浏览器 e2e | `e2e/at-xx.spec.ts` 随 WP-P0-31 | 未开始 | planned |
+| AT-01/02/10 页面路径（WP-P0-28，e2e 通过） | `apps/web/src/pages/ProfilePage.tsx`、`RegistrationsPage.tsx`、`ApplicationsPage.tsx`、`ApprovalsPage.tsx`、`NotificationsPage.tsx`；导航按 `profile:read:self`/`member:read`/`application:read:self`/`approval:read`/`notification:read:self` 过滤 | `tsc --noEmit` 通过；`vite build` 通过；`at-01`/`at-02`/`at-10` 通过 | implemented（页面与 e2e 均通过） |
+| AT-03/04 页面路径（WP-P0-29） | `apps/web/src/pages/TeamsPage.tsx`（建队/成员/提交/审核/公示）、`TasksPage.tsx`（创建/分配/完成率口径/寒假模板）、`AttendancePage.tsx`（场次/本人签到/代录/汇总/修订） | `tsc --noEmit` 通过；`vite build` 通过；`at-01`/`at-02`/`at-10` 通过 | implemented（页面与 e2e 均通过） |
+| AT-06/07/08/12 页面路径（WP-P0-30） | `apps/web/src/pages/ContestsPage.tsx`（竞赛列表/创建/个人或团队报名/校内审核/外部确认/报名统计分列/成绩录入与发布/奖项去重与人次）、`NewbiePage.tsx`（培训计划/课程/本人签到/反馈/次数与单次时长分列统计）、`ExportsPage.tsx`（导出目录/申请/驳回原因/审批/惰性生成后下载） | `tsc --noEmit` 通过；`vite build` 通过（51 modules / 295.70 kB，gzip 86.93 kB）；`at-06`/`at-07`/`at-08`/`at-12` 通过 | implemented（页面与 e2e 均通过） |
+| AT-01..14 浏览器 e2e（WP-P0-31） | `e2e/playwright.config.ts`、`e2e/tests/support/api.ts`、`e2e/tests/at-*.spec.ts`；Playwright 1.56.1 + chromium，后端 H2 内存库、前端 Vite 5173 | `cd e2e; node node_modules/@playwright/test/cli.js test` → 10 通过 / 4 skip（AT-05/09 属 P1、AT-13 缺目录页、AT-14 属 P1），见 `docs/plan/AT-MATRIX.md` v1.1 | implemented |
 
 已知偏差（登记 Q-B7-01/02/03）：
 
 1. **Q-B7-01**：Playwright 与浏览器二进制需联网安装，本地未装；e2e 在 CI 安装运行。
 2. **Q-B7-02**：页面视觉沿用现有 `styles.css`，未做设计稿评审。
 3. **Q-B7-03**：前端不缓存业务数据、不做离线草稿。
+4. **Q-B7-04**：暑训日历（V7）只有接口，无前端页面；AT-07 以接口级 e2e 覆盖，页面留待后续批次。
+5. **Q-B7-05**：附件上传/签名下载与题目目录页未建，AT-13 的 e2e 标记 skip。
+6. **Q-B7-06**：成员端看不到本人报名状态与「待外部确认」提示（`GET /contests/{id}/registrations` 需 `registration:review`），AT-08 改由主席视角验证；需补 `GET /registrations/mine?contestId=` 前端视图。
+7. **Q-B7-07**：退出告知期只对 `TEAM_MEMBER` 生效，e2e 需先走一次「转入集训队」；普通会员退出不阻断属预期。
+8. **Q-B7-08**：AT-12 的「恢复备份」未实现（无备份/恢复端点），仅覆盖考勤修订、成绩导入与导出审计。

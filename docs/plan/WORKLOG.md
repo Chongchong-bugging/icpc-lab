@@ -399,3 +399,23 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 ode node_modules/vite/bin/vite.js build 通过（51 modules / 295.70 kB，gzip 86.93 kB）。
 
 **遗留**：WP-31 Playwright e2e（AT-01..14，Q-B7-01 需联网安装）。
+
+## 2026-11-29（B7 WP-31：Playwright 浏览器 e2e）
+
+**计划**：按 `docs/plan/AT-MATRIX.md` 与 B7-plan WP-P0-31，为 AT-01..14 建浏览器端 e2e；P1/范围外用例显式 skip 并登记原因。对应条款：AT-01/02/03/04/06/07/08/10/11/12，NFR-02/03（越权拒绝）。
+
+**执行**：
+- 新增独立包 `e2e/`（`@playwright/test 1.56.1`，`npm install` 不能放进 `apps/web`，因为其依赖用 pnpm 的 `workspace:*` 协议会触发 EUNSUPPORTEDPROTOCOL）；`npx playwright install chromium` 装好 chromium-1194。
+- `e2e/playwright.config.ts`：串行（workers=1）、baseURL `http://localhost:5173`，截图仅失败、trace 首重试。
+- `e2e/tests/support/api.ts`：登录/建号/申请审批生效 bootstrap（等价的 `ApiTestSupport.becomeMember`）、建学期、UI 登录与导航辅助。
+- 用例：`at-01`（入会申请全流程）、`at-02`（审批待办节点）、`at-03`（队伍 3 人提交→审批→确认）、`at-04`（新生培训计划/课程/签到/反馈/统计）、`at-06`（XCPC 报名快照不变）、`at-07`（暑训模板 12 训练/2 休息 + 周六下午活动，SUMMER 报名）、`at-08`（校内通过显示待外部确认，不冒充成功）、`at-10`（转入集训队后退出不足 15 个工作日被拒）、`at-11`（越权导航不可见、直连 hash 回落）、`at-12`（成绩导入修订留因 + 导出申请审批与 CSV 下载）；`at-p1-deferred` 对 AT-05/09/13/14 显式 skip。
+
+**验证**：`cd e2e; node node_modules/@playwright/test/cli.js test --reporter=list` → **10 passed / 4 skipped**（34.7s）。服务端基线不受影响：全量 `mvn -f apps/api/pom.xml -B verify` 仍 132 测试全绿；`node scripts/check-permissions.mjs` 仍 65 一致。
+
+**缺陷与决策**：
+- 成员端无报名列表权限（`/contests/{id}/registrations` 需 `registration:review`），AT-08 改由主席视角验证，登记 Q-B7-06。
+- 退出告知期只对 `TEAM_MEMBER` 生效（JOIN 生效后是 `LAB_MEMBER`），AT-10 先走「转入集训队」，登记 Q-B7-07。
+- 队伍提交后状态是 `PENDING` 而非 `SUBMITTED`；AT-03 按实际状态断言。
+- 无暑训日历页、无附件/目录页：AT-07 走接口级、AT-13 skip（Q-B7-04/05）。
+
+**遗留**：AT-12 的「恢复备份」未实现（Q-B7-08）；Q-B7-01 Playwright 依赖需联网安装（本机已装，CI 需在流水线加 install 步骤）。

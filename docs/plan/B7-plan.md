@@ -41,3 +41,11 @@
 - 路由与导航：Shell.tsx 的 contests/
 ewbie/exports 三项接入真实页面，App.tsx 挂载并从占位集合移除。
 - 验证：	sc --noEmit 通过；ite build 通过（51 modules，295.70 kB / gzip 86.93 kB）。未做浏览器联调（Q-B7-01）。
+
+**4.2 WP-P0-31 交付明细（2026-11-29）**
+
+- 包：`e2e/`（独立 npm 包，`package.json` 仅 `@playwright/test`），不进入 `apps/web`，避免 pnpm `workspace:*` 与 npm 的协议冲突。
+- 配置：`playwright.config.ts`（串行、baseURL 5173、失败截图、trace 首重试）；辅助 `tests/support/api.ts`（账号/审批 bootstrap、UI 登录、导航）。
+- 用例与 AT 映射：AT-01 `at-01-membership-application`、AT-02 `at-02-approval-todo`、AT-03 `at-03-team`、AT-04 `at-04-newbie`、AT-06 `at-06-lineup-snapshot`、AT-07 `at-07-summer-calendar`、AT-08 `at-08-external-confirm`、AT-10 `at-10-exit-notice`、AT-11 `at-11-permission`、AT-12 `at-12-export-audit`；AT-05/09/13/14 在 `at-p1-deferred` 中 skip。
+- 结果：10 passed / 4 skipped（34.7s）；细节与缺口见 `docs/plan/AT-MATRIX.md` v1.1（Q-B7-04..08）。
+- 运行：后端 `mvn -f apps/api/pom.xml -B spring-boot:run`（H2 内存库）+ 前端 `node node_modules/vite/bin/vite.js --port 5173 --strictPort`，然后 `cd e2e; node node_modules/@playwright/test/cli.js test`。

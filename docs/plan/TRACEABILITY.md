@@ -39,7 +39,7 @@
 | FR-18 | P0 | 寒假按周任务；新生第一学期 4 周；提交/答疑/完成率 | WP-P0-18 | `task/TaskService.java`（winterTemplate、week_no）、V5 `uq_task_plan_week` | `task/WinterTest` | implemented |
 | FR-19 | P0 | 组队/队长/沟通/审批/公示/调整；正式 3 人；阵容留史 | WP-P0-19 | `team/TeamService.java`、`team/TeamMember.java`、`security/ScopeGuard.java`（TEAM） | `team/TeamTest` | implemented |
 | FR-20 | P1 | 团队分工、队长提醒、团队能力报告 | P1-团队 | — | — | deferred |
-| FR-21 | P0 | 暑训名单/队伍/多校/每日任务/周安排；区分年级 | WP-P0-20 | — | — | planned |
+| FR-21 | P0 | 暑训名单/队伍/多校/每日任务/周安排；区分年级 | WP-P0-20 | `summer/SummerCalendarService.java`、`summer/SummerCalendarController.java`、`V7__b4_summer.sql`；名单复用 `contest` 报名域（`batch=SUMMER` + `gradeBand`） | `SummerCalendarTest` 5 例 | implemented |
 | FR-22 | P1 | 模拟赛/赛前会/赛后复盘/规则检查清单 | P1-团队 | — | — | deferred |
 | FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | — | — | planned |
 | FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | `contest/ContestService.java`、`contest/ContestController.java`、`V6__b4_contest.sql` | `ContestTest` 8 例 | implemented |
@@ -100,7 +100,7 @@
 | AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17/18 | e2e/at-04.spec.ts（服务端寒假部分：`WinterTest`） | in_progress（寒假部分已交付；新生培训待 WP-17） |
 | AT-05 | 第 4 名同期徒弟被阻断 | FR-16 | WP-P0-17 | e2e/at-05.spec.ts | planned |
 | AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19 | e2e/at-06.spec.ts（服务端：`TeamTest` 3 人校验/审批公示/阵容留史） | in_progress（组队部分已交付；成绩阵容快照待 WP-P0-23） |
-| AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | e2e/at-07.spec.ts | planned |
+| AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`、`registrationSplitsNewbieAndHighGradeBands_AT07`；e2e/at-07.spec.ts | in_progress（后端完成，E2E 待前端批次） |
 | AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`；e2e/at-08.spec.ts | in_progress（后端完成，E2E 待前端批次） |
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | e2e/at-10.spec.ts（服务端：`ExitFlowTest`、`RegistrationTest`） | in_progress |
@@ -132,7 +132,7 @@
 | NFR | 8 | 8 | 0 | 0 | 0 |
 
 > P0 的 23 条 FR 与 GOV-001 §8 一致；P1/P2 在本表用 `deferred` 明确"未交付"，不得以 P0 验收宣称全量完成。
-> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 WP-P0-22 交付后新增 `implemented`：FR-24（非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
+> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 交付后新增 `implemented`：FR-24（WP-22 非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）、FR-21（WP-20 暑训日历 + 年级分档名单）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
 ## 6. B0 基础设施条款对照（2026-11-26）
 
 | 条款 / 需求 | 落地位置 | 验证 | 状态 |
@@ -253,3 +253,20 @@
 3. 撤回：`withdraw` 只允许申请人本人/队长或 `registration:review`，撤回后保留快照与审计，统计中单列 `WITHDRAWN`。
 4. 外部确认：仅 `registration:review` 持有者可标 `CONFIRMED`，且必须由 `PENDING_EXTERNAL` 流转（不可跳跃），防止把「校内通过」当「报名成功」。
 5. 赛事类型自定义：WP-22 用固定 7 种种子 + `contest_type` 可增行；`code` 稳定标识，展示名可改，不提供删除端点。
+### WP-P0-20 暑训日历（追加 2026-11-29）
+
+| 条款 / 需求 | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| BR-14 六训一休 + 周六下午集体活动 | `summer/SummerCalendarService.generateTemplate`：周一至周六 `TRAINING`、周六 `afternoon_kind=ACTIVITY`、周日 `REST`；`V7__b4_summer.sql` CHECK 约束枚举 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`（12 训练 + 2 休息，周六共 2 个下午活动） | implemented |
+| BR-14 临时变更必须留因、不改写历史 | `PUT /summer-calendars/{id}/days/{dayId}` 无 `reason` → 400 `SUMMER_CHANGE_REASON_REQUIRED`；写 `summer_calendar_change`（before/after + reason，只追加）并审计 | `SummerCalendarTest.temporaryChangeRequiresReasonAndKeepsHistory_BR14`（两条历史并存，旧行不被覆盖） | implemented |
+| BR-16 起止日期人工确认、不预置 | `POST /summer-calendars` 起止日期必填（缺 → 400 `SUMMER_CALENDAR_INVALID`），只校验顺序与上限 6 个月，绝不默认日期 | `SummerCalendarTest.datesMustBeProvidedAndOrdered_BR16` | implemented |
+| AT-07 生成与公示分离 | 创建即 `DRAFT`；`POST /{id}/publish` 需 `plan:publish`（PRESIDENT/ADMIN），重复发布 409 `SUMMER_CALENDAR_STATE_INVALID`，发布后通知 `plan:read` 持有者 | `SummerCalendarTest.publishIsSeparateFromGeneration_AT07`（导师/会员 403） | implemented |
+| AT-07 高年级/新生分档报名 | 名单复用 `contest`（`batch=SUMMER`）；`ContestService.checkPersonEligibility` 新增 `gradeBand`：`NEWBIE`=grade ≤ 1、`HIGH`=grade ≥ 2，未知档 400 | `SummerCalendarTest.registrationSplitsNewbieAndHighGradeBands_AT07` | implemented |
+| TECH-11 数据范围 | 日历读接口按 `plan:read` 全局可见（学期级安排）；变更/发布均 GLOBAL 校验 | `SummerCalendarTest` 403 用例 | implemented |
+| TECH-09 权限码 | 未新增（仍 65）：复用 `plan:read/write/publish` 与 `contest/registration` 既有码 | `node scripts/check-permissions.mjs` → 65 个一致；`RoutePermissionTest` | implemented |
+
+已知偏差（须在 H2.4 评审确认，登记为 Q-B4-06..08）：
+
+1. **Q-B4-06**：BR-14 模板是否允许按学期配置休息日（当前固定周日休息、周六下午活动）；如需「调休」「考试周停训」由临时变更承载并留因。
+2. **Q-B4-07**：混合年级队伍（高年级+新生）的暑训报名档位未定义（BR-15 原文待确认），当前只支持单档赛事；确认后在 `eligibility.gradeBand` 增加 `MIXED` 语义。
+3. **Q-B4-08**：暑训「名单」当前复用竞赛报名域（`contest.batch=SUMMER`，个人报名 + 年级档），未建独立 `summer_list` 表；若评审要求与竞赛报名解耦再拆表（不影响接口字段）。

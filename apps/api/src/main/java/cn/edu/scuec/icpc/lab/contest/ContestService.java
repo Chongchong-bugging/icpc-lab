@@ -497,6 +497,20 @@ public class ContestService {
                 throw ApiException.conflict("REGISTRATION_ELIGIBILITY_FAILED", "年级不满足赛事资格");
             }
         }
+        // BR-15 / AT-07：暑训按年级分档报名。NEWBIE=大一（grade 1），HIGH=高年级（grade >= 2）；
+        // 混合年级队伍的分类待业务确认（Q-B3-01 同类），确认前只支持单档。
+        if (eligibility != null && eligibility.hasNonNull("gradeBand")) {
+            String band = eligibility.path("gradeBand").asText();
+            if (!List.of("NEWBIE", "HIGH").contains(band)) {
+                throw ApiException.badRequest("REGISTRATION_ELIGIBILITY_FAILED", "未知年级档位：" + band);
+            }
+            Integer grade = jdbc.queryForObject("select grade from person where id = ?", Integer.class, personId);
+            boolean ok = grade != null && ("NEWBIE".equals(band) ? grade <= 1 : grade >= 2);
+            if (!ok) {
+                throw ApiException.conflict("REGISTRATION_ELIGIBILITY_FAILED",
+                        "年级不属于该档位（" + ("NEWBIE".equals(band) ? "新生" : "高年级") + "）");
+            }
+        }
     }
 
     private void checkTeamEligibility(ContestView contest, UUID teamId) {

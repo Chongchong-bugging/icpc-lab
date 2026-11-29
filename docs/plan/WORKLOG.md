@@ -227,3 +227,31 @@ ode scripts/check-permissions.mjs\ → \权限码一致：65 个\。
 
 - TRACEABILITY 已补 FR-24/AT-08 与 §10 B4 对照；H2.4 评审前剩余 WP：20（暑训 V7）、21（校赛成绩/修订/导出名单）、23（XCPC 赛季/预选/证据）、25（报表导出 V8 + DATA-12 异步审计）。
 - Q-B3-01（寒假公示范围）、Q-B4-01..05（报名批次/补正/撤回/外部确认/类型自定义口径）待业务与评审确认。
+
+## 2026-11-29（B4 WP-20：暑训日历 + 年级分档名单）
+
+**计划**：按 B4-plan v1.1 第 2 个 WP 执行；名单复用竞赛报名域（contest.batch=SUMMER），日历独立建 V7。
+
+**执行**
+
+- V7__b4_summer.sql：summer_calendar（term/name/start_date/end_date/status/published_at）、summer_calendar_day（kind TRAINING/SHARING/MAKEUP/ACTIVITY/REST + afternoon_kind）、summer_calendar_change（只追加，before/after + reason NOT NULL）。
+- summer/SummerCalendarService.java：create（起止日期必填、顺序与 6 个月上限、同学期同名 409）、BR-14 模板生成（周一至周六训练、周六下午活动、周日休息）、changeDay（无原因 400，写变更历史 + 审计）、publish（plan:publish，DRAFT→PUBLISHED，通知 plan:read）。
+- summer/SummerCalendarController.java：6 路由（list/get/days/create/changeDay/publish），权限 plan:read/write/publish。
+- contest/ContestService.java：checkPersonEligibility 增 gradeBand（NEWBIE=grade≤1、HIGH=grade≥2，未知档 400）。
+- SummerCalendarTest 5 例：BR-14 模板、BR-16 日期必填、变更留因且历史不覆盖、发布与生成分离、AT-07 年级分档。
+
+**验证**
+
+- mvn -f apps/api/pom.xml -B verify → **105 测试全绿**（SummerCalendarTest 5 + ContestTest 8 回归）。
+- 
+ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
+
+**缺陷 / 决策**
+
+- 首轮无失败；沿用 WP-22 的「约束名全库唯一」教训，V7 约束统一 ck_summer_* / uq_summer_* / k_summer_*。
+- 决策：不建独立 summer_list 表，名单复用报名域；gradeBand 只支持单档，混合年级（Q-B4-07）待确认；模板固定周日休息（Q-B4-06）。
+
+**遗留 / 下一步**
+
+- WP-P0-21 校赛（FR-23）：成绩录入/导入、排名、奖项去重（DOM-34）、名单导出（依赖 WP-25 的 export_job）、成绩修订留因（DOM-14）。
+- WP-P0-23 XCPC 赛季/预选（FR-26）；WP-P0-25 报表导出 V8 与 DATA-12 异步审计。

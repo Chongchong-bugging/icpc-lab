@@ -1,6 +1,6 @@
 # B4 执行计划：竞赛 / 报名 / 暑训 / 报表导出（P0 收口）
 
-- 版本：v1.1（2026-11-29；WP-P0-22 已交付，代码/测试/迁移完成，待 H2.4）
+- 版本：v1.2（2026-11-29；WP-P0-22、WP-P0-20 已交付，待 H2.4）
 - 前置：H2.3 评审通过（`docs/plan/REVIEW-H2.3.md`），B3 转 `verified`
 - 覆盖需求：FR-21、FR-23、FR-24、FR-26、FR-30；BR-13、BR-14、BR-15、BR-16；AT-06（服务端部分）、AT-07、AT-08、AT-12
 - 覆盖工作包：WP-P0-20 暑训、WP-P0-21 校赛、WP-P0-22 非 XCPC 报名、WP-P0-23 XCPC 赛季与预选赛、WP-P0-25 统计与导出
@@ -60,10 +60,11 @@
 - 验收：`AT-08` 校内通过 → `PENDING_EXTERNAL`，外部确认后才 `CONFIRMED`；配置化字段/截止/批次；团队报名写 `contest_registration_member` 快照（DOM-15）；重复报名 409；资格不符 409；撤回与 DOM-36 统计；`mvn verify` 全绿。
 - 交付记录：`V6__b4_contest.sql`（6 表）、`SeedRunner.seedContestTypes()`（7 类型）、`contest/ContestService.java` + `ContestController.java`（13 路由）、`ContestTest` 8 例；全量 100 测试全绿、权限码 65、二次种子幂等。
 
-### WP-P0-20 暑训（FR-21 / BR-14/15/16 / AT-07）
+### WP-P0-20 暑训（✅ 已交付 2026-11-29，`review`）
 - 名单：复用 `contest`（`contest_type=SCHOOL` 的暑训批次）或独立 `summer_list`？决定：复用报名域，`contest.batch=SUMMER`、`registration_mode=PERSON`，资格 `gradeBand=NEWBIE/HIGH`（混合年级待 Q-B3 确认前只允许单档）。
 - 日历：`V7` 表 + `SummerCalendarService`；模板按 BR-14 生成六训一休+周六活动，临时变更必须 `changed_reason`；发布动作与生成分离。
 - 验收：高年级/新生两队分别按规则报名（AT-07）；日历展示训练/分享/补题/活动/休息；起止日期人工确认（不预置 9 月）。
+- 交付记录：`V7__b4_summer.sql`（summer_calendar/summer_calendar_day/summer_calendar_change）、`summer/SummerCalendarService.java` + `SummerCalendarController.java`（6 路由）、`ContestService` 增 `gradeBand` 资格；`SummerCalendarTest` 5 例；全量 105 测试全绿、权限码 65、二次种子幂等。
 
 ### WP-P0-21 校赛（FR-23）
 - 在 `contest` 加 `SCHOOL` 类型实例：计划 → 报名 → 审核 → 名单导出 → 成绩导入 → 排名 → 奖项 → 总结；成绩修订走 `contest_result_revision`。

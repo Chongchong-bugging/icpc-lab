@@ -348,3 +348,15 @@
 1. **Q-B6-01**：BR-05「理事会备案、抄送培训部」未建备案单，以 `filed_at` + 审计 + 通知留痕；备案载体与抄送部门名称待确认。
 2. **Q-B6-02**：BR-07 的 3 个工作日按「自然日 + 跳过周末」计算，未接校历节假日。
 3. **Q-B6-03**：BR-06 未达 8 次或单次不足 90 分钟只提示不阻断（红线 3「阈值只提示」）。
+## 13. B7 前端批次对照（2026-11-29，进行中）
+
+| 条款 / WP | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| WP-P0-27 前端基座 | `apps/web/src/api.ts`（Bearer + 401 静默 refresh + `{code,message}` 错误）、`apps/web/src/auth.tsx`（AuthProvider、`can()`）、`apps/web/src/components/Shell.tsx`（按 `me.permissions` 过滤导航）、`apps/web/src/pages/LoginPage.tsx`、`HomePage.tsx`、`PermissionsPage.tsx`、hash 路由 | `node node_modules/typescript/bin/tsc --noEmit` 通过；`node node_modules/vite/bin/vite.js build` 通过（239 kB / gzip 75 kB） | implemented |
+| AT-01..14 浏览器 e2e | 页面路径随 WP-P0-28..30 交付；`e2e/at-xx.spec.ts` 随 WP-P0-31 | 未开始 | planned |
+
+已知偏差（登记 Q-B7-01/02/03）：
+
+1. **Q-B7-01**：Playwright 与浏览器二进制需联网安装，本地未装；e2e 在 CI 安装运行。
+2. **Q-B7-02**：页面视觉沿用现有 `styles.css`，未做设计稿评审。
+3. **Q-B7-03**：前端不缓存业务数据、不做离线草稿。

@@ -341,3 +341,17 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 
 - owner 人工确认 H2.6；PLAN → v1.16（WP-P0-17 `verified`，B6 关闭）；TRACEABILITY FR-15 → `verified`（AT-04 保持 `in_progress`，浏览器 e2e 待前端批次，遵循 Q-B5-01）。
 - 结论：P0 全部 23 条 FR 服务端实现完成；剩余工作为前端页面批次 + AT 浏览器 e2e（`AT-MATRIX.md` 05/09/14 属 P1 尚未开始）。
+## 2026-11-29（B7 WP-27：前端基座）
+
+**计划**：`docs/plan/B7-plan.md` v1.0，WP-27 基座需要「登录 + 会话续期 + 权限导航」，不引入新依赖（离线环境）。
+
+**执行**：
+- `src/api.ts`：`api<T>()` 统一 Bearer、`credentials: "include"`、401 时 `/auth/refresh` 静默续期并重放一次；`ApiError{status,code}`。
+- `src/auth.tsx`：AuthProvider 恢复会话（token 或 HttpOnly refresh cookie）、`login/logout/reload/can`。
+- `src/components/Shell.tsx`：导航项声明权限，按 `me.permissions` 过滤；`src/App.tsx` hash 路由 + 越权访问回落首页。
+- 页面：登录、首页（服务状态 + 动作可用性）、权限与角色（65 码授权表）、模块占位页（登记计划接口）。
+- `styles.css`：Shell/表格/表单样式，窄屏折叠为单列。
+
+**验证**：`tsc --noEmit` 通过；`vite build` 通过；未跑浏览器联调（Q-B7-01）。
+
+**遗留**：WP-28/29/30 页面与 WP-31 Playwright。

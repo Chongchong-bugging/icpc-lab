@@ -1,0 +1,149 @@
+import type { ReactNode } from "react";
+import { useAuth } from "../auth";
+
+export type RouteKey =
+  | "home"
+  | "permissions"
+  | "applications"
+  | "approvals"
+  | "notifications"
+  | "teams"
+  | "tasks"
+  | "attendance"
+  | "contests"
+  | "newbie"
+  | "exports"
+  | "org";
+
+export type NavItem = {
+  key: RouteKey;
+  label: string;
+  permission?: string;
+  endpoint: string;
+  batch: string;
+};
+
+export const NAV_ITEMS: NavItem[] = [
+  { key: "home", label: "首页", endpoint: "/api/v1/auth/me", batch: "WP-P0-27" },
+  { key: "permissions", label: "权限与角色", endpoint: "/api/v1/auth/me", batch: "WP-P0-27" },
+  {
+    key: "applications",
+    label: "入会申请",
+    permission: "application:create",
+    endpoint: "/api/v1/membership-applications",
+    batch: "WP-P0-28",
+  },
+  {
+    key: "approvals",
+    label: "审批待办",
+    permission: "approval:act",
+    endpoint: "/api/v1/approvals/todo",
+    batch: "WP-P0-28",
+  },
+  {
+    key: "notifications",
+    label: "通知",
+    permission: "notification:read",
+    endpoint: "/api/v1/notifications/mine",
+    batch: "WP-P0-28",
+  },
+  {
+    key: "teams",
+    label: "队伍",
+    permission: "team:read",
+    endpoint: "/api/v1/teams",
+    batch: "WP-P0-29",
+  },
+  {
+    key: "tasks",
+    label: "训练任务",
+    permission: "task:read",
+    endpoint: "/api/v1/tasks",
+    batch: "WP-P0-29",
+  },
+  {
+    key: "attendance",
+    label: "考勤",
+    permission: "attendance:read",
+    endpoint: "/api/v1/attendance/records",
+    batch: "WP-P0-29",
+  },
+  {
+    key: "contests",
+    label: "竞赛与报名",
+    permission: "contest:read",
+    endpoint: "/api/v1/contests",
+    batch: "WP-P0-30",
+  },
+  {
+    key: "newbie",
+    label: "新生培养",
+    permission: "plan:read",
+    endpoint: "/api/v1/newbie-plans",
+    batch: "WP-P0-30",
+  },
+  {
+    key: "exports",
+    label: "导出中心",
+    permission: "report:read",
+    endpoint: "/api/v1/exports",
+    batch: "WP-P0-30",
+  },
+  {
+    key: "org",
+    label: "组织管理",
+    permission: "member:write",
+    endpoint: "/api/v1/org/terms",
+    batch: "WP-P0-28",
+  },
+];
+
+export function Shell({
+  route,
+  onNavigate,
+  children,
+}: {
+  route: RouteKey;
+  onNavigate: (key: RouteKey) => void;
+  children: ReactNode;
+}) {
+  const { me, can, logout } = useAuth();
+  const visible = NAV_ITEMS.filter((item) => !item.permission || can(item.permission));
+
+  return (
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <p className="eyebrow">SCUEC ICPC LAB</p>
+          <strong>实验室管理系统</strong>
+        </div>
+        <nav aria-label="主导航">
+          {visible.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={item.key === route ? "nav active" : "nav"}
+              onClick={() => onNavigate(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        {me && (
+          <p className="muted small">
+            {me.displayName} · {me.roles.join(" / ")}
+          </p>
+        )}
+      </aside>
+      <div className="content">
+        <header className="toolbar">
+          <span>{me?.displayName ?? ""}</span>
+          <button type="button" className="ghost" onClick={() => void logout()}>
+            退出登录
+          </button>
+        </header>
+        <div className="panel">{children}</div>
+      </div>
+    </div>
+  );
+}

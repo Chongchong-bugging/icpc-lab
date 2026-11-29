@@ -1,86 +1,70 @@
 import { useEffect, useState } from "react";
-import { ROLE_CODES } from "@icpc/shared";
+import { useAuth } from "./auth";
+import { NAV_ITEMS, Shell, type RouteKey } from "./components/Shell";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { ModulePlaceholder } from "./pages/ModulePlaceholder";
+import { PermissionsPage } from "./pages/PermissionsPage";
 
-type Health = {
-  status: string;
-  service: string;
-  version: string;
-  time: string;
-};
-
-type State =
-  | { kind: "loading" }
-  | { kind: "ok"; data: Health }
-  | { kind: "error"; message: string };
+function readRoute(): RouteKey {
+  const key = window.location.hash.replace(/^#\/?/, "");
+  const match = NAV_ITEMS.find((item) => item.key === key);
+  return match?.key ?? "home";
+}
 
 export default function App() {
-  const [state, setState] = useState<State>({ kind: "loading" });
+  const { me, loading, can } = useAuth();
+  const [route, setRoute] = useState<RouteKey>(readRoute);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/v1/health", { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        return (await response.json()) as Health;
-      })
-      .then((data) => setState({ kind: "ok", data }))
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          setState({ kind: "error", message: error instanceof Error ? error.message : "未知错误" });
-        }
-      });
-    return () => controller.abort();
+    const onHashChange = () => setRoute(readRoute());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  useEffect(() => {
+    if (!me) {
+      return;
+    }
+    const item = NAV_ITEMS.find((entry) => entry.key === route);
+    if (item?.permission && !can(item.permission)) {
+      setRoute("home");
+      window.location.hash = "#/home";
+    }
+  }, [me, route, can]);
+
+  if (loading) {
+    return (
+      <main className="page">
+        <p className="muted">正在恢复会话…</p>
+      </main>
+    );
+  }
+
+  if (!me) {
+    return <LoginPage />;
+  }
+
+  const item = NAV_ITEMS.find((entry) => entry.key === route) ?? NAV_ITEMS[0];
+  const allowed = !item.permission || can(item.permission);
+
   return (
-    <main className="page">
-      <header className="header">
-        <p className="eyebrow">SCUEC ICPC LAB</p>
-        <h1>实验室管理系统</h1>
-        <p className="subtitle">G0 基线：前端可构建、后端可启动、健康检查连通。</p>
-      </header>
-
-      <section className="card" aria-live="polite">
-        <h2>服务状态</h2>
-        {state.kind === "loading" && <p className="muted">正在检查后端…</p>}
-        {state.kind === "error" && (
-          <p className="error">
-            后端未连通（{state.message}）。请先运行 <code>mvn spring-boot:run</code>。
-          </p>
-        )}
-        {state.kind === "ok" && (
-          <dl className="status">
-            <div>
-              <dt>状态</dt>
-              <dd className="ok">{state.data.status}</dd>
-            </div>
-            <div>
-              <dt>服务</dt>
-              <dd>{state.data.service}</dd>
-            </div>
-            <div>
-              <dt>版本</dt>
-              <dd>{state.data.version}</dd>
-            </div>
-            <div>
-              <dt>时间</dt>
-              <dd>{new Date(state.data.time).toLocaleString("zh-CN")}</dd>
-            </div>
-          </dl>
-        )}
-      </section>
-
-      <section className="card">
-        <h2>角色基线</h2>
-        <ul className="roles">
-          {ROLE_CODES.map((role) => (
-            <li key={role}>{role}</li>
-          ))}
-        </ul>
-        <p className="muted">权限码以后端枚举为权威，前端只做展示；详见 docs/security/权限矩阵.md。</p>
-      </section>
-    </main>
+    <Shell
+      route={route}
+      onNavigate={(key) => {
+        window.location.hash = `#/${key}`;
+        setRoute(key);
+      }}
+    >
+      {route === "home" && <HomePage />}
+      {route === "permissions" && <PermissionsPage />}
+      {route !== "home" && route !== "permissions" && allowed && <ModulePlaceholder item={item} />}
+      {route !== "home" && route !== "permissions" && !allowed && (
+        <main className="card">
+          <h1>403</h1>
+          <p className="error">当前账号没有访问该页面的权限（{item.permission}）。</p>
+        </main>
+      )}
+    </Shell>
   );
 }

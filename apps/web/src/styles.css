@@ -111,3 +111,162 @@ code {
   padding: 1px 6px;
   border-radius: 4px;
 }
+/* ---------------- WP-P0-27 前端基座 ---------------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: #0b1222;
+  border-right: 1px solid #1e293b;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.brand strong {
+  display: block;
+  margin-top: 4px;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav {
+  text-align: left;
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav:hover {
+  background: #111c33;
+}
+
+.nav.active {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 24px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.panel {
+  padding: 28px 24px 64px;
+  max-width: 980px;
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field input {
+  background: #0b1222;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  padding: 8px 10px;
+}
+
+.primary,
+.ghost {
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+  padding: 8px 16px;
+}
+
+.primary {
+  background: #38bdf8;
+  border: 1px solid #38bdf8;
+  color: #0b1222;
+  font-weight: 600;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.ghost {
+  background: transparent;
+  border: 1px solid #334155;
+  color: inherit;
+}
+
+.login {
+  max-width: 460px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.endpoints {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid #1e293b;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

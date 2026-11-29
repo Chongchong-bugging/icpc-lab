@@ -1,0 +1,33 @@
+# B7 前端批次计划：页面基座与 P0 页面（AT 浏览器 e2e 前置）
+
+- 版本：1.0（2026-11-29）
+- 前置：P0 全部 23 条 FR 服务端完成（B6 已 verified）；`apps/web` 仍只有健康检查页
+- 目标：补齐浏览器端页面，使 `AT-MATRIX.md` 中 01..14 具备真实页面路径，再以 Playwright 逐条落地
+- 约束：不新增后端权限码；页面只做展示与调用既有 API；阈值类规则仍由服务端提示；导出、审批等动作必须走既有接口
+
+## 1. 工作包
+
+| WP | 范围 | 验收 |
+| --- | --- | --- |
+| WP-P0-27 | 前端基座：API 客户端（Bearer + 401 静默 refresh）、AuthProvider、登录页、Shell（按权限过滤导航）、hash 路由、错误/加载态、权限门禁组件 | `pnpm -C apps/web build` 通过；登录成功进入 Shell；无权限的导航不出现 |
+| WP-P0-28 | 个人域页面：我的档案、学期注册、入会申请（提交/退回重提）、审批待办、通知 | AT-01/AT-02/AT-10 有页面路径 |
+| WP-P0-29 | 训练域页面：队伍、训练计划、任务与完成率、考勤（本人签到/代录）、寒假任务 | AT-03/AT-04（寒假）有页面路径 |
+| WP-P0-30 | 竞赛与导出页面：赛事列表与报名、审核、成绩与奖项、新生培养、导出中心（申请→审批→下载） | AT-06/AT-07/AT-08/AT-12 有页面路径 |
+| WP-P0-31 | Playwright e2e：`e2e/at-01..14.spec.ts`（按 `AT-MATRIX.md` 逐条），CI 运行；本机无依赖时 `test:e2e` 跳过 | `AT-MATRIX.md` 对应行改 `verified` |
+
+## 2. 技术与约定
+
+- 不引入路由/状态库（离线环境无新增依赖）：hash 路由 + React Context；样式复用 `styles.css`，新样式按页面段落追加。
+- 访问令牌存 `sessionStorage`（刷新页面用 `/auth/refresh` 的 HttpOnly Cookie 静默续期）；`fetch` 一律 `credentials: "include"`。
+- 导航项声明 `permission`，Shell 依 `me.permissions` 过滤；页面内动作按钮同理，服务端仍二次校验（前端不代替鉴权）。
+- 错误展示统一 `{code, message}`；409 冲突显示业务码，不吞错。
+- 数字口径：报名统计按状态分列（DOM-36）、奖项团队计 1 项（DOM-34）、成绩修订显示前后值（DOM-14）。
+
+## 3. 待确认（不阻断）
+
+- Q-B7-01：Playwright 与浏览器二进制需联网安装，本地未装；e2e 在 CI（GitHub Actions）安装并运行，本地 `test:e2e` 检测缺依赖时跳过。
+- Q-B7-02：页面视觉规范（配色、密度）以现有 `styles.css` 为基础，未做设计稿评审；如需 UI 评审另立事项。
+- Q-B7-03：前端不缓存业务数据，刷新即回源；离线草稿不做。
+## 4. 交付记录
+
+- 2026-11-29 WP-P0-27：`api.ts`、`auth.tsx`、`Shell.tsx`、`LoginPage/HomePage/PermissionsPage/ModulePlaceholder`、hash 路由；`tsc --noEmit` 与 `vite build` 通过；→ `review`。

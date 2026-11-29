@@ -337,3 +337,7 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 - BR-05/06/07 一律只提示不阻断（红线 3），不引入定时调度器，逾期在读取时计算（Q-B6-02）。
 
 **遗留**：Q-B6-01 备案载体与抄送部门名称；Q-B6-02 工作日未接校历；Q-B6-03 阈值提示口径待 H2.6。
+## 2026-11-29（H2.6 确认：WP-P0-17 → verified）
+
+- owner 人工确认 H2.6；PLAN → v1.16（WP-P0-17 `verified`，B6 关闭）；TRACEABILITY FR-15 → `verified`（AT-04 保持 `in_progress`，浏览器 e2e 待前端批次，遵循 Q-B5-01）。
+- 结论：P0 全部 23 条 FR 服务端实现完成；剩余工作为前端页面批次 + AT 浏览器 e2e（`AT-MATRIX.md` 05/09/14 属 P1 尚未开始）。

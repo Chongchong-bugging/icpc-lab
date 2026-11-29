@@ -33,7 +33,7 @@
 | FR-12 | P0 | 签到/请假/补录/完成/错题；修改留原因 | WP-P0-16 | `attendance/AttendanceService.java`、`attendance/AttendanceAmendment.java` | `attendance/AttendanceTest`（幂等/修订留因/三时长） | implemented（错题本随 P1 题库） |
 | FR-13 | P1 | 能力测评与雷达图；证据可追溯；缺数据标未评估 | P1-能力 | — | — | deferred |
 | FR-14 | P1 | 月度/学期考核、评优、提醒；绑定规则版本 | P1-考核 | — | — | deferred |
-| FR-15 | P0 | 新生课程/讲师/课件/录屏/签到/反馈/总结 | WP-P0-17 | `newbie/NewbieService.java`、`newbie/NewbieController.java`、`V9__b6_newbie.sql` | `NewbieTest` 6 例 | implemented |
+| FR-15 | P0 | 新生课程/讲师/课件/录屏/签到/反馈/总结 | WP-P0-17 | `newbie/NewbieService.java`、`newbie/NewbieController.java`、`V9__b6_newbie.sql` | `NewbieTest` 6 例 | verified |
 | FR-16 | P1 | 新生综合评价、拔高/普及分组、师徒互选；>3 阻断 | P1-培养 | — | — | deferred |
 | FR-17 | P1 | 新生选拔赛、潜力档案、进阶推荐 | P1-培养 | — | — | deferred |
 | FR-18 | P0 | 寒假按周任务；新生第一学期 4 周；提交/答疑/完成率 | WP-P0-18 | `task/TaskService.java`（winterTemplate、week_no）、V5 `uq_task_plan_week` | `task/WinterTest` | implemented |

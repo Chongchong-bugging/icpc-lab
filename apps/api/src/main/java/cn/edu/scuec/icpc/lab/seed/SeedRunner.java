@@ -64,6 +64,7 @@ public class SeedRunner implements ApplicationRunner {
         seedTerms();
         seedIdentityTypes();
         seedAlgorithmCategories();
+        seedContestTypes();
         seedRules();
         bootstrapAdmin();
         if (demoEnabled) {
@@ -343,6 +344,34 @@ public class SeedRunner implements ApplicationRunner {
             inserted++;
         } else {
             jdbc.update("update algorithm_category set name = ?, sort_order = ? where code = ?", name, sort, code);
+            updated++;
+        }
+    }
+
+    // ---------------------------------------------------------------- 赛事类型字典（DATA-04）
+
+    private void seedContestTypes() {
+        seedContestType("SCHOOL", "校内赛", "校赛（含新生赛/选拔赛）");
+        seedContestType("XCPC_NETWORK", "XCPC 网络预选赛", "ICPC/CCPC 网络赛，赛季内多场");
+        seedContestType("LANQIAO", "蓝桥杯", "个人赛，按赛事配置字段与资格");
+        seedContestType("MATI", "码蹄杯", "个人或团队，按赛事配置");
+        seedContestType("TIANTI", "天梯赛", "团队赛，按赛事配置");
+        seedContestType("BAIDU", "百度之星", "个人赛，按赛事配置");
+        seedContestType("WUHAN_OTHER", "武汉高校其他比赛", "非 XCPC 校外赛事，人工登记外部结果");
+    }
+
+    private void seedContestType(String code, String name, String description) {
+        Integer count = jdbc.queryForObject("select count(*) from contest_type where code = ?",
+                Integer.class, code);
+        if (count == null || count == 0) {
+            jdbc.update("""
+                    insert into contest_type (id, code, name, description, active)
+                    values (?, ?, ?, ?, true)
+                    """, id("contest_type", code), code, name, description);
+            inserted++;
+        } else {
+            jdbc.update("update contest_type set name = ?, description = ? where code = ?",
+                    name, description, code);
             updated++;
         }
     }

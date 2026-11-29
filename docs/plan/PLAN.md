@@ -1,7 +1,7 @@
 # 开发计划（PLAN）
 
-- **版本**：1.6（B3 代码与测试完成，待 H2.3 批评审）
-- **当前阶段**：G0 与 B0 均完成（H1、H2.0 于 2026-11-26 人工确认通过）；B1（FR-01..05 + FR-29）与 B2（FR-06/07/09/37/38/40 + NFR-05）待批评审（H2.1 / H2.2）；B3（FR-10/11/12/18/19，WP-P0-15/16/18/19）代码与测试完成，`mvn verify` 92 测试全绿、权限码 65 个一致，待 H2.3 批评审。**FR-15 新生培养未做**：WP-P0-17 含 P1 deferred 的 FR-16，需先走计划变更单独成批（见 B3-plan §1/§8）
+- **版本**：1.7（B3 经 H2.3 评审转 verified；B4 执行中，WP-P0-22 竞赛共享核心已交付）
+- **当前阶段**：G0 与 B0 均完成（H1、H2.0 于 2026-11-26 人工确认通过）；B1（FR-01..05 + FR-29）、B2（FR-06/07/09/37/38/40 + NFR-05）仍待 H2.1 / H2.2 批评审；B3（FR-10/11/12/18/19）已按 `docs/plan/REVIEW-H2.3.md` 逐条核验通过，转 `verified`。**B4 进行中**：WP-P0-22（竞赛共享核心 + 非 XCPC 报名）代码与测试完成（V6 迁移、`contest` 包、ContestTest 8 例），待 H2.4；WP-P0-20/21/23/25 按 `docs/plan/B4-plan.md` 顺序跟进。**FR-15 新生培养未做**：WP-P0-17 含 P1 deferred 的 FR-16，需先走计划变更单独成批（见 B3-plan §1/§8）
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
 ## 1. 阶段与门禁
@@ -34,14 +34,14 @@
 | WP-P0-12 | 题目与标签：字段、查重、恰一主算法 | 11 | FR-07/40（ProblemTest 7 例） | review |
 | WP-P0-13 | 导入框架：成员/考勤/成绩预检、错误行、回执 | 07 | NFR-05（ImportTest 6 例；本期仅 MEMBER handler） | review |
 | WP-P0-14 | 训练计划：学期/寒暑假、版本、审批发布、截止校验 | 07 | FR-09 / BR-05（TrainingPlanTest 7 例） | review |
-| WP-P0-15 | 任务：个人/观察/新生/队伍差异化；完成与核验 | 14 | FR-10/11 / AT-03（TaskTest 9 例） | review |
-| WP-P0-16 | 考勤：签到/请假/补录/修订留因；低出勤提醒 | 14 | FR-12 / BR-03（AttendanceTest 7 例） | review |
+| WP-P0-15 | 任务：个人/观察/新生/队伍差异化；完成与核验 | 14 | FR-10/11 / AT-03（TaskTest 9 例） | verified |
+| WP-P0-16 | 考勤：签到/请假/补录/修订留因；低出勤提醒 | 14 | FR-12 / BR-03（AttendanceTest 7 例） | verified |
 | WP-P0-17 | 新生培养：课程/讲师/材料/反馈/师徒/分组/选拔 | 09 | FR-15/16 / AT-04/05 | proposed（FR-16 为 P1 deferred，需先计划变更拆分） |
-| WP-P0-18 | 寒假：周任务、4 周、提交/答疑/完成率 | 14 | FR-18 / BR-06（WinterTest 5 例） | review |
-| WP-P0-19 | 队伍：组队/队长/审批/公示；3 人规则 | 07 | FR-19 / AT-06 / BR-13（TeamTest 9 例） | review |
+| WP-P0-18 | 寒假：周任务、4 周、提交/答疑/完成率 | 14 | FR-18 / BR-06（WinterTest 5 例） | verified |
+| WP-P0-19 | 队伍：组队/队长/审批/公示；3 人规则 | 07 | FR-19 / AT-06 / BR-13（TeamTest 9 例） | verified |
 | WP-P0-20 | 暑训：名单/队伍/多校/每日任务/周模板 | 19 | FR-21 / AT-07 | proposed |
 | WP-P0-21 | 校赛：计划/报名/名单/成绩/排名/奖项/总结 | 12 | FR-23 | proposed |
-| WP-P0-22 | 非 XCPC：赛事类型配置、个人/团队报名、截止 | 19 | FR-24 / AT-08 | proposed |
+| WP-P0-22 | 非 XCPC：赛事类型配置、个人/团队报名、截止 | 19 | FR-24 / AT-08（V6 + ContestTest 8 例） | review |
 | WP-P0-23 | XCPC：赛季/预选/报名/成绩/证据；成员快照 | 19 | FR-26 | proposed |
 | WP-P0-24 | 审批与通知：通用 N 级、待办、提醒、退回重提 | 04 | FR-29（ApprovalService + NotificationService） | review |
 | WP-P0-25 | 报表与导出：范围过滤、导出授权、审计 | 07 | FR-30 / AT-12 | proposed |

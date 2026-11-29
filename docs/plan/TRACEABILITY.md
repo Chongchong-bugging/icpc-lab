@@ -42,7 +42,7 @@
 | FR-21 | P0 | 暑训名单/队伍/多校/每日任务/周安排；区分年级 | WP-P0-20 | — | — | planned |
 | FR-22 | P1 | 模拟赛/赛前会/赛后复盘/规则检查清单 | P1-团队 | — | — | deferred |
 | FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | — | — | planned |
-| FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | — | — | planned |
+| FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | `contest/ContestService.java`、`contest/ContestController.java`、`V6__b4_contest.sql` | `ContestTest` 8 例 | implemented |
 | FR-25 | P1 | 补正/撤回/通知/外部结果；校内与主办方状态分开 | P1-报名 | — | — | deferred |
 | FR-26 | P0 | 赛季/预选/报名/成绩/证据；同赛季多场；成员快照 | WP-P0-23 | — | — | planned |
 | FR-27 | P1 | 内部排序/名额/选择；公式未定只能人工 | P1-排序 | — | — | deferred |
@@ -101,7 +101,7 @@
 | AT-05 | 第 4 名同期徒弟被阻断 | FR-16 | WP-P0-17 | e2e/at-05.spec.ts | planned |
 | AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19 | e2e/at-06.spec.ts（服务端：`TeamTest` 3 人校验/审批公示/阵容留史） | in_progress（组队部分已交付；成绩阵容快照待 WP-P0-23） |
 | AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | e2e/at-07.spec.ts | planned |
-| AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | e2e/at-08.spec.ts | planned |
+| AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`；e2e/at-08.spec.ts | in_progress（后端完成，E2E 待前端批次） |
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | e2e/at-10.spec.ts（服务端：`ExitFlowTest`、`RegistrationTest`） | in_progress |
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | e2e/at-11.spec.ts（B0 服务端负向：AuthorizationTest / FileAccessTest） | in_progress |
@@ -132,7 +132,7 @@
 | NFR | 8 | 8 | 0 | 0 | 0 |
 
 > P0 的 23 条 FR 与 GOV-001 §8 一致；P1/P2 在本表用 `deferred` 明确"未交付"，不得以 P0 验收宣称全量完成。
-> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3 人工评审与 AT 端到端后才可改为 `verified`。
+> B2 交付后新增 `implemented`：FR-06/07/09/37/38/40、NFR-05、BR-05/21（B1 的 `implemented` 见上表）。B3 交付后新增 `implemented`：FR-10/11/12/18/19、BR-03/13（BR-06 寒假部分）。B4 WP-P0-22 交付后新增 `implemented`：FR-24（非 XCPC 配置化报名 + 审核/外部确认/撤回/统计）。`verified` 仍为 0，须经 H2.1/H2.2/H2.3/H2.4 人工评审与 AT 端到端后才可改为 `verified`。
 ## 6. B0 基础设施条款对照（2026-11-26）
 
 | 条款 / 需求 | 落地位置 | 验证 | 状态 |
@@ -230,3 +230,26 @@
 4. 寒假模板必须绑定 WINTER 计划；`winter.weeks` 上限 52 防误配（B3-plan §8.10）。
 5. FR-15 新生培养未做（WP-P0-17 含 P1 deferred 的 FR-16，需先计划变更）；BR-06 的培训次数/时长统计与第二学期 12 周模板随 WP-17。
 6. 规则键 21→23（`task.count_waived`/`task.count_late`），`SeedIdempotencyTest` 计数同步；权限码不变。
+
+## 10. B4 条款对照（2026-11-29，WP-P0-22 已交付部分）
+
+| 条款 / 需求 | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| DOM-28 校内通过 ≠ 报名成功 | `contest_registration.status` 分 `SUBMITTED/PENDING_EXTERNAL/CONFIRMED/REJECTED/WITHDRAWN`；`ContestService.review`（APPROVE→`PENDING_EXTERNAL`）、`externalConfirm` 仅接受 `PENDING_EXTERNAL` → `CONFIRMED` | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`（审核后 status=PENDING_EXTERNAL，非 CONFIRMED） | implemented |
+| DOM-36 报名人数按状态分列 | `GET /contests/{id}/registration-stats` 返回 `byStatus`（5 状态全含 0）+ `total` + `teamCount` + `personCount`（个人报名 ∪ 队伍当前版本快照去重，同一学生不重复计） | `ContestTest.duplicateWithdrawAndStatusStats_DOM36` | implemented |
+| DOM-15 阵容快照可查 | `contest_registration_member` 随报名版本写入（`version_no` 递增时追加快照）；`GET /registrations/{id}` 返回 `snapshot` 成员 | `ContestTest.teamRegistrationSnapshotsRoster_DOM15`（调队后旧报名快照不变） | implemented |
+| DOM-14 成绩修订留因 | V6 已建 `contest_result_revision`（`reason`/`before_value`/`after_value`/`revision_no`），修订接口随 WP-P0-21 | 表结构评审（无接口，`RoutePermissionTest` 不涉及） | planned（WP-P0-21） |
+| DATA-04 赛事类型字典可配置 | `contest_type` 表 + `SeedRunner.seedContestTypes()` 种子 7 种（SCHOOL/XCPC_NETWORK/LANQIAO/MATI/TIANTI/BAIDU/WUHAN_OTHER），`GET /contest-types` 读取；新增类型走数据而非改代码 | `ContestTest.contestTypesAreSeededAndConfigurable_DATA04`；`SeedIdempotencyTest`（二次种子 updated=70 幂等） | implemented |
+| DOM-36/FR-24 模式与资格 | `contest.mode`（PERSON/TEAM）决定 `subject_type`；`contest.eligibility`（memberOnly/minGrade/teamConfirmed/teamSize）在 `register` 服务端校验；团队报名须队长（`REGISTRATION_NOT_CAPTAIN`） | `ContestTest.registrationRespectsStatusWindowAndMode`、`onlyCaptainCanRegisterTeam_REGISTRATION_NOT_CAPTAIN` | implemented |
+| TECH-11 数据范围进 SQL | `ContestService.listRegistrations` 非 GLOBAL 注入 `and (person_id = ? or team_id in (select team_id from team_member where person_id = ? and left_at is null))`；`detail/snapshot` 同口径范围校验 | `ContestTest.permissionsEnforced_ENG07` | implemented |
+| TECH-09 权限码 | 未新增（仍 65）：`contest:read/write`、`registration:create/review` 复用既有码 | `node scripts/check-permissions.mjs` → 65 个一致；`RoutePermissionTest`（13 路由全带 `@PreAuthorize`） | implemented |
+| DATA-05 不变量双保险 | DB：`uq_contest_type_code`、`uq_contest_registration(contest_id, subject_key)`、`uq_registration_member(registration_id, version_no, person_id)`、`uq_contest_result(contest_id, subject_key)`、`uq_result_revision(result_id, revision_no)`；服务：重复报名 `REGISTRATION_EXISTS` 前置校验 | `ContestTest.duplicateWithdrawAndStatusStats_DOM36`（重报 version_no+1） | implemented |
+| I-07 禁自批 | `ContestService.review` 调 `scopeGuard.assertNotSelf(submittedBy)` → 403 `SELF_APPROVAL_DENIED` | `ContestTest.reviewerCannotApproveOwnRegistration_I07` | implemented |
+
+已知偏差（须在 H2.4 评审确认，默认口径见 B4-plan §5 Q-B4-01..05）：
+
+1. 报名窗口：`open_at`/`close_at` 为赛事级统一窗口；WP-22 不做「批次(batch)」模型，批次按需在 WP-21 校赛或 P1 报名补正时引入。
+2. 不合格驳回：校内审核 REJECT 后允许 `SUBMITTED` 重新提交（`version_no+1`），不提供独立「补正」状态（FR-25 为 P1 deferred）。
+3. 撤回：`withdraw` 只允许申请人本人/队长或 `registration:review`，撤回后保留快照与审计，统计中单列 `WITHDRAWN`。
+4. 外部确认：仅 `registration:review` 持有者可标 `CONFIRMED`，且必须由 `PENDING_EXTERNAL` 流转（不可跳跃），防止把「校内通过」当「报名成功」。
+5. 赛事类型自定义：WP-22 用固定 7 种种子 + `contest_type` 可增行；`code` 稳定标识，展示名可改，不提供删除端点。

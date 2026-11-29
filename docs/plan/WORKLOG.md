@@ -191,3 +191,39 @@
 - 分支已推送至 fork `lincx7/icpc-lab`，跨仓库 PR：<https://github.com/Chongchong-bugging/icpc-lab/pull/8>（head `9d385d0`，base master）。
 - PR 的 CI 处于 `action_required`（首次 fork 贡献者需仓库所有者批准运行）；合并 master 与删除已合并分支待所有者授权或直接在 PR 合并。
 - 提交哈希：`2b4d669`（team）→ `1d9622c`（task+winter）→ `8ccc377`（attendance）→ `9d385d0`（docs）。
+## 2026-11-29（H2.3 评审 + B4 WP-22：竞赛共享核心与非 XCPC 报名）
+
+**目标（用户 m00050/m00052）**：按 B3 的 H2.3 五条评审要点写下一步计划，并开始下一步（B4）。
+
+**计划（Plan）**
+
+- 新增 \docs/plan/REVIEW-H2.3.md\：五条要点逐条给证据与结论，全部通过；B3 由 \eview\ 转 \erified\；待确认 Q-B3-01（寒假公示范围）不阻断。
+- 新增 \docs/plan/B4-plan.md\ v1.0：B4 五个 WP（20 暑训 / 21 校赛 / 22 非 XCPC / 23 XCPC / 25 报表导出）；策略为「先共享核心后差异化」，V6 建竞赛共享核心（类型/赛事/报名/阵容快照/成绩/成绩修订），V7 暑训日历，V8 导出任务；先落 WP-P0-22 的竞赛核心，其余 WP 复用。
+- \docs/plan/PLAN.md\ → v1.7：B3 → verified；B4 执行中；WP-P0-22 → \eview\。
+
+**执行（WP-P0-22）**
+
+- \pps/api/src/main/resources/db/migration/common/V6__b4_contest.sql\：\contest_type\、\contest\、\contest_registration\、\contest_registration_member\、\contest_result\、\contest_result_revision\ 六表 + 索引 + CHECK/UNIQUE。
+- \seed/SeedRunner.java\：新增 \seedContestTypes()\（7 种赛事类型幂等 upsert，run() 内调用）。
+- 新增 \contest/ContestService.java\（JdbcTemplate）：类型/赛事 CRUD、报名（窗口/模式/资格/队长/代报/重复报名版本递增）、审核（APPROVE→PENDING_EXTERNAL）、外部确认（仅 PENDING_EXTERNAL→CONFIRMED）、撤回、\mine\/\listRegistrations\（SQL 层数据范围）、\detail\/\snapshot\、\stats\（DOM-36 状态分列 + 队数/人数去重）；审计 6 类动作 + 通知。
+- 新增 \contest/ContestController.java\：13 个路由，全部带 \@PreAuthorize\（contest:read/write、registration:create/review），权限码沿用 65 个。
+- 新增 \ContestTest\ 8 例：DATA-04 可配置类型、模式/窗口/资格、AT-08 待外部确认、DOM-15 阵容快照、队长校验、重复报名/撤回/统计、I-07 禁自批、权限 403。
+
+**验证**
+
+- \mvn -f apps/api/pom.xml -B verify\ → **100 测试全绿**（新增 ContestTest 8 例；TeamTest/TaskTest/… 既有 92 例回归通过），\SeedIdempotencyTest\ 规则键仍 23。
+- \
+ode scripts/check-permissions.mjs\ → \权限码一致：65 个\。
+- Flyway 在 H2 上应用 V1..V6；种子首次 \inserted=428\，二次 \inserted=0 updated=70\（幂等）。
+
+**缺陷与教训（本轮 4 处）**
+
+1. V6 约束名与 V3 冲突：H2 约束名全库唯一，\ck_registration_status\ 已存在于 \V3__b1_member.sql\ → 改名 \ck_creg_*\。教训：新迁移建约束前先全量比对既有 \ck_/uq_/fk_\ 名。
+2. \ContestService.listRegistrations\ 内部重载重复追加 contestId 参数 → count SQL 绑定参数错位，H2 \parameterIndex\ 错误被统一映射成 409，表现为「GET 列表 409」。教训：范围参数与主键参数分离传入。
+3. \ContestTest.fullTeam\ 重复提交队伍导致 409，提交职责归 \submitAndApprove\。
+4. 缺 \GET /registrations/{id}\：补控制器路由 + \ContestService.detail\ 范围校验，\snapshot\ 复用。
+
+**遗留 / 下一步**
+
+- TRACEABILITY 已补 FR-24/AT-08 与 §10 B4 对照；H2.4 评审前剩余 WP：20（暑训 V7）、21（校赛成绩/修订/导出名单）、23（XCPC 赛季/预选/证据）、25（报表导出 V8 + DATA-12 异步审计）。
+- Q-B3-01（寒假公示范围）、Q-B4-01..05（报名批次/补正/撤回/外部确认/类型自定义口径）待业务与评审确认。

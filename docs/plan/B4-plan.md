@@ -88,7 +88,7 @@
 
 ## 5. 门禁与回写
 
-- B4 每个 WP 完成 → `review`；B4 整体 gate：AT-06 服务端、AT-07、AT-08、AT-12、AT-11，`mvn verify` 全绿、`node scripts/check-permissions.mjs` 65（如增码则同步五处）。
+- B4 每个 WP 完成 → `review`；B4 整体 gate：AT-06 服务端、AT-07、AT-08、AT-12、AT-11，`mvn verify` 全绿、`node scripts/check-permissions.mjs` 65（如增码则同步五处）。五个 WP 全部交付后已产出 `docs/plan/REVIEW-B4.md`（13 条门禁逐条证据），待 H2.4 人工确认。
 - 回写：PLAN（WP 状态 + v1.7/v1.8）、TRACEABILITY（FR-21/23/24/26/30、BR-14/15/16、AT-07/08/12、DOM-28/34/36、DATA-12/13、TECH-11、§10 B4 对照）、WORKLOG、HANDOFF-B4。
 
 ## 6. 待确认（登记为 Q-B4-xx，不阻断编码，取安全默认）

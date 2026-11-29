@@ -33,7 +33,7 @@
 | FR-12 | P0 | 签到/请假/补录/完成/错题；修改留原因 | WP-P0-16 | `attendance/AttendanceService.java`、`attendance/AttendanceAmendment.java` | `attendance/AttendanceTest`（幂等/修订留因/三时长） | implemented（错题本随 P1 题库） |
 | FR-13 | P1 | 能力测评与雷达图；证据可追溯；缺数据标未评估 | P1-能力 | — | — | deferred |
 | FR-14 | P1 | 月度/学期考核、评优、提醒；绑定规则版本 | P1-考核 | — | — | deferred |
-| FR-15 | P0 | 新生课程/讲师/课件/录屏/签到/反馈/总结 | WP-P0-17 | — | — | planned |
+| FR-15 | P0 | 新生课程/讲师/课件/录屏/签到/反馈/总结 | WP-P0-17 | `newbie/NewbieService.java`、`newbie/NewbieController.java`、`V9__b6_newbie.sql` | `NewbieTest` 6 例 | implemented |
 | FR-16 | P1 | 新生综合评价、拔高/普及分组、师徒互选；>3 阻断 | P1-培养 | — | — | deferred |
 | FR-17 | P1 | 新生选拔赛、潜力档案、进阶推荐 | P1-培养 | — | — | deferred |
 | FR-18 | P0 | 寒假按周任务；新生第一学期 4 周；提交/答疑/完成率 | WP-P0-18 | `task/TaskService.java`（winterTemplate、week_no）、V5 `uq_task_plan_week` | `task/WinterTest` | implemented |
@@ -75,8 +75,8 @@
 | BR-05 | 开学 2 周内完成计划，按业务日历计算 | WP-P0-14 | `plan.submit_deadline_weeks`=2（BLOCK）：超期提交 400 PLAN_SUBMIT_DEADLINE_PASSED | implemented（节假日/调休日历待 P0-24） |
 | BR-06 | 培训 ≥8 次、每次 ≥90 分钟；寒假 4 周；第二学期 12 周 | WP-P0-17/18 | 次数与时长分别统计 | implemented（寒假部分：`winter.weeks` 可配，`WinterTest.weeksFollowRuleConfig_BR06`；培训次数/时长统计与 12 周模板待 WP-17） |
 | BR-07 | 培训结束 3 个工作日内反馈/总结提醒 | WP-P0-17 | 到期提醒 + 逾期状态 | planned |
-| BR-08 | 拔高组约 15 人，允许说明调整原因 | WP-P0-17 | 规模提示不阻断 | planned |
-| BR-09 | 师傅 ≤3 人阻断；普及 5–7 人仅提示 | WP-P0-17 | 第 4 人阻断；4/8 人提示 | planned |
+| BR-08 | 拔高组约 15 人，允许说明调整原因 | P1-培养 | 规模提示不阻断（随 FR-16 移入 P1） | deferred |
+| BR-09 | 师傅 ≤3 人阻断；普及 5–7 人仅提示 | P1-培养 | 第 4 人阻断；4/8 人提示（随 FR-16 移入 P1） | deferred |
 | BR-10 | 指导小组 2–3 名干事，可多人指导 | WP-P0-17 | 多人指导关系有效 | planned |
 | BR-11 | 选拔赛 3 个工作日内排名与总结 | WP-P0-17 | 成绩/总结分别计时 | planned |
 | BR-12 | 大一暑假前能力测评；每月复盘 | P1-能力 | 名单与月度任务生成 | deferred |
@@ -97,7 +97,7 @@
 | AT-01 | 竞赛类/综合管理类入会申请分别处理，学号不重复 | FR-02..04 | WP-P0-08 | e2e/at-01.spec.ts（服务端：`ApplicationFlowTest`） | in_progress |
 | AT-02 | 会员+任职+队长，任期结束后权限调整、历史保留 | FR-01/03/19 | WP-P0-06 | e2e/at-02.spec.ts（服务端：`OrgAssignmentTest`） | in_progress |
 | AT-03 | 多算法周任务 + 重复/待核实成绩；按三级下钻 | FR-06..12/37..44 | WP-P0-15 | e2e/at-03.spec.ts（服务端：`TaskTest` 待核实不计分/去重/口径可配） | in_progress（B3 服务端已交付） |
-| AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17/18 | e2e/at-04.spec.ts（服务端寒假部分：`WinterTest`） | in_progress（寒假部分已交付；新生培训待 WP-17） |
+| AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17/18 | `NewbieTest`（BR-06 次数/时长/周数）、`WinterTest`；浏览器 e2e 待前端批次 | in_progress（服务端：新生培训 + 寒假任务均已交付） |
 | AT-05 | 第 4 名同期徒弟被阻断 | FR-16 | WP-P0-17 | e2e/at-05.spec.ts | planned |
 | AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19/23 | `TeamTest` + `XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15` + e2e | in_progress（组队与报名快照服务端已交付；前端展示待前端批次） |
 | AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`、`registrationSplitsNewbieAndHighGradeBands_AT07`；e2e/at-07.spec.ts | in_progress（后端完成，E2E 待前端批次） |
@@ -330,3 +330,21 @@
 
 1. **Q-B5-01**：浏览器端 e2e 全部未执行（`apps/web` 只有健康检查页）；AT 状态不得改为 `verified`，待前端页面批次按 `AT-MATRIX.md` 逐条补 `e2e/at-xx.spec.ts`。
 2. **Q-B5-02**：权限码实际名称是 `role:assign`（不是 `role:write`），SOFTWARE 文档与种子一致；回归测试曾按错误名称失败一次，已按实际枚举修正，无遗留偏差。
+
+## 12. B6 条款对照（2026-11-29，新生培养 FR-15）
+
+| 条款 / 需求 | 落地位置 | 验证 | 状态 |
+|---|---|---|---|
+| FR-15 课程计划/讲师/课件/直播录屏/签到/反馈/总结 | `newbie/NewbieService.java`（计划 create/submit/approve，课程 add/update，签到 attendance/self，反馈/总结，stats）、`newbie/NewbieController.java` 13 路由、`V9__b6_newbie.sql` 5 表 | `NewbieTest` 6 例 | implemented |
+| BR-05 计划两周内、部长审批、备案抄送 | `NewbieService.create` 对 `term.start_date+14` 生成提示；`approve` 写 `approved_by/approved_at/filed_at` 并通知 `plan:approve` 持有者办理备案（抄送对象待确认） | `NewbieTest.planCreateAndApprove_BR05` | implemented（Q-B6-01 备案载体待确认） |
+| BR-06 次数/单次时长/周数分别统计 | `NewbieService.stats` 返回 `sessionCount/totalMinutes/minSessionMinutes/maxSessionMinutes/weeksCovered`，不足只入 `warnings` 不阻断 | `NewbieTest.sessionDurationAndCountStats_BR06` | implemented |
+| BR-07 反馈 3 个工作日与逾期 | `dueDate(endsAt)` 跳过周末计 3 个工作日；`feedback`/`summary` 返回 `dueAt/overdue`；`stats.feedbackExpected/submitted/overdue`、`summaryMissing` | `NewbieTest.feedbackDeadlineAndOverdue_BR07` | implemented（读取时计算，不引入调度器） |
+| 材料完整性 | `stats.materialsTotal/materialsMissing`；`material_file_id` 外键到 `file_object` | `NewbieTest.summaryOnceAndMaterialCompleteness` | implemented |
+| 权限 | 复用 `plan:read/plan:write/plan:approve`，未新增权限码（仍 65） | `NewbieTest.permissionsEnforced`；`RoutePermissionTest` | implemented |
+| FR-16 / BR-08 / BR-09 / AT-05 | 随计划变更 01 移入 P1（综合评价、分组、师徒互选、指导记录） | — | deferred |
+
+已知偏差（登记 Q-B6-01/02/03）：
+
+1. **Q-B6-01**：BR-05「理事会备案、抄送培训部」未建备案单，以 `filed_at` + 审计 + 通知留痕；备案载体与抄送部门名称待确认。
+2. **Q-B6-02**：BR-07 的 3 个工作日按「自然日 + 跳过周末」计算，未接校历节假日。
+3. **Q-B6-03**：BR-06 未达 8 次或单次不足 90 分钟只提示不阻断（红线 3「阈值只提示」）。

@@ -319,3 +319,21 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 - **验证**：全量 `mvn -f apps/api/pom.xml -B verify` → **126 测试全绿**（121 + 5）；`node scripts/check-permissions.mjs` → 65 一致（未新增权限码）。
 - **缺陷与决策**：①未认证响应码是 `UNAUTHENTICATED`（非 `UNAUTHORIZED`），按实际修正断言；②SYSADMIN 基线里写的是 `role:write`，实际权限码是 `role:assign`（枚举/shared/矩阵一致）→ 修正测试与 B5-plan 文本；③不新增权限码基线改用角色→码集合断言，避免与种子同源导致空转。
 - **遗留**：H2.5 确认后 WP-26 转 `verified`；浏览器 e2e 全量待前端页面批次；WP-17（FR-15/16）需先走计划变更。
+## 2026-11-29（B6 WP-17：新生培养 FR-15）
+
+**计划**：按计划变更 01（`PLAN-CHANGE-01.md`）把 WP-P0-17 收敛为 FR-15，执行计划见 `B6-plan.md`（V9 五表、13 路由、BR-05/06/07 提示口径、6 个测试）。
+
+**执行**：
+- `V9__b6_newbie.sql`：`newbie_plan`、`newbie_session`、`newbie_attendance`、`newbie_feedback`、`newbie_summary`；约束名统一 `ck_newbie_*`/`uq_newbie_*`。
+- `newbie/NewbieService.java`：计划 create/submit/approve（`plan:write`/`plan:approve`，通过写 `filed_at` 并通知审批人办理备案）、课程新增/修改（时间与时长校验、场次号唯一、课件存在性）、签到双模式（代录 `MANUAL` 可覆盖并写审计；本人签到 `SELF` 幂等）、反馈/总结（一课一人一次）、统计（次数/总时长/最短/最长/周数/材料缺失/反馈应有·已交·逾期/总结缺失 + `warnings`）。
+- `newbie/NewbieController.java`：13 路由，全部 `@PreAuthorize`；权限复用 `plan:read/plan:write/plan:approve`，权限码仍 65。
+- `NewbieTest` 6 例：审批权限与状态机、BR-06 三项分别统计、签到幂等与越权、BR-07 逾期判定、总结一次性与材料缺失、401/403。
+
+**验证**：`mvn -f apps/api/pom.xml -B verify` → `Tests run: 132, Failures: 0, Errors: 0`，BUILD SUCCESS；`node scripts/check-permissions.mjs` → 65 个一致。
+
+**缺陷与决策**：
+- 500 根因：`person` 表姓名列是 `name`（不是 `display_name`），课程/签到视图 SQL 已按实际列名改正。
+- 测试用例重复场次号误用新场次号（4），导致断言不成立；改为重复已存在场次号 2，符合唯一键语义。
+- BR-05/06/07 一律只提示不阻断（红线 3），不引入定时调度器，逾期在读取时计算（Q-B6-02）。
+
+**遗留**：Q-B6-01 备案载体与抄送部门名称；Q-B6-02 工作日未接校历；Q-B6-03 阈值提示口径待 H2.6。

@@ -1,7 +1,7 @@
 # 开发计划（PLAN）
 
-- **版本**：1.13（B3、B4 均转 verified；B5 的 WP-P0-26 权限回归 + AT 服务端验收矩阵已交付，待 H2.5；浏览器端 e2e 随前端批次）
-- **当前阶段**：G0 与 B0 均完成（H1、H2.0 于 2026-11-26 人工确认通过）；B1（FR-01..05 + FR-29）、B2（FR-06/07/09/37/38/40 + NFR-05）仍待 H2.1 / H2.2 批评审；B3（FR-10/11/12/18/19）已按 `docs/plan/REVIEW-H2.3.md` 逐条核验通过，转 `verified`。**B4 进行中**：WP-P0-22（竞赛共享核心 + 非 XCPC 报名，V6 + ContestTest 8 例）、WP-P0-20（暑训日历，V7 + SummerCalendarTest 5 例）、WP-P0-21（校赛成绩发布/修订留痕/奖项统计，ContestResultService + ResultTest 5 例）与 WP-P0-23（XCPC 赛季视图、三人在队校验、成绩证据校验，XcpcSeasonTest 5 例）、WP-P0-25（报表导出申请→审批→惰性生成→签名下载，V8 + ExportTest 6 例）代码与测试完成，H2.4 评审材料见 `docs/plan/REVIEW-B4.md`（13 条门禁逐条证据）；**H2.4 已于 2026-11-29 由 owner 人工确认，B4 转 `verified`**。**B5**：WP-P0-26 权限回归 + AT 服务端验收矩阵已交付（`docs/plan/B5-plan.md`、`docs/plan/AT-MATRIX.md`），待 H2.5 确认；`apps/web` 仍为健康检查页，浏览器端 e2e 与页面验收留待前端批次。**FR-15 新生培养未做**：WP-P0-17 含 P1 deferred 的 FR-16，需先走计划变更单独成批（见 B3-plan §1/§8）
+- **版本**：1.15（B3、B4、B5 均 verified；B6 的 WP-P0-17（FR-15 新生培养）已交付，待 H2.6）
+- **当前阶段**：G0 与 B0 均完成（H1、H2.0 于 2026-11-26 人工确认通过）；B1（FR-01..05 + FR-29）、B2（FR-06/07/09/37/38/40 + NFR-05）仍待 H2.1 / H2.2 批评审；B3（FR-10/11/12/18/19）已按 `docs/plan/REVIEW-H2.3.md` 逐条核验通过，转 `verified`。**B4 进行中**：WP-P0-22（竞赛共享核心 + 非 XCPC 报名，V6 + ContestTest 8 例）、WP-P0-20（暑训日历，V7 + SummerCalendarTest 5 例）、WP-P0-21（校赛成绩发布/修订留痕/奖项统计，ContestResultService + ResultTest 5 例）与 WP-P0-23（XCPC 赛季视图、三人在队校验、成绩证据校验，XcpcSeasonTest 5 例）、WP-P0-25（报表导出申请→审批→惰性生成→签名下载，V8 + ExportTest 6 例）代码与测试完成，H2.4 评审材料见 `docs/plan/REVIEW-B4.md`（13 条门禁逐条证据）；**H2.4 已于 2026-11-29 由 owner 人工确认，B4 转 `verified`**。**B5 已确认**（WP-P0-26 → `verified`）。**B6**：计划变更 01 后 WP-P0-17 只做 FR-15 新生培养（课程计划/讲师/课件/直播录屏/签到/反馈/总结，BR-05/06/07），已交付待 H2.6（`V9__b6_newbie.sql` + `newbie` 包 + `NewbieTest` 6 例，全量 132 测试）；FR-16 综合评价/师徒/分组/选拔转 P1（见 `docs/plan/PLAN-CHANGE-01.md`、`docs/plan/B6-plan.md`）；`apps/web` 仍为健康检查页，浏览器端 e2e 与页面验收留待前端批次。**FR-15 新生培养未做**：WP-P0-17 含 P1 deferred 的 FR-16，需先走计划变更单独成批（见 B3-plan §1/§8）
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
 ## 1. 阶段与门禁
@@ -36,7 +36,7 @@
 | WP-P0-14 | 训练计划：学期/寒暑假、版本、审批发布、截止校验 | 07 | FR-09 / BR-05（TrainingPlanTest 7 例） | review |
 | WP-P0-15 | 任务：个人/观察/新生/队伍差异化；完成与核验 | 14 | FR-10/11 / AT-03（TaskTest 9 例） | verified |
 | WP-P0-16 | 考勤：签到/请假/补录/修订留因；低出勤提醒 | 14 | FR-12 / BR-03（AttendanceTest 7 例） | verified |
-| WP-P0-17 | 新生培养：课程/讲师/材料/反馈/师徒/分组/选拔 | 09 | FR-15/16 / AT-04/05 | proposed（FR-16 为 P1 deferred，需先计划变更拆分） |
+| WP-P0-17 | 新生培养：课程计划/讲师/课件/签到/反馈/总结 | 09 | FR-15 / AT-04（BR-05/06/07；`NewbieTest` 6 例）；FR-16 拆入 P1（计划变更 01） | review |
 | WP-P0-18 | 寒假：周任务、4 周、提交/答疑/完成率 | 14 | FR-18 / BR-06（WinterTest 5 例） | verified |
 | WP-P0-19 | 队伍：组队/队长/审批/公示；3 人规则 | 07 | FR-19 / AT-06 / BR-13（TeamTest 9 例） | verified |
 | WP-P0-20 | 暑训：名单/队伍/多校/每日任务/周模板 | 19 | FR-21 / AT-07（V7 + SummerCalendarTest 5 例；名单复用报名域 gradeBand） | verified |
@@ -45,7 +45,7 @@
 | WP-P0-23 | XCPC：赛季/预选/报名/成绩/证据；成员快照 | 19 | FR-26 / BR-13（`/contest-seasons/{termId}`、三人规则、证据校验；XcpcSeasonTest 5 例） | verified |
 | WP-P0-24 | 审批与通知：通用 N 级、待办、提醒、退回重提 | 04 | FR-29（ApprovalService + NotificationService） | review |
 | WP-P0-25 | 报表与导出：范围过滤、导出授权、审计 | 07 | FR-30 / AT-12 / DATA-12/13（ExportTest 6 例） | verified |
-| WP-P0-26 | 权限回归与 AT 验收（服务端；浏览器 e2e 随前端批次） | 全部 | AT-01..08/10..13 / NFR-02/03（PermissionRegressionTest 5 例 + AT-MATRIX） | review |
+| WP-P0-26 | 权限回归与 AT 验收（服务端；浏览器 e2e 随前端批次） | 全部 | AT-01..08/10..13 / NFR-02/03（PermissionRegressionTest 5 例 + AT-MATRIX） | verified |
 
 > P1/P2 的 WP 在进入对应阶段时按同样粒度拆分，不得提前实现（SCOPE 红线）。
 
@@ -120,5 +120,7 @@
 | 2026-11-29 | 1.11 | WP-P0-25 交付（`V8__b4_export.sql`、`export` 包申请/审批/驳回/下载、`scope_json` 服务端冻结、CSV 同源范围过滤、惰性生成；ExportTest 6 例；全量 121 测试），B4 五个 WP 全部 → review，待 H2.4 与 B4 批次验收 |
 | 2026-11-29 | 1.12 | H2.4 评审通过（REVIEW-B4.md，B4 五个 WP → `verified`）；启动 B5：WP-P0-26 权限回归与 AT 服务端验收矩阵（B5-plan.md v1.0） |
 | 2026-11-29 | 1.13 | WP-P0-26 交付（`PermissionRegressionTest` 11 角色权限基线 + AT-11/ENG-07 负向 5 例、`AT-MATRIX.md` 14 条 AT 证据矩阵；全量 126 测试），→ review 待 H2.5 |
+| 2026-11-29 | 1.14 | H2.5 评审通过（WP-P0-26 → `verified`）；计划变更 01：WP-P0-17 只做 FR-15（FR-16 综合评估/师徒/分组/选拔 → P1），B6 启动（V9 新生培养，B6-plan.md） |
+| 2026-11-29 | 1.15 | WP-P0-17 交付（`V9__b6_newbie.sql` 5 表、`newbie` 包 13 路由、`NewbieTest` 6 例；BR-05/06/07 提示不阻断），全量 132 测试全绿，→ review 待 H2.6 |
 
 

@@ -1,0 +1,95 @@
+name: E2E
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  playwright:
+    name: e2e (Playwright, H2 API 全链路)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        run: pnpm -C apps/web build
+
+      - name: Start API (H2 PostgreSQL mode)
+        working-directory: apps/api
+        run: |
+          mvn -B -ntp spring-boot:run > "$RUNNER_TEMP/api.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health >/dev/null; then
+              echo "API ready after ${attempt} attempt(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+
+      - name: Start web dev server (with /api proxy)
+        working-directory: apps/web
+        run: |
+          node node_modules/vite/bin/vite.js --port 5173 --strictPort > "$RUNNER_TEMP/web.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:5173 >/dev/null; then
+              echo "Web ready after ${attempt} attempt(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/web.log"
+          exit 1
+
+      - name: Install e2e dependencies and browsers
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright suite
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: http://localhost:5173
+        run: npx playwright test --reporter=list
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+
+      - name: Upload API log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-log
+          path: ${{ runner.temp }}/api.log
+          retention-days: 7

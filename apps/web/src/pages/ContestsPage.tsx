@@ -59,6 +59,7 @@ export function ContestsPage() {
   const [contests, setContests] = useState<ContestView[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [registrations, setRegistrations] = useState<RegistrationView[]>([]);
+const [myRegs, setMyRegs] = useState<RegistrationView[]>([]);
   const [stats, setStats] = useState<RegistrationStats | null>(null);
   const [results, setResults] = useState<ResultView[]>([]);
   const [awards, setAwards] = useState<AwardSummary | null>(null);
@@ -92,6 +93,9 @@ export function ContestsPage() {
 
   useEffect(() => {
     void load();
+    api<{ items: RegistrationView[] }>("/api/v1/registrations/mine")
+      .then((page) => setMyRegs(page.items ?? []))
+      .catch(() => setMyRegs([]));
     api<ContestType[]>("/api/v1/contest-types")
       .then((list) => {
         setTypes(list);
@@ -263,6 +267,39 @@ export function ContestsPage() {
           </table>
         </article>
 
+        <article className="card">
+          <h2>我的报名</h2>
+          <p className="small">按当前账号显示本人或本队报名；状态区分校内审核与主办方确认（DOM-28）。</p>
+          <table>
+            <thead>
+              <tr>
+                <th>竞赛</th>
+                <th>对象</th>
+                <th>状态</th>
+                <th>版本</th>
+                <th>提交时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              {myRegs.map((row) => (
+                <tr key={row.id}>
+                  <td>{contests.find((item) => item.id === row.contestId)?.name ?? row.contestId}</td>
+                  <td>{row.teamName ?? row.personName ?? row.subjectType}</td>
+                  <td>{REG_STATUS_TEXT[row.status] ?? row.status}</td>
+                  <td>v{row.versionNo}</td>
+                  <td>{row.submittedAt ?? "—"}</td>
+                </tr>
+              ))}
+              {myRegs.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="muted">
+                    还没有报名记录。
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </article>
         <article className="card">
           <h2>报名与成绩</h2>
           {!current && <p className="muted">选择左侧竞赛查看报名与成绩。</p>}

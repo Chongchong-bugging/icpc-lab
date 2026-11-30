@@ -100,13 +100,13 @@
 | AT-04 | 新生培训+寒假任务；次数/时长/周数/反馈分别检查 | FR-15/18 | WP-P0-17/18 | `NewbieTest`（BR-06 次数/时长/周数）、`WinterTest`；`e2e/tests/at-04-newbie.spec.ts` | verified（e2e `at-04-newbie.spec.ts` 通过） |
 | AT-05 | 第 4 名同期徒弟被阻断 | FR-16 | WP-P1-10 | `MentorshipTest`（`MENTOR_CAPACITY_EXCEEDED`）、`e2e/tests/p1-training-assessment.spec.ts` | verified（服务端 + e2e） |
 | AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19/23 | `TeamTest` + `XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15` + e2e | verified（e2e `at-06-lineup-snapshot.spec.ts` 通过） |
-| AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`、`registrationSplitsNewbieAndHighGradeBands_AT07`；`e2e/tests/at-07-summer-calendar.spec.ts` | verified（e2e `at-07-summer-calendar.spec.ts` 通过；无暑训日历页 Q-B7-04） |
+| AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`、`registrationSplitsNewbieAndHighGradeBands_AT07`；`e2e/tests/at-07-summer-calendar.spec.ts` | verified（e2e `at-07-summer-calendar.spec.ts` 与 `p0-gap-pages.spec.ts` 暑训页通过；Q-B7-04 已关闭） |
 | AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`；`e2e/tests/at-08-external-confirm.spec.ts` | verified（e2e `at-08-external-confirm.spec.ts` 通过） |
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | WP-P1-13 | `SeasonTest`（`STATION_QUOTA_EXCEEDED`、`SEASON_RANKING_CONFIRMED`）+ e2e `p1-season` | verified |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | `e2e/tests/at-10-exit-notice.spec.ts`（服务端：`ExitFlowTest`、`RegistrationTest`） | verified（e2e `at-10-exit-notice.spec.ts` 通过） |
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | `PermissionRegressionTest`（11 角色权限基线 + member/captain/council 403 + 未认证 401 + SYSADMIN 不得审批）、`AuthorizationTest`、`FileAccessTest`、`ExportTest.onlyRequesterOrGlobalDownloaderMayFetch`；浏览器 e2e 待前端批次 | verified（e2e `at-11-permission.spec.ts` 通过） |
 | AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30；NFR-06 | WP-P0-25/33 | `e2e/tests/at-12-export-audit.spec.ts`、`e2e/tests/at-13-category-problem.spec.ts`（备份段）；服务端 `AttendanceTest` 修订、`ResultTest.importIsValidatedFirstThenIdempotent`、`ExportTest.downloadBeforeApprovalIsRejectedThenGeneratesSignedCsv_DATA12`、`BackupTest` 4 例（生成/校验/仅 SYSADMIN/未知 404） | verified（考勤修订、成绩导入、导出审批下载、备份生成与恢复前校验 e2e 均通过；覆盖式恢复按 runbook 人工执行，Q-B8-01） |
-| AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | FR-37..42 | WP-P0-11/12/32 | `e2e/tests/at-13-category-problem.spec.ts`（UI 建 图论→最短路→Dijkstra、第四级 400 `CATEGORY_DEPTH_EXCEEDED`、前置成环 409 `CATEGORY_RELATION_CYCLE`、恰一主算法 400 `PRIMARY_ALGORITHM_REQUIRED`）；服务端 `CategoryTest`/`ProblemTest`/`ImportTest` | verified（目录/前置/主算法段 e2e 通过；题目批量导入属 P1/FR-41，登记 Q-B8-02） |
+| AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | FR-37..42 | WP-P0-11/12/32 | `e2e/tests/at-13-category-problem.spec.ts`（UI 建 图论→最短路→Dijkstra、第四级 400 `CATEGORY_DEPTH_EXCEEDED`、前置成环 409 `CATEGORY_RELATION_CYCLE`、恰一主算法 400 `PRIMARY_ALGORITHM_REQUIRED`）；服务端 `CategoryTest`/`ProblemTest`/`ImportTest` | verified（目录/前置/主算法段 e2e 通过；题目批量导入 FR-41 与前端导入页已交付，Q-B8-02 关闭） |
 | AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | FR-43/44 | P1-统计 | e2e/at-14.spec.ts | deferred |
 
 ## 4. 非功能需求（8 条）
@@ -363,9 +363,9 @@
 1. **Q-B7-01**：Playwright 与浏览器二进制需联网安装，本地未装；e2e 在 CI 安装运行。
 2. **Q-B7-02**：页面视觉沿用现有 `styles.css`，未做设计稿评审。
 3. **Q-B7-03**：前端不缓存业务数据、不做离线草稿。
-4. **Q-B7-04**：暑训日历（V7）只有接口，无前端页面；AT-07 以接口级 e2e 覆盖，页面留待后续批次。
-5. **Q-B7-05**：附件上传/签名下载与题目目录页未建，AT-13 的 e2e 标记 skip。
-6. **Q-B7-06**：成员端看不到本人报名状态与「待外部确认」提示（`GET /contests/{id}/registrations` 需 `registration:review`），AT-08 改由主席视角验证；需补 `GET /registrations/mine?contestId=` 前端视图。
+4. **Q-B7-04**：~~暑训日历只有接口、无前端页面~~ → **已关闭（2026-11-30）**：`apps/web/src/pages/SummerPage.tsx` 提供生成/查看/变更/公示，e2e `p0-gap-pages.spec.ts` 第 1 例通过。
+5. **Q-B7-05**：~~附件上传/签名下载未建~~ → **已关闭（2026-11-30）**：`apps/web/src/pages/AttachmentsPage.tsx`（sha256 与签名链接展示）+ e2e 第 2 例通过。
+6. **Q-B7-06**：~~成员端看不到本人报名状态~~ → **已关闭（2026-11-30）**：`ContestsPage` 增「我的报名」卡片（`GET /registrations/mine`，返回 `PageResponse`，状态区分校内审核与主办方确认），e2e 第 4 例通过。
 7. **Q-B7-07**：退出告知期只对 `TEAM_MEMBER` 生效，e2e 需先走一次「转入集训队」；普通会员退出不阻断属预期。
 8. **Q-B7-08**：AT-12 的「恢复备份」未实现（无备份/恢复端点），仅覆盖考勤修订、成绩导入与导出审计。
 
@@ -383,7 +383,7 @@
 已知偏差（登记 Q-B8-01/02）：
 
 1. **Q-B8-01**：备份只做「生成 + 恢复前校验」，覆盖式在线恢复不做（需停机窗口），由 `docs/ops` 部署 runbook 人工执行并留审计；恢复演练在 H5 前补。
-2. **Q-B8-02**：题目批量导入（FR-41）属 P1，`ImportService.KINDS` 目前只有 MEMBER/ATTENDANCE/RESULT；AT-13 的「导入重复/错误项」段随 P1 交付，前端导入页（Q-B7-05）一并补。
+2. **Q-B8-02**：~~题目批量导入属 P1、前端导入页未建~~ → **已关闭（2026-11-30）**：`ImportService.KINDS` 已含 MEMBER/ATTENDANCE/RESULT/PROBLEM，`apps/web/src/pages/ImportPage.tsx` 提供预检/入账/错误清单下载，e2e 第 3 例通过。
 ## 15. P1-1 题库与检索条款对照（2026-11-30，H2.11 已确认，BATCH P1-1 关闭）
 
 | 条款 | 落地 | 证据 |
@@ -478,3 +478,20 @@ ode scripts/check-permissions.mjs |
 | Q-P2-02 盘点修正 | 盘点关闭后不允许改判；如需修正应新开盘点（保留历史），避免改写已备案结果 | `AssetService.closeInventory` | — |
 | Q-P2-03 校方批准登记 | 批准编号与时间为人工登记字段，不与校方系统对接（范围外） | `activity/ActivityService.approve` | — |
 | Q-P2-04 MBTI 用途 | 仅记录与授权展示，不进入任何选拔、考核、推荐计算，符合「阈值只提示/不作依据」红线 | `mbti/MbtiService` | — |
+
+## 20. P0 缺口页面与 CI e2e 收尾（2026-11-30，owner 授权自主推进）
+
+| 缺口 | 落地 | 代码 / 配置 | 验证 |
+|---|---|---|---|
+| 暑训日历页（Q-B7-04） | 学期下拉、生成BR-14模板、按日查看、临时变更必填原因、公示（`plan:publish`） | `apps/web/src/pages/SummerPage.tsx`、`Shell.tsx` 导航「暑训日历」 | e2e `p0-gap-pages.spec.ts` 第 1 例 |
+| 附件上传与签名下载（TECH-13/Q-B7-05） | multipart 上传、sha256/大小/可见性展示、签名链接打开 | `apps/web/src/upload.ts`（`upload`/`downloadBlob`/`saveBlob`）、`AttachmentsPage.tsx` | e2e 第 2 例（断言 64 位 sha256 与「打开签名下载链接」） |
+| 批量导入页（Q-B8-02/FR-41） | 类型 MEMBER/ATTENDANCE/RESULT/PROBLEM，预检→错误行→错误清单下载→入账 | `apps/web/src/pages/ImportPage.tsx` | e2e 第 3 例（`INVALID_STUDENT_NO`、错误清单按钮） |
+| 成员端本人报名状态（Q-B7-06） | 「我的报名」卡片：竞赛/对象/状态/版本/提交时间，注明校内审核 ≠ 主办方确认 | `apps/web/src/pages/ContestsPage.tsx` | e2e 第 4 例 |
+| CI e2e（Q-B7-01） | Playwright job：pnpm 安装、`apps/web` 构建、后台 API（H2）+ Vite、`npm ci` + chromium、跑全量、失败上传报告与 api.log | `.github/workflows/e2e.yml` | 本地同步骤已验证（e2e 31 通过 4 skip） |
+
+口径与遗留：
+
+1. `GET /registrations/mine` 返回 `PageResponse{items,...}`，前端按 `page.items` 读取（曾误当数组导致白屏，已在 e2e 回归中修正）。
+2. 附件上传不能复用 `api()`（它会为有 body 的请求补 `application/json`），统一走 `upload.ts` 的 multipart 助手。
+3. 导入预检要求 MEMBER 模板包含 `学号,姓名,邮箱,电话,专业,年级` 六列，缺列返回 400 `IMPORT_HEADER_MISSING`。
+4. CI e2e job 与本地一致使用 H2 内存库，不需要 PostgreSQL/Docker；失败产物保留 7 天。

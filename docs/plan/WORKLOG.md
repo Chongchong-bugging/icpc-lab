@@ -544,3 +544,29 @@ eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不�
 - 验证：后端 188 测试全绿（`FinanceTest` 3、`P2Test` 5）；`check-permissions.mjs` 65；`tsc --noEmit` + `vite build`（67 modules / 417.40 kB gzip 112.59 kB）；e2e `p2-governance.spec.ts` 5 例通过，全量 27 通过 4 skip。
 - 缺陷与决策：①`asset.value` 触发 H2 保留字 → 列名改 `asset_value`（Java record 仍 `value`）；②H2 不支持 `on conflict do update` → MBTI/盘点行/选举结果三处 upsert 改为「先 update，0 行再 insert」；③财务创建走 `profile:read:self`、返回视图用无权限的 `load()`，避免内部调用 `get()` 造成 403；④换届 `elections/candidates` 拆 `load*` 私有方法，修复投票 403；⑤OFFICE 种子补 `member:write`（办公室承担财务/资产/活动/会议）。
 - 遗留：P2 待 owner 复核（H2.13）；导入页（Q-B8-02）、附件页（Q-B7-05）、CI 接 e2e（Q-B7-01）。
+
+## 2026-11-30（P0 缺口页面与 CI e2e 收尾）
+
+**计划**：按 owner 授权（m03028）与 PLAN v1.31「未完成②④」，补齐暑训日历页、附件页、导入页、成员端我的报名，并把 Playwright 接入 CI。
+
+**执行**
+- `apps/web/src/upload.ts`：multipart `upload()`（不能走 `api()`）、`downloadBlob()`、`saveBlob()`、`SessionStorage` 取 token。
+- `SummerPage.tsx`：学期下拉 + 生成模板（BR-14）+ 按日查看/变更（必填原因）+ 公示。
+- `AttachmentsPage.tsx`：上传后展示 sha256、大小、可见性、签名下载链接。
+- `ImportPage.tsx`：MEMBER/ATTENDANCE/RESULT/PROBLEM 预检 → 错误行 → `errors.csv` 下载 → 入账。
+- `ContestsPage.tsx`：「我的报名」（`GET /registrations/mine` 的 `items`），注明校内审核 ≠ 主办方确认。
+- `Shell.tsx`/`App.tsx`：三条导航与路由、占位排除集合。
+- `.github/workflows/e2e.yml`：pnpm + Temurin 21 + 后台 API/Vite + `npm ci` + chromium + 全量 e2e + 失败产物。
+- `e2e/tests/p0-gap-pages.spec.ts`：4 例（暑训页、附件、导入、我的报名）。
+
+**验证**
+- `tsc --noEmit` 通过；`vite build` 71 modules / 431.89 kB（gzip 116.33 kB）。
+- e2e 全量 31 通过 / 4 skip（39.0s）；新 spec 4/4。
+- 后端未改动：全量 188 测试仍绿；`node scripts/check-permissions.mjs` → 65。
+
+**缺陷与决策**
+- 白屏根因：`GET /registrations/mine` 返回 `PageResponse` 而非数组，`myRegs.map` 抛错被 React 吞掉 → 改按 `items` 读取；e2e 第 4 例防回归。
+- 导入预检必须六列齐全（后端 `MemberImportHandler.requiredColumns`），测试 CSV 首次缺列 400 `IMPORT_HEADER_MISSING` → 补齐列。
+- 导航文案是「竞赛与报名」而非「竞赛与成绩」；标题匹配需 `exact: true` 避免 h1/h2 冲突。
+
+**遗留**：B1/B2 的 H2.1/H2.2 仍待人工确认（17 条 FR 保持 `implemented`）；P2 待 H2.13；H3 回归与发布准备（runbook/恢复演练/操作手册）。

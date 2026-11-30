@@ -1,7 +1,7 @@
 # 开发计划（PLAN）
 
-- **版本**：1.31（2026-11-30：P2「扩展域」交付——FR-31 财务账簿/双人审批/公示、FR-32 资产台账与盘点、FR-33 对外活动校方批准门禁、FR-34 会议换届与投票、FR-35 MBTI 自愿与可见范围、FR-36 薄弱项训练推荐；WP-P2-01..06 → review；后端 188 测试、e2e 27 通过 4 skip、权限码 65）
-- **当前阶段**：G0/B0–B8 均完成，H2.0–H2.10 已由 owner 确认（B8 于 2026-11-30 关闭，P0 阶段结束）。P1 四批已全部交付并关闭：P1-1「题库与检索」（H2.11）、P1-2「培养与考核」（H2.12，FR-13/14/16/17）、P1-3「报名与备战」（FR-25/27/28）、P1-4「题单与团队协作」（FR-08/20/22）。P2 六条扩展 FR（FR-31..36：财务/资产/对外活动/会议换届/MBTI/训练推荐）已按 owner 授权（m03028「直接完成所有任务内容，不需要询问我下一步」）交付：后端 188 测试全绿、e2e 27 通过 4 skip、权限码仍 65，WP-P2-01..06 → `review`，见 `docs/plan/P2-plan.md`。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`，17 条 P0 FR 仍 `implemented`）；②前端缺口：暑训日历页、附件页、成员端本人报名状态（Q-B7-04/05/06）、导入页（Q-B8-02）；③P2 待 owner 复核（H2.13）；④CI 未接 e2e（Q-B7-01）。
+- **版本**：1.32（2026-11-30：P0 缺口页面收尾——暑训日历页（Q-B7-04）、附件上传与签名下载页（Q-B7-05/TECH-13）、批量导入页（Q-B8-02）、成员端「我的报名」状态（Q-B7-06），CI 新增 Playwright e2e job（Q-B7-01）；后端仍 188 测试、e2e 31 通过 4 skip、权限码 65）
+- **当前阶段**：G0/B0–B8 均完成，H2.0–H2.10 已由 owner 确认（B8 于 2026-11-30 关闭，P0 阶段结束）。P1 四批已全部交付并关闭：P1-1「题库与检索」（H2.11）、P1-2「培养与考核」（H2.12，FR-13/14/16/17）、P1-3「报名与备战」（FR-25/27/28）、P1-4「题单与团队协作」（FR-08/20/22）。P2 六条扩展 FR（FR-31..36：财务/资产/对外活动/会议换届/MBTI/训练推荐）已按 owner 授权（m03028「直接完成所有任务内容，不需要询问我下一步」）交付：后端 188 测试全绿、e2e 27 通过 4 skip、权限码仍 65，WP-P2-01..06 → `review`，见 `docs/plan/P2-plan.md`。P0 缺口页面已按 owner 授权补齐：暑训日历页、附件上传与签名下载页、批量导入页（MEMBER/ATTENDANCE/RESULT/PROBLEM）、成员端「我的报名」列表，CI 新增 Playwright e2e job；e2e 31 通过 4 skip（Q-B7-01/04/05/06、Q-B8-02 关闭）。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`，17 条 P0 FR 仍 `implemented`）；②P2 待 owner 复核（H2.13）；③H3 回归与发布准备（部署 runbook、恢复演练、操作手册）。
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
 ## 1. 阶段与门禁
@@ -39,7 +39,7 @@
 | WP-P0-17 | 新生培养：课程计划/讲师/课件/签到/反馈/总结 | 09 | FR-15 / AT-04（BR-05/06/07；`NewbieTest` 6 例）；FR-16 拆入 P1（计划变更 01） | verified |
 | WP-P0-18 | 寒假：周任务、4 周、提交/答疑/完成率 | 14 | FR-18 / BR-06（WinterTest 5 例） | verified |
 | WP-P0-19 | 队伍：组队/队长/审批/公示；3 人规则 | 07 | FR-19 / AT-06 / BR-13（TeamTest 9 例） | verified |
-| WP-P0-20 | 暑训：名单/队伍/多校/每日任务/周模板 | 19 | FR-21 / AT-07（V7 + SummerCalendarTest 5 例；名单复用报名域 gradeBand） | verified |
+| WP-P0-20 | 暑训：名单/队伍/多校/每日任务/周模板 | 19 | FR-21 / AT-07（V7 + SummerCalendarTest 5 例；名单复用报名域 gradeBand；`SummerPage` 页面 + e2e `p0-gap-pages`） | verified |
 | WP-P0-21 | 校赛：计划/报名/名单/成绩/排名/奖项/总结 | 12 | FR-23（V6 成绩 + revision 表；ContestResultService/Controller + ResultTest 5 例） | verified |
 | WP-P0-22 | 非 XCPC：赛事类型配置、个人/团队报名、截止 | 19 | FR-24 / AT-08（V6 + ContestTest 8 例） | verified |
 | WP-P0-23 | XCPC：赛季/预选/报名/成绩/证据；成员快照 | 19 | FR-26 / BR-13（`/contest-seasons/{termId}`、三人规则、证据校验；XcpcSeasonTest 5 例） | verified |
@@ -193,3 +193,4 @@
 | 2026-11-30 | 1.29 | P1-3 交付：`V13__p1_season.sql`（8 表）、报名补正与版本留史（FR-25）、内部排序/赛站名额/备战与模拟赛提示（FR-27/28）、`SeasonPage` 与补正入口；后端 176 测试、e2e 20 通过 4 skip、权限码 65；新增 Q-P1-3-01..04 |
 | 2026-11-30 | 1.30 | P1-4 交付：`V14__p1_teamwork.sql`（题单/分配/版本/分工 + `team_mock` 扩展）、`problemset/` 与 `teamwork/` 包、`ProblemSetTest`/`TeamWorkTest` 4 例、`ProblemSetsPage`/`TeamWorkPage`；后端 180 测试、e2e 22 通过 4 skip；新增 Q-P1-4-01..03 |
 | 2026-11-30 | 1.31 | P2 交付：`V15__p2_governance.sql`（14 表）+ `finance/`/`asset/`/`activity/`/`governance/`/`mbti/`/`recommendation/` 六包 + 六个前端页面；后端 188 测试、e2e 27 通过 4 skip、权限码 65；新增 Q-P2-01..04（凭证仅引用/盘点关闭后不可改/校方批准编号人工登记/MBTI 不参与选拔），WP-P2-01..07 → `review` |
+| 2026-11-30 | 1.32 | P0 缺口页面收尾：新增 `SummerPage`/`AttachmentsPage`/`ImportPage`、`ContestsPage` 增「我的报名」、`upload.ts`（multipart 上传与 blob 下载）、`.github/workflows/e2e.yml`（Playwright job）；新增 e2e `p0-gap-pages.spec.ts` 4 例；e2e 全量 31 通过 4 skip、权限码 65；关闭 Q-B7-01/04/05/06 与 Q-B8-02 |

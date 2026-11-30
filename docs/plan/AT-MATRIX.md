@@ -19,6 +19,7 @@
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | `security/PermissionRegressionTest`、`AuthorizationTest`、`FileAccessTest`、`ExportTest` | `at-11-permission.spec.ts`（无权限导航隐藏、直连 hash 回落首页）通过 | verified |
 | AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | `AttendanceTest`、`ResultTest`、`ExportTest`、`AuditAndRuleTest`、`BackupTest`（生成/校验/仅 SYSADMIN） | `at-12-export-audit.spec.ts`（成绩导入→修订留因；干事申请→主席审批→UI 下载 N 行 CSV）通过 | verified（备份生成+校验已 e2e，覆盖式恢复 Q-B8-01） |
 | AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | `category/CategoryTest`、`problem/ProblemTest`、`importing/ImportTest` | `at-13-category-problem.spec.ts`（UI 建三级、第四级 400、成环 409、恰一主算法 400）通过；导入段随 P1/FR-41（Q-B8-02） | verified（P0 段；导入段 deferred） |
+| TECH-13 | 附件上传与签名下载 | NFR-03 | WP-P0-05/收尾 | `FileAccessTest`、e2e `p0-gap-pages.spec.ts`（上传→sha256→签名链接） | verified（页面与 e2e 均通过） |
 | AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | `problem/ProblemSearchTest`、`problem/ProblemStatsTest`（P1-1 已交付） | `tests/p1-problem-library.spec.ts` | implemented（H2.11 已确认服务端） |
 
 ## 运行方式
@@ -37,3 +38,5 @@ cd e2e; node node_modules/@playwright/test/cli.js test --reporter=list
 - 服务端可验证的 AT：01/02/03/04（寒假部分）/06/07/08/10/11/12/13 均有测试证据。
 - 浏览器端：27 条通过（AT-01/02/03/04/05/06/07/08/09/10/11/12/13 + P1-1..P1-4 与 P2 的 FR 用例），4 条 skip（AT-09 协议未定点、AT-14 阶段复盘、TECH-13 缺附件页）。
 - 已知缺口：Q-B7-04 暑训日历页、Q-B7-05 附件/目录页、Q-B7-06 成员端看不到本人报名状态、Q-B7-08 备份恢复未实现。
+
+> 2026-11-30 收尾：e2e 全量 **31 通过 / 4 skip**（skip 为 AT-05 以外的 P1/范围外项与 TECH-13 原占位，现已由 `p0-gap-pages` 覆盖附件与导入页）。

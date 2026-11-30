@@ -31,7 +31,10 @@ export type RouteKey =
   | "activities"
   | "governance"
   | "mbti"
-  | "recommend";
+  | "recommend"
+  | "summer"
+  | "attachments"
+  | "imports";
 
 export type NavItem = {
   key: RouteKey;
@@ -238,6 +241,27 @@ export const NAV_ITEMS: NavItem[] = [
     permission: "profile:read:self",
     endpoint: "/api/v1/recommendations/me",
     batch: "WP-P2-06",
+  },
+  {
+    key: "summer",
+    label: "暑训日历",
+    permission: "plan:read",
+    endpoint: "/api/v1/summer-calendars",
+    batch: "WP-P0-20",
+  },
+  {
+    key: "attachments",
+    label: "附件",
+    permission: "file:upload",
+    endpoint: "/api/v1/files",
+    batch: "TECH-13",
+  },
+  {
+    key: "imports",
+    label: "批量导入",
+    permission: "import:write",
+    endpoint: "/api/v1/imports/preview",
+    batch: "WP-P1-02",
   },
 ];
 

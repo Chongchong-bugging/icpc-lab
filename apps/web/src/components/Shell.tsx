@@ -18,7 +18,11 @@ export type RouteKey =
   | "org"
   | "categories"
   | "problems"
-  | "admin";
+  | "admin"
+  | "ability"
+  | "assessment"
+  | "mentorship"
+  | "newbieprofile";
 
 export type NavItem = {
   key: RouteKey;
@@ -135,6 +139,34 @@ export const NAV_ITEMS: NavItem[] = [
     permission: "account:read",
     endpoint: "/api/v1/accounts",
     batch: "WP-P0-32",
+  },
+  {
+    key: "ability",
+    label: "能力测评",
+    permission: "profile:read:self",
+    endpoint: "/api/v1/ability/me",
+    batch: "WP-P1-07",
+  },
+  {
+    key: "assessment",
+    label: "考核评优",
+    permission: "member:assess",
+    endpoint: "/api/v1/assessment/runs",
+    batch: "WP-P1-08",
+  },
+  {
+    key: "mentorship",
+    label: "师徒指导",
+    permission: "member:read",
+    endpoint: "/api/v1/mentorship/groups",
+    batch: "WP-P1-10",
+  },
+  {
+    key: "newbieprofile",
+    label: "新生档案",
+    permission: "member:read",
+    endpoint: "/api/v1/newbie-selections",
+    batch: "WP-P1-09",
   },
 ];
 

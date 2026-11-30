@@ -1,6 +1,6 @@
 # AT 验收矩阵
 
-- 版本：v1.2（2026-11-30，B8 管理域页面与备份校验后更新）
+- 版本：v1.3（2026-11-30，P1-2 培养与考核：AT-05 服务端 + e2e 覆盖，AT-14 题库检索已覆盖）
 - 用途：把 `docs/plan/TRACEABILITY.md` §3 的 AT-01..14 逐条落到可执行证据；服务端一列可在本仓库直接打开，浏览器列对应 `e2e/tests/*.spec.ts`。
 - 说明：浏览器 e2e 通过才在 TRACEABILITY 里把 AT 标 `verified`；P1/范围外的 AT 保持 skip 并登记原因。
 
@@ -10,7 +10,7 @@
 | AT-02 | 审批者可见入会申请待办并查看流程节点 | `org/OrgAssignmentTest`、`approval` 服务测试 | `at-02-approval-todo.spec.ts`（「待我处理」→ 打开节点表）通过 | verified |
 | AT-03 | 队伍创建、提交与公示（3 人规则可配） | `team/TeamTest`（不满员 DRAFT、满员提交） | `at-03-team.spec.ts`（建队→2 名成员→提交 `PENDING`→审批→`CONFIRMED`）通过 | verified |
 | AT-04 | 新生培训 + 寒假任务；次数/时长/周数/反馈分别检查 | `task/WinterTest` + `newbie/NewbieTest` | `at-04-newbie.spec.ts`（建计划→加课程→本人签到→反馈→统计「共 1 场 / 90 分钟」）通过 | verified |
-| AT-05 | 第 4 名同期徒弟被阻断 | 未实现（FR-16 随计划变更 01 移入 P1） | `at-p1-deferred.spec.ts` skip | deferred（P1） |
+| AT-05 | 第 4 名同期徒弟被阻断 | `mentorship/MentorshipTest`（`MENTOR_CAPACITY_EXCEEDED`）、`newbie/NewbieProfileTest`（选拔推荐 15 人） | `tests/p1-training-assessment.spec.ts`「拔高师傅第 4 名徒弟被阻止」 | verified |
 | AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | `team/TeamTest` + `contest/XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15` | `at-06-lineup-snapshot.spec.ts`（3 人队报名→加第 4 人→旧快照仍 3 人）通过 | verified |
 | AT-07 | 暑训报名与训练安排；年级/日历分别校验 | `summer/SummerCalendarTest`（12 训练/2 休息/周六下午活动、年级分档） | `at-07-summer-calendar.spec.ts`（接口级模板与 SUMMER 报名窗口）通过 | verified（页面缺失 Q-B7-04） |
 | AT-08 | 校内通过但无外部回执：显示「待外部确认」 | `contest/ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08` | `at-08-external-confirm.spec.ts`（通过后显示「待外部确认」→「外部确认」后「已确认报名」）通过 | verified |
@@ -19,7 +19,7 @@
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | `security/PermissionRegressionTest`、`AuthorizationTest`、`FileAccessTest`、`ExportTest` | `at-11-permission.spec.ts`（无权限导航隐藏、直连 hash 回落首页）通过 | verified |
 | AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | `AttendanceTest`、`ResultTest`、`ExportTest`、`AuditAndRuleTest`、`BackupTest`（生成/校验/仅 SYSADMIN） | `at-12-export-audit.spec.ts`（成绩导入→修订留因；干事申请→主席审批→UI 下载 N 行 CSV）通过 | verified（备份生成+校验已 e2e，覆盖式恢复 Q-B8-01） |
 | AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | `category/CategoryTest`、`problem/ProblemTest`、`importing/ImportTest` | `at-13-category-problem.spec.ts`（UI 建三级、第四级 400、成环 409、恰一主算法 400）通过；导入段随 P1/FR-41（Q-B8-02） | verified（P0 段；导入段 deferred） |
-| AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | P1 未启动 | `at-p1-deferred.spec.ts` skip | deferred（P1） |
+| AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | `problem/ProblemSearchTest`、`problem/ProblemStatsTest`（P1-1 已交付） | `tests/p1-problem-library.spec.ts` | implemented（H2.11 已确认服务端） |
 
 ## 运行方式
 
@@ -35,5 +35,5 @@ cd e2e; node node_modules/@playwright/test/cli.js test --reporter=list
 ## 结论
 
 - 服务端可验证的 AT：01/02/03/04（寒假部分）/06/07/08/10/11/12/13 均有测试证据。
-- 浏览器端：10 条通过（AT-01/02/03/04/06/07/08/10/11/12），4 条 skip（AT-05/09 属 P1，AT-13 缺目录/附件页，AT-14 属 P1）。
+- 浏览器端：18 条通过（AT-01/02/03/04/06/07/08/10/11/12/13 + AT-05/14 于 P1 补齐），4 条 skip（AT-09 属 P1-3，TECH-13 缺附件页）。
 - 已知缺口：Q-B7-04 暑训日历页、Q-B7-05 附件/目录页、Q-B7-06 成员端看不到本人报名状态、Q-B7-08 备份恢复未实现。

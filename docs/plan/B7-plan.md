@@ -40,7 +40,7 @@
 - ExportsPage.tsx：GET /exports/catalog、POST /exports（filtersJson 可空）、GET /exports、GET /exports/all?status=PENDING（export:approve）、POST /exports/{id}/approve|reject（驳回原因必填）、GET /exports/{id}/download（服务端惰性生成后返回签名 URL，DATA-12）。
 - 路由与导航：Shell.tsx 的 contests/
 ewbie/exports 三项接入真实页面，App.tsx 挂载并从占位集合移除。
-- 验证：tsc --noEmit 通过；vite build 通过（51 modules，295.70 kB / gzip 86.93 kB）。未做浏览器联调（Q-B7-01）。r
+- 验证：tsc --noEmit 通过；vite build 通过（51 modules，295.70 kB / gzip 86.93 kB）。未做浏览器联调（Q-B7-01）。
 
 **4.2 WP-P0-31 交付明细（2026-11-29）**
 

@@ -486,3 +486,21 @@ eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不�
 - TRACEABILITY：FR-39/41/42/43/44 行尾 `implemented` → `verified`；§15 标题标注 H2.11 已确认、BATCH P1-1 关闭。
 - P1-plan → v1.2：P1-1 交付记录保留，P1-2 计划见 `docs/plan/P1-2-plan.md`。
 - 证据基线：后端 155 测试、权限码 65、e2e 14 通过 / 4 skip、`tsc --noEmit` + `vite build` 通过。
+
+## 2026-11-30（P1-2 培养与考核：能力测评、考核运行、师徒互选与新生档案）
+
+**计划**：`docs/plan/P1-2-plan.md` v1.0（WP-P1-07..11）；红线：阈值只提示、正式考核须确认、历史不可改写、权限服务端、不新增权限码。
+
+**执行**：
+- 迁移 `V12__p1_assessment.sql`（12 表：ability_assessment/score、assessment_rule/run/result、newbie_evaluation/selection(_entry)、mentor_group/assignment/log、development_record）。
+- `ability/AbilityService`：维度=顶层算法分类；题目按主算法与子分类归属、比赛取 PUBLISHED 最佳名次；AUTO `min(100, 20*sqrt(题数)) + (名次≤3 ? 10 : 0)`，人工分优先（MIXED）；无数据为 null 并提示；确认冻结（二次确认/改分 409）。
+- `review/AssessmentService`：规则 JSON（weights 和=1、thresholds 递减、observingBelow）校验；发布后只读，改则新版本；运行按月/学期生成结果（任务完成、出勤率、比赛积分 10/8/6），阈值分级并给建议文本；确认后 409。
+- `mentorship/MentorshipService`：拔高容量 3（第 4 名 409 `MENTOR_CAPACITY_EXCEEDED`，AT-05）、普及 5–7 仅 warnings；双向选择 ACCEPT→CONFIRM 再次校验；指导记录仅 CONFIRMED 后可写、只追加。
+- `newbie/NewbieProfileService`：潜力评价（HIGH/NORMAL/LOW，一人一学期一条）、内部选拔（录入名次/分数，确认时按 `AUTO_SELECT=15` 推荐）、非竞赛发展记录。
+- 前端：`AbilityPage`（能力维度表 + 人工分 + 确认）、`AssessmentPage`（规则/发布/运行/确认/结果）、`MentorshipPage`（分组 warnings/邀请/确认/记录）、`NewbieProfilePage`（评价/选拔/发展记录）；Shell 导航 + App 路由接入。
+
+**验证**：`mvn -f apps/api/pom.xml -B verify` → 171 测试全绿；e2e 全量 18 passed / 4 skipped；`check-permissions` 65 一致；`tsc --noEmit` 通过、`vite build` 59 modules / 370.20 kB。
+
+**缺陷与决策**：①`GET /ability/me` 首次 500（termId 必填）→ `@RequestParam(required=false)`；无 membership 的账号 400 → `latestTerm()` 回退最近学期；②`membership` 无 term_id 列导致考核成员查询 500 → 改按 `active_key is not null`；③文档中残留 366 处行尾 `r`（早前 here-string 转义事故）已批量清除；④Q-P1-2-01..06 待 H2.12 确认。
+
+**遗留**：能力雷达 SVG 多边形；H2.12 评审；P1-3 报名与备战（FR-25/27/28）、P1-4 团队与资料（FR-08/20/22）。

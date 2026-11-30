@@ -29,9 +29,9 @@
 ```
 apps/api/src/main/java/cn/edu/scuec/icpc/lab/
 ├── auth/           登录、刷新、登出、JwtService、AuthService
-├── security/       PermissionCode(65)、ScopeGuard（仅 SELF/DEPARTMENT/GLOBAL，**无 TEAM**）、JwtAuthenticationFilter、CurrentUser
+├── security/       PermissionCode(65)、ScopeGuard（仅 SELF/DEPARTMENT/GLOBAL，**无 TEAM**）、JwtAuthenticationFilter、CurrentUse
 ├── config/         SecurityConfig、SecurityProperties、FileProperties
-├── common/         ApiException、GlobalExceptionHandler、PageResponse、BaseEntity、RequestIdFilter
+├── common/         ApiException、GlobalExceptionHandler、PageResponse、BaseEntity、RequestIdFilte
 ├── identity/       Person、UserAccount、Role、RoleAssignment
 ├── org/            部门/岗位/届次/学期/任职（OrgService）
 ├── member/         Membership、IdentityHistory、SemesterRegistration、DisciplineRecord、MemberService、RegistrationService

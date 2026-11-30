@@ -517,3 +517,22 @@ eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不�
 - 验证：`mvn -f apps/api/pom.xml -B verify` → 176 测试全绿；`node scripts/check-permissions.mjs` → 65；`tsc --noEmit` + `vite build` → 60 modules / 379.22 kB（gzip 104.86 kB）；e2e 全量 20 passed / 4 skipped。
 - 缺陷与决策：①排序与名额自动计算受 Q-08 阻塞，全部人工登记，确认后冻结；②模拟赛不足仅 warnings（红线 3）；③补正不限次数但必须填原因。
 - 遗留：Q-P1-3-01..04 待 owner 确认；P1-4（FR-08/20/22）与 P2（FR-31..36）未启动。
+
+## 2026-11-30（P1-4 题单与团队协作：FR-08 / FR-20 / FR-22）
+
+**计划**：`docs/plan/P1-4-plan.md` v1.0——题单发布冻结与按对象分配、团队知识点分工与能力报告、模拟赛阵容/清单/会议/复盘，阈值类（每周 3 次模拟赛）只提示。
+
+**执行**：
+- `V14__p1_teamwork.sql`：`problem_set`/`problem_set_item`/`problem_set_assignment`/`problem_set_version`/`team_division`；`team_mock` 增 `meeting_note`/`analysis_note`/`checklist_json`/`formation_snapshot`/`full_match`。
+- `problemset/ProblemSetService|Controller`（9 路由，`problem:read|write`）；`teamwork/TeamWorkService|Controller`（6 路由，`team:read|manage`、`contest:read|write`）。
+- 前端：`ProblemSetsPage.tsx`、`TeamWorkPage.tsx`；Shell 导航 + App 路由。
+
+**验证**：`mvn -f apps/api/pom.xml -B verify` → 180 测试全绿；`e2e` 全量 22 通过 / 4 skip（新增 `p1-teamwork.spec.ts` 2 例，覆盖 3 人队规则与题单可见性）；`tsc --noEmit` + `vite build`（62 modules / 391.83 kB gzip 107.29 kB）；`check-permissions` 65。
+
+**缺陷与决策**：
+- 题单 `mine` 需要「已发布 + 分配给本人/本队」，PERSON 与 TEAM 两条路径都在 SQL 层过滤。
+- 团队报告按 `task_assignment(PERSON)` + `task_completion.counted` 统计，未设任务时完成率为 null 并给出提示。
+- 模拟赛阵容与当前 roster 不一致、清单含未勾选项、`full_match=false` 只进 warnings，不阻断保存。
+- 建队 API 需 `seasonTermId` + `captainPersonId`，e2e 与单测均按真实契约补齐；`algorithm-categories` 返回扁平列表（`parentId` 为 null 时字段被 Jackson 省略），前端不再按 `parentId` 过滤根节点。
+
+**遗留**：Q-P1-4-01 题解仍为链接；Q-P1-4-02 GROUP 分配未校验小组存在性；Q-P1-4-03 提示强度待 H2.13。

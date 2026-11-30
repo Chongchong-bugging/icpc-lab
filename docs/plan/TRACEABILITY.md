@@ -26,7 +26,7 @@
 | FR-05 | P0 | 退出/告知/审议/奖惩；普通与集训队流程不同 | WP-P0-10 | `application/ApplicationService.java`（effect/validateExitNotice）、`member/DisciplineRecord.java` | `application/ExitFlowTest` | implemented |
 | FR-06 | P0 | 知识点分层、难度、关联题目；停用可追溯 | WP-P0-11 | `category/CategoryService.java`、`category/AlgorithmCategory.java` | `category/CategoryTest`（停用/合并/迁移） | implemented |
 | FR-07 | P0 | 题目字段完整；同来源题号重复提示；多知识点 | WP-P0-12 | `problem/ProblemService.java`、`problem/Problem.java` | `problem/ProblemTest`（字段/重复 409） | implemented |
-| FR-08 | P1 | 题单/题解/资料归档并按对象分配，保留发布版本 | P1-题库 | — | — | deferred |
+| FR-08 | P1 | 题单/题解/资料归档并按对象分配，保留发布版本 | WP-P1-15 | `problemset/ProblemSetService.java`、`problemset/ProblemSetController.java`、`V14__p1_teamwork.sql`（`problem_set`/`problem_set_item`/`problem_set_assignment`/`problem_set_version`） | `ProblemSetTest` 2 例、e2e `p1-teamwork` | implemented |
 | FR-09 | P0 | 学期/寒假/暑假计划；目标/频次/时长/负责人；审批发布 | WP-P0-14 | `trainingplan/TrainingPlanService.java`、`trainingplan/TrainingPlan.java` | `trainingplan/TrainingPlanTest` | implemented |
 | FR-10 | P0 | 个人规划与薄弱点任务；月度调整留前后版本 | WP-P0-15 | `task/TaskService.java`、`task/Task.java`（PERSONAL/WEEKLY + task_problem） | `task/TaskTest` | implemented（月度调整版本化随计划版本复用，个人规划模板待前端） |
 | FR-11 | P0 | 观察/新生/非观察/队伍差异化任务；个人与团队不重复计分 | WP-P0-15 | `task/TaskService.java`（target_type 校验、assign、分列完成率） | `task/TaskTest.differentiatedAssignmentAndDuplicateRejected_FR11`、`personAndTeamCountedSeparately_FR11` | implemented |
@@ -38,9 +38,9 @@
 | FR-17 | P1 | 新生选拔赛、潜力档案、进阶推荐 | WP-P1-09 | `newbie/NewbieProfileService.java`（选拔/推荐/发展记录）、`V12__p1_assessment.sql` | `NewbieProfileTest` 4 例、e2e `p1-training-assessment` | verified |
 | FR-18 | P0 | 寒假按周任务；新生第一学期 4 周；提交/答疑/完成率 | WP-P0-18 | `task/TaskService.java`（winterTemplate、week_no）、V5 `uq_task_plan_week` | `task/WinterTest` | implemented |
 | FR-19 | P0 | 组队/队长/沟通/审批/公示/调整；正式 3 人；阵容留史 | WP-P0-19 | `team/TeamService.java`、`team/TeamMember.java`、`security/ScopeGuard.java`（TEAM） | `team/TeamTest` | implemented |
-| FR-20 | P1 | 团队分工、队长提醒、团队能力报告 | P1-团队 | — | — | deferred |
+| FR-20 | P1 | 团队分工、队长提醒、团队能力报告 | WP-P1-16 | `teamwork/TeamWorkService.java`（`divisions`/`assignDivision`/`report`）、`teamwork/TeamWorkController.java`、`V14__p1_teamwork.sql`（`team_division`） | `TeamWorkTest` 2 例之一、e2e `p1-teamwork` | implemented |
 | FR-21 | P0 | 暑训名单/队伍/多校/每日任务/周安排；区分年级 | WP-P0-20 | `summer/SummerCalendarService.java`、`summer/SummerCalendarController.java`、`V7__b4_summer.sql`；名单复用 `contest` 报名域（`batch=SUMMER` + `gradeBand`） | `SummerCalendarTest` 5 例 | verified |
-| FR-22 | P1 | 模拟赛/赛前会/赛后复盘/规则检查清单 | P1-团队 | — | — | deferred |
+| FR-22 | P1 | 模拟赛/赛前会/赛后复盘/规则检查清单 | WP-P1-16 | `teamwork/TeamWorkService.java`（`mocks`/`createMock`/`updateNotes`）、`team_mock` 扩展列 | `TeamWorkTest`、e2e `p1-teamwork` | implemented |
 | FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | `contest/ContestResultService.java`、`contest/ContestResultController.java`、`V6__b4_contest.sql`（成绩/修订表）；报名复用 `ContestService` | `ResultTest` 5 例；`ContestTest` 报名链路 | verified |
 | FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | `contest/ContestService.java`、`contest/ContestController.java`、`V6__b4_contest.sql` | `ContestTest` 8 例 | verified |
 | FR-25 | P1 | 补正/撤回/通知/外部结果；校内与主办方状态分开 | WP-P1-12 | `contest/ContestService.java`（`supplement`/`revisions`）、`V13__p1_season.sql` | `SeasonTest.correctionResubmitsAndKeepsRevisionHistory_FR25`、e2e `p1-season` | implemented |
@@ -443,3 +443,19 @@ ode scripts/check-permissions.mjs |
 | Q-P1-3-02 名额分配口径 | 教练/负责人手工选定队伍，不自动按排序选（公式未定） | `SeasonService.allocate(teamIds)` | — |
 | Q-P1-3-03 模拟赛提示阈值 | 3 次/周为提示项，不阻断、不自动处罚 | `RECOMMENDED_MOCKS_PER_WEEK` | — |
 | Q-P1-3-04 补正次数 | 未限制次数，每次留版本与原因；如设上限需确认 | `supplement` | — |
+
+## 18. P1-4 题单与团队协作条款对照（2026-11-30，owner 授权自主推进）
+
+| 条目 | 落地 | 代码 | 测试 |
+|---|---|---|---|
+| FR-08 题单发布保留版本 | 仅 DRAFT 可改；`publish` 写 `problem_set_version.snapshot` 并置 PUBLISHED，已发布再改 409 `PROBLEM_SET_PUBLISHED` | `problemset/ProblemSetService.create/update/publish/versions`、`V14__p1_teamwork.sql` | `ProblemSetTest` 2 例、e2e `p1-teamwork` |
+| FR-08 按对象分配 | 分配目标 PERSON/GROUP/TEAM，重复分配 409 `PROBLEM_SET_ASSIGNMENT_EXISTS`；`GET /problem-sets/mine` 只返回已发布且分给本人/本队 | `ProblemSetService.assign/mine` | `ProblemSetTest`、e2e `p1-teamwork` |
+| FR-20 团队分工 | 一人可负责多个知识点，先删后插；非队内成员 400 `TEAM_DIVISION_MEMBER_INVALID` | `teamwork/TeamWorkService.assignDivision` | `TeamWorkTest`、e2e `p1-teamwork` |
+| FR-20 团队能力报告 | 按成员统计任务 assigned/completed/rate，未分工或覆盖不足给出 warnings；队长可在 `team:read` 范围读取 | `TeamWorkService.report` | `TeamWorkTest`、e2e `p1-teamwork` |
+| FR-22 一场训练赛关联阵容/成绩/复盘 | `team_mock` 记录 formation 快照与 `formationSize`；阵容与当前 roster 不一致只提示不阻断 | `TeamWorkService.createMock`、`V14` `team_mock` 扩展列 | `TeamWorkTest`、e2e `p1-teamwork` |
+| FR-22 检查清单与是否完成全程 | `checklist_json` 中 false 项与 `full_match=false` 计入 warnings（不阻断） | `TeamWorkService.createMock` | `TeamWorkTest.mockRecordsRosterChecklistAndMeetingAnalysis` |
+| FR-22 赛前会议/赛后分析 | `PUT /team-mock-sessions/{id}/notes` 写 meeting/analysis/review 并审计 | `TeamWorkService.updateNotes` | 同上 |
+| 权限 | 题单写 `problem:write`、读 `problem:read`；分工 `team:manage`/`team:read`；模拟赛 `contest:write`/`contest:read`；未新增权限码（65 不变） | `ProblemSetController`、`TeamWorkController` | `ProblemSetTest`/`TeamWorkTest` 403 用例、`check-permissions.mjs` |
+| Q-P1-4-01 题解形态 | 题单引用既有题目（`problem_set_item`），题解仍为 `problem.solution_url` 链接（Q-P1-04）；结构化题解表未建 | `V14` | — |
+| Q-P1-4-02 分配对象范围 | GROUP 暂以 ID 引用（指导小组模型在 P1-2 `mentor_group`），未做对象选择器校验存在性 | `ProblemSetService.assign` | — |
+| Q-P1-4-03 模拟赛提示强度 | 阵容/清单/全程均只提示，不阻断保存，不自动处罚（BR-17 未确认阈值） | `TeamWorkService.createMock` | — |

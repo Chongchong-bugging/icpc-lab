@@ -25,6 +25,8 @@ import { AssessmentPage } from "./pages/AssessmentPage";
 import { MentorshipPage } from "./pages/MentorshipPage";
 import { NewbieProfilePage } from "./pages/NewbieProfilePage";
 import { SeasonPage } from "./pages/SeasonPage";
+import { ProblemSetsPage } from "./pages/ProblemSetsPage";
+import { TeamWorkPage } from "./pages/TeamWorkPage";
 
 function readRoute(): RouteKey {
   const key = window.location.hash.replace(/^#\/?/, "");
@@ -98,11 +100,13 @@ export default function App() {
       {route === "mentorship" && allowed && <MentorshipPage />}
       {route === "newbieprofile" && allowed && <NewbieProfilePage />}
         {route === "season" && allowed && <SeasonPage />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin", "ability", "assessment", "mentorship", "newbieprofile", "season"].includes(
+        {route === "problemsets" && allowed && <ProblemSetsPage />}
+        {route === "teamwork" && allowed && <TeamWorkPage />}
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin", "ability", "assessment", "mentorship", "newbieprofile", "season", "problemsets", "teamwork"].includes(
         route,
       ) &&
         allowed && <ModulePlaceholder item={item} />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin", "ability", "assessment", "mentorship", "newbieprofile", "season"].includes(
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin", "ability", "assessment", "mentorship", "newbieprofile", "season", "problemsets", "teamwork"].includes(
         route,
       ) &&
         !allowed && (

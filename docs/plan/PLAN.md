@@ -1,6 +1,6 @@
 # 开发计划（PLAN）
 
-- **版本**：1.29（2026-11-30：P1-3「报名与备战」交付——FR-25 补正与版本、FR-27 内部排序/赛站名额、FR-28 备战与模拟赛提示；WP-P1-12..14 → verified；后端 176 测试、e2e 20 通过 4 skip；下一批 P1-4）
+- **版本**：1.30（2026-11-30：P1-4「题单与团队协作」交付——FR-08 题单版本与按对象分配、FR-20 团队分工与能力报告、FR-22 模拟赛阵容/清单/复盘；WP-P1-15..17 → verified；后端 180 测试、e2e 22 通过 4 skip、权限码 65）
 - **当前阶段**：G0/B0–B8 均完成，H2.0–H2.10 已由 owner 确认（B8 于 2026-11-30 关闭，P0 阶段结束）。P1-1「题库与检索」（FR-39/41/42/43/44）经 H2.11 确认关闭（WP-P1-01..06 → `verified`）。P1-2「培养与考核」已交付并经 owner 授权确认（H2.12，2026-11-30）：FR-13 能力测评与雷达、FR-14 考核评优、FR-16 综合评价与师徒互选（BR-08/09）、FR-17 新生选拔与潜力档案；见 `docs/plan/P1-2-plan.md`，WP-P1-07..11 均为 `review`。P0 的 23 条 FR 服务端全部交付（6 条 `verified` 于 B4/B6，17 条 `implemented` 待 B1/B2 门禁），前端含 WP-P0-27..31（登录/权限导航/个人域/训练域/竞赛/新生/导出 + Playwright e2e 10 通过）。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`）；②P0 收尾缺口——管理域前端页面（组织/算法目录/题目/账号角色/规则/审计/导入）、暑训日历页与附件页（Q-B7-04/05）、成员端本人报名状态（Q-B7-06）、备份恢复（Q-B7-08）；③P1 15 条 FR（含 FR-16 评价与师徒）与 P2 6 条 FR 未启动；④CI 未接 e2e（Q-B7-01）。
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
@@ -83,6 +83,14 @@
 | WP-P1-12 | 报名补正重提与版本留史（校内审核通过 ≠ 主办方成功） | FR-25 | `V13__p1_season.sql`（`contest_registration_revision`）、`ContestService.supplement/revisions`、`SeasonTest` 5 例之一 | verified |
 | WP-P1-13 | 内部排序（人工登记 + 确认冻结）、赛站名额与分配上限、备战记录与每周 3 次模拟赛提示、赛站资料与总结 | FR-27/28 | `SeasonService`/`SeasonController` 12 路由、`SeasonTest` 5 例、`SeasonPage`、`p1-season.spec.ts` 2 例 | verified |
 | WP-P1-14 | 前端「赛季备战」页与补正入口 | 全部 | `SeasonPage.tsx`、`ContestsPage` 补正重提按钮；tsc/vite build 通过 | verified |
+
+### 2.3 P1-4 WP（题单与团队协作，2026-11-30）
+
+| WP | 交付 | 关联 | 验收证据 | 状态 |
+| --- | --- | --- | --- | --- |
+| WP-P1-15 | 题单/训练资料：草稿→发布冻结（版本快照）、按个人/小组/队伍分配、`mine` 只返回已发布且分给本人/本队 | FR-08 | `V14__p1_teamwork.sql`、`problemset/ProblemSetService.java`、`ProblemSetController`、`ProblemSetTest` 2 例、e2e `p1-teamwork` 首例、`ProblemSetsPage` | verified |
+| WP-P1-16 | 团队知识点分工、队长可见的团队能力报告、模拟赛阵容/检查清单/会议/复盘与提示 | FR-20/22 | `teamwork/TeamWorkService.java`、`TeamWorkController`、`TeamWorkTest` 2 例、e2e `p1-teamwork` 次例、`TeamWorkPage` | verified |
+| WP-P1-17 | 前端「题单资料」「团队协作」两页与导航 | 全部 | `ProblemSetsPage.tsx`、`TeamWorkPage.tsx`；tsc/vite build 通过（62 modules / 391.83 kB gzip 107.29 kB） | verified |
 
 ## 2.1 交付节奏：六功能一批
 
@@ -170,4 +178,5 @@
 | 2026-11-30 | 1.26 | H2.11 确认：WP-P1-01..06 → `verified`，P1-1 关闭；启动 P1-2「培养与考核」（FR-13/14/16/17，`docs/plan/P1-2-plan.md`） |
 | 2026-11-30 | 1.27 | P1-2 交付：`V12__p1_assessment.sql`（12 表）+ `ability/`/`review/`/`mentorship/`/`newbie/` 扩展 + 4 个前端页面 + e2e `p1-training-assessment.spec.ts`；后端 171 测试、e2e 18 通过 4 skip、权限码 65；待 H2.12 |
 | 2026-11-30 | 1.28 | owner 授权自主推进（m03028）：H2.12 视为通过，WP-P1-07..11 → `verified`，P1-2 关闭；后续各批不再逐步询问 |
+| 2026-11-30 | 1.30 | P1-4 交付：`V14__p1_teamwork.sql`（题单/分配/版本/分工 + `team_mock` 扩展）、`problemset/` 与 `teamwork/` 包、`ProblemSetTest`/`TeamWorkTest` 4 例、`ProblemSetsPage`/`TeamWorkPage`；后端 180 测试、e2e 22 通过 4 skip；新增 Q-P1-4-01..03 |
 | 2026-11-30 | 1.29 | P1-3 交付：`V13__p1_season.sql`（8 表）、报名补正与版本留史（FR-25）、内部排序/赛站名额/备战与模拟赛提示（FR-27/28）、`SeasonPage` 与补正入口；后端 176 测试、e2e 20 通过 4 skip、权限码 65；新增 Q-P1-3-01..04 |

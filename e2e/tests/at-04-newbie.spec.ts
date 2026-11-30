@@ -23,7 +23,12 @@ test("AT-04 新生培训计划、单次时长统计与寒假任务周数", async
   await page.getByRole("button", { name: "创建计划" }).click();
   await expect(page.getByText("培训计划已创建（草稿）。")).toBeVisible();
 
-  await page.getByRole("button", { name: "查看", exact: true }).first().click();
+  await expect(page.getByText(planName)).toBeVisible();
+  await page
+    .getByRole("row")
+    .filter({ hasText: planName })
+    .getByRole("button", { name: "查看", exact: true })
+    .click();
   await page.getByPlaceholder("场次标题").fill("第一讲 基础算法");
   await page.locator('input[type="datetime-local"]').fill("2026-09-10T14:00");
   await page.getByPlaceholder("分钟").fill("90");

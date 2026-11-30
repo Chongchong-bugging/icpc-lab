@@ -591,3 +591,15 @@ eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不�
 - B1/B2 门禁：owner 的自主推进授权不延伸到「代签人工评审」，故只提交证据包。
 
 **遗留**：PG 试运行迁移与恢复演练、GitHub Actions 首跑结果确认、H2.1/H2.2 签字、H2.13 复核。
+
+## 2026-11-30（真 PostgreSQL 验证与恢复演练）
+
+- 计划：把发布门禁里「真实 PostgreSQL 迁移」「同构恢复演练」两项在本地闭环，避免 H2 隐式转换掩盖跨库缺陷。
+- 执行：Docker 29.8.0 启 `postgres:16`（`icpc-pg`，55432）；API 用 PG 数据源启动（`SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver` 覆盖 dev 默认 H2 驱动）；Flyway 应用 V1..V15；全量 e2e；应用级备份 + 校验；`pg_dump -Fc` → `icpc_lab_restore` → `pg_restore` → 行数与触发器核对。
+- 验证：`mvn verify` 188 全绿；e2e 31 通过 4 skip；备份 19857 行 / 50 表 `verify` 通过（8 项检查）；恢复库 person/user_account/membership/contest_registration/audit_log 行数一致、`audit_log` 触发器保留、`flyway_schema_history` 停在 `15|p2 governance`。
+- 缺陷与决策：
+  1. `membership.active_key` 是 `uuid`，实体字段却是 `String` → PG 报 `operator does not exist: uuid = character varying`（H2 隐式转换未暴露）。改 `Membership.activeKey`、`MembershipRepository.findByActiveKey` 及相关调用为 `UUID`，保持 NOT NULL 语义不变。
+  2. JdbcTemplate 直接绑定 `Instant` 在 PG 驱动不被接受 → 统一 `java.sql.Timestamp.from(...)`（`TeamWorkService.createMock`、`NewbieService.addSession`）。
+  3. PG 对 `timestamptz` 返回 `java.sql.Timestamp`，原 `(OffsetDateTime) row.get(...)` 强转 500 → `ProblemSetService` 增加 `toInstant`/`toOffsetDateTime` 兼容辅助。
+  4. 备份快照在真实数据量下超过附件上限 → `FileService.storeGenerated` 的生成文件上限与上传上限分离（256MB），上传仍按原限制。
+- 遗留：CI 两条流水线需 push 后实跑确认；生产环境变量/TLS 评审与备份异地留存仍待 owner；P2 复核（H2.13）与 B1/B2 签字未变。

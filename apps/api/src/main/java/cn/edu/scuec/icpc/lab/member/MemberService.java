@@ -63,7 +63,7 @@ public class MemberService {
             scopeGuard.assertCanAccessPerson(personId, permission);
         }
         // 在册记录优先；退出/除名后仍可查看本人最近一条历史身份（终态保留，DOM-15）
-        Membership membership = membershipRepository.findByActiveKey(personId.toString())
+        Membership membership = membershipRepository.findByActiveKey(personId)
                 .orElseGet(() -> membershipRepository.findByPersonIdOrderByJoinedAtDesc(personId).stream()
                         .findFirst().orElse(null));
         List<PositionView> positions = jdbc.query("""
@@ -156,7 +156,7 @@ public class MemberService {
                     "退出/除名只能经退出申请与审批生效（DOM-07/DOM-12）");
         }
         scopeGuard.assertCanAccessPerson(personId, "member:write");
-        Membership membership = membershipRepository.findByActiveKey(personId.toString())
+        Membership membership = membershipRepository.findByActiveKey(personId)
                 .orElseThrow(() -> ApiException.conflict("MEMBERSHIP_NOT_FOUND", "该人员没有在册会员记录"));
         if (membership.isTerminal()) {
             throw ApiException.conflict("MEMBERSHIP_TERMINAL", "终态会员不可复活（DOM-02）");
@@ -184,7 +184,7 @@ public class MemberService {
             throw ApiException.badRequest("INVALID_ASSESSMENT", "考核结论只能是 PENDING/QUALIFIED/OBSERVING");
         }
         scopeGuard.assertCanAccessPerson(personId, "member:assess");
-        Membership membership = membershipRepository.findByActiveKey(personId.toString())
+        Membership membership = membershipRepository.findByActiveKey(personId)
                 .orElseThrow(() -> ApiException.conflict("MEMBERSHIP_NOT_FOUND", "该人员没有在册会员记录"));
         SemesterRegistration registration = registrationRepository
                 .findByPersonIdAndSemesterId(personId, semesterId)

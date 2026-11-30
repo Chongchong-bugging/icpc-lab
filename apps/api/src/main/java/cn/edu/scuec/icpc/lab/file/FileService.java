@@ -66,14 +66,17 @@ public class FileService {
      * 由服务端生成内容（如报表导出）落盘并登记元数据；归属当前登录人，审计与上传一致。
      * 供 B4 WP-P0-25 导出使用：导出文件同样走 file_object + 签名下载（TECH-13 / DATA-12）。
      */
+    /** 服务端生成文件（备份快照、报表导出）的大小上限：与上传上限分离，避免备份被附件上限截断。 */
+    private static final long GENERATED_MAX_BYTES = 256L * 1024 * 1024;
+
     @Transactional
     public FileView storeGenerated(String originalName, String contentType, byte[] content,
                                    String visibility, String objectType, UUID objectId) {
         if (content == null || content.length == 0) {
             throw ApiException.badRequest("EMPTY_FILE", "导出内容为空");
         }
-        if (content.length > properties.maxSizeBytes()) {
-            throw ApiException.badRequest("FILE_TOO_LARGE", "导出内容超过大小限制");
+        if (content.length > GENERATED_MAX_BYTES) {
+            throw ApiException.badRequest("FILE_TOO_LARGE", "生成文件超过大小限制（256MB）");
         }
         String normalizedVisibility = visibility == null ? FileObject.PRIVATE : visibility.toUpperCase(Locale.ROOT);
         AccountPrincipal principal = currentUser.principal();

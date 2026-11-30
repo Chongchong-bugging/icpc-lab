@@ -46,7 +46,7 @@ public class RegistrationService {
     @Transactional
     public View register(UUID semesterId) {
         UUID personId = currentUser.principal().personId();
-        if (membershipRepository.findByActiveKey(personId.toString()).isEmpty()) {
+        if (membershipRepository.findByActiveKey(personId).isEmpty()) {
             throw ApiException.conflict("NOT_MEMBER", "只有在册会员可以学期注册");
         }
         Semester semester = semesterRepository.findById(semesterId)
@@ -100,7 +100,7 @@ public class RegistrationService {
         auditService.record("registration.assess", "semester_registration", registration.getId(),
                 Map.of("assessment", from), Map.of("assessment", assessment), note);
         // 考核维度是会员身份的单一事实来源，学期登记结论同步回 membership（ADR-0002）
-        membershipRepository.findByActiveKey(registration.getPersonId().toString()).ifPresent(membership -> {
+        membershipRepository.findByActiveKey(registration.getPersonId()).ifPresent(membership -> {
             String before = membership.getAssessment();
             if (!assessment.equals(before)) {
                 membership.setAssessment(assessment);

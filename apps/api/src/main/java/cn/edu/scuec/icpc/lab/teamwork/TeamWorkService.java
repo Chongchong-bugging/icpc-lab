@@ -306,7 +306,7 @@ public class TeamWorkService {
                 command.termId(),
                 command.teamId(),
                 command.name().trim(),
-                command.heldAt(),
+                java.sql.Timestamp.from(command.heldAt()),
                 command.completed(),
                 command.formationNote(),
                 command.scoreSummary(),

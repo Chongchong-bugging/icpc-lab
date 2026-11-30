@@ -15,7 +15,7 @@
 ## 2. 数据与迁移
 
 - [x] Flyway V1..V15 在 H2（PostgreSQL 模式）与生产 PG 语法均通过
-- [ ] 在真实 PostgreSQL 15 上完整执行一次 V1..V15（本地无 Docker，待 CI/试运行环境补齐）
+- [x] 在真实 PostgreSQL 上完整执行一次 V1..V15：本地 Docker `postgres:16`（容器 `icpc-pg`，端口 55432），Flyway `Successfully applied 15 migrations … now at version v15`，二次启动 `inserted=0 updated=70 skipped=357`（2026-11-30）
 - [x] 种子幂等：二次启动 `inserted=0`（`SeedIdempotencyTest` 断言规则键 23、权限 65）
 - [x] 不变量双保险：唯一键/CHECK 覆盖报名、成绩、任务、考勤、题单、志愿、财务、选举
 
@@ -40,7 +40,7 @@ skip 项说明：`at-p1-deferred.spec.ts` 中的 P1/范围外条目按 `AT-MATRI
 ## 5. 备份与恢复（NFR-06 / AT-12）
 
 - [x] 应用级备份生成 + 校验接口与测试（`BackupTest` 4 例、e2e 备份段）
-- [ ] 生产同构环境完成一次**恢复演练**（`docs/ops/BACKUP-RESTORE.md` 第 3 节），记录耗时与行数核对
+- [x] 同构恢复演练（本地 Docker `postgres:16`，2026-11-30）：`pg_dump -Fc` 备份 1.6 MB → 新建 `icpc_lab_restore` → `pg_restore` 成功；person/user_account/membership/contest_registration/audit_log 行数逐一相同，`audit_log` 两条触发器保留，`flyway_schema_history` 为 `15|p2 governance|t`；应用级备份 API 生成 19857 行 / 50 表并 `verify` 通过（8 项检查）
 - [x] 恢复流程文档化（停机窗口、双人确认、禁止在线覆盖恢复）
 
 ## 6. 文档
@@ -79,3 +79,13 @@ skip 项说明：`at-p1-deferred.spec.ts` 中的 P1/范围外条目按 `AT-MATRI
 | 考核/能力分公式为默认口径 | Q-P1-2-02 待评审 |
 | MBTI 仅记录展示，不参与任何计算 | FR-35 红线 |
 | 生产 PG 上的迁移与恢复演练未执行 | 本地无 Docker，`RELEASE-CHECKLIST.md` 待办 |
+## 10. 真实 PostgreSQL 验证记录（2026-11-30）
+
+- 环境：Docker 29.8.0 → `postgres:16`，数据库 `icpc_lab`（端口 55432），API 以 `SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver` 启动（H2 配置默认驱动，需显式覆盖）。
+- 迁移与种子：V1..V15 全部应用，V2 审计触发器来自 `db/migration/postgresql/`；种子首启 `inserted=429`，二启 `inserted=0 updated=70`。
+- e2e：全量 `31 通过 / 4 skip`（与 H2 结果一致）；`mvn verify` 仍 188 全绿。
+- 本轮修复的跨库缺陷（H2 隐式转换掩盖，PG 暴露）：
+  1. `membership.active_key` 为 `uuid` 列而实体字段是 `String` → `operator does not exist: uuid = character varying`；改 `Membership.activeKey`/`findByActiveKey` 为 `UUID`。
+  2. JDBC 直接绑定 `java.time.Instant` → `Can't infer the SQL type ... java.time.Instant`；统一改绑 `java.sql.Timestamp.from(...)`（`TeamWorkService`、`NewbieService`）。
+  3. PG 驱动对 `timestamptz` 返回 `java.sql.Timestamp` 而非 `OffsetDateTime`，原有强转 500；`ProblemSetService` 增加兼容 `Timestamp/OffsetDateTime` 的 `toInstant`/`toOffsetDateTime` 辅助。
+  4. 备份快照在大库超过附件上限（`FILE_TOO_LARGE`）→ `FileService.storeGenerated` 与上传上限分离（生成文件上限 256MB）。

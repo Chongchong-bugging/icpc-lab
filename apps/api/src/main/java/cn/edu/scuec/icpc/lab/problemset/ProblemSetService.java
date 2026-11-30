@@ -346,13 +346,35 @@ public class ProblemSetService {
                 row.get("description") == null ? null : String.valueOf(row.get("description")),
                 String.valueOf(row.get("status")),
                 ((Number) row.get("version_no")).intValue(),
-                row.get("published_at") == null
-                        ? null
-                        : ((OffsetDateTime) row.get("published_at")).toInstant(),
+                toInstant(row.get("published_at")),
                 items,
                 assignments);
     }
 
+    private static OffsetDateTime toOffsetDateTime(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof OffsetDateTime offset) {
+            return offset;
+        }
+        if (value instanceof java.sql.Timestamp timestamp) {
+            return timestamp.toInstant().atOffset(java.time.ZoneOffset.UTC);
+        }
+        return OffsetDateTime.parse(String.valueOf(value));
+    }
+    private static Instant toInstant(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof OffsetDateTime offset) {
+            return offset.toInstant();
+        }
+        if (value instanceof java.sql.Timestamp timestamp) {
+            return timestamp.toInstant();
+        }
+        return java.time.LocalDateTime.parse(String.valueOf(value)).toInstant(java.time.ZoneOffset.UTC);
+    }
     private AssignmentView assignmentRow(UUID assignmentId) {
         Map<String, Object> row = jdbc.queryForMap(
                 "select * from problem_set_assignment where id = ?", assignmentId);
@@ -371,6 +393,6 @@ public class ProblemSetService {
                 targetId,
                 name,
                 row.get("note") == null ? null : String.valueOf(row.get("note")),
-                (OffsetDateTime) row.get("created_at"));
+                toOffsetDateTime(row.get("created_at")));
     }
 }

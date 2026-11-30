@@ -187,7 +187,7 @@ public class NewbieService {
                                             created_by, updated_by)
                 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, id, planId, command.sessionNo(), command.title().trim(), command.lecturerPersonId(),
-                command.startsAt(), command.endsAt(), minutes, command.materialFileId(),
+                java.sql.Timestamp.from(command.startsAt()), java.sql.Timestamp.from(command.endsAt()), minutes, command.materialFileId(),
                 command.liveUrl(), command.recordingUrl(), command.note(), actor, actor);
         auditService.record("newbie.session.create", "newbie_session", id, null,
                 Map.of("planId", planId.toString(), "sessionNo", command.sessionNo(),
@@ -214,7 +214,7 @@ public class NewbieService {
                        note = ?, updated_by = ?, updated_at = current_timestamp
                 where id = ?
                 """, command.sessionNo(), command.title().trim(), command.lecturerPersonId(),
-                command.startsAt(), command.endsAt(), minutes, command.materialFileId(),
+                java.sql.Timestamp.from(command.startsAt()), java.sql.Timestamp.from(command.endsAt()), minutes, command.materialFileId(),
                 command.liveUrl(), command.recordingUrl(), command.note(),
                 currentUser.principal().personId(), sessionId);
         auditService.record("newbie.session.update", "newbie_session", sessionId,

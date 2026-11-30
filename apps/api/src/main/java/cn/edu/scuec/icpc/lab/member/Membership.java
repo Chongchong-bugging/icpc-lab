@@ -38,7 +38,7 @@ public class Membership extends BaseEntity {
     private String exitReason;
 
     @Column(length = 64)
-    private String activeKey;
+    private UUID activeKey;
 
     public UUID getPersonId() { return personId; }
     public void setPersonId(UUID personId) { this.personId = personId; }
@@ -54,8 +54,8 @@ public class Membership extends BaseEntity {
     public void setExitedAt(OffsetDateTime exitedAt) { this.exitedAt = exitedAt; }
     public String getExitReason() { return exitReason; }
     public void setExitReason(String exitReason) { this.exitReason = exitReason; }
-    public String getActiveKey() { return activeKey; }
-    public void setActiveKey(String activeKey) { this.activeKey = activeKey; }
+    public UUID getActiveKey() { return activeKey; }
+    public void setActiveKey(UUID activeKey) { this.activeKey = activeKey; }
 
     public boolean isTerminal() {
         return EXITED.equals(lifecycle) || EXPELLED.equals(lifecycle);

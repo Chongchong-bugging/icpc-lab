@@ -88,7 +88,7 @@ public class ApplicationService {
         if (!JOIN.equals(type) && !TRANSFER.equals(type) && !EXIT.equals(type)) {
             throw ApiException.badRequest("INVALID_APPLICATION_TYPE", "申请类型只能是 JOIN/TRANSFER/EXIT");
         }
-        Membership membership = membershipRepository.findByActiveKey(applicant.toString()).orElse(null);
+        Membership membership = membershipRepository.findByActiveKey(applicant).orElse(null);
         if (JOIN.equals(type) && membership != null) {
             throw ApiException.conflict("ALREADY_MEMBER", "你已是在册会员，无需再次申请入会");
         }
@@ -258,7 +258,7 @@ public class ApplicationService {
                     "退出告知期未满，最早生效时间：" + application.getEffectiveAt());
         }
         UUID personId = application.getApplicantPersonId();
-        Membership membership = membershipRepository.findByActiveKey(personId.toString()).orElse(null);
+        Membership membership = membershipRepository.findByActiveKey(personId).orElse(null);
         if (EXIT.equals(application.getType())) {
             if (membership == null) {
                 throw ApiException.conflict("MEMBERSHIP_NOT_FOUND", "没有可退出的在册会员记录");
@@ -281,7 +281,7 @@ public class ApplicationService {
             created.setLifecycle(Membership.PROBATION);
             created.setAssessment("PENDING");
             created.setJoinedAt(now);
-            created.setActiveKey(personId.toString());
+            created.setActiveKey(personId);
             membershipRepository.save(created);
             history(personId, "LIFECYCLE", null, Membership.PROBATION, "入会申请生效：" + application.getId());
         } else if (TRANSFER.equals(application.getType())) {
@@ -414,7 +414,7 @@ public class ApplicationService {
             return;
         }
         Membership membership = membershipRepository
-                .findByActiveKey(application.getApplicantPersonId().toString()).orElse(null);
+                .findByActiveKey(application.getApplicantPersonId()).orElse(null);
         if (membership == null || !Membership.TEAM_MEMBER.equals(membership.getType())) {
             return;
         }

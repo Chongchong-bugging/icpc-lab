@@ -84,7 +84,6 @@ test.describe("P1-4 题单与团队协作", () => {
     });
     const all = (await categories.json()) as { id: string }[];
     const roots = all.slice(0, 2).map((row) => row.id);
-    console.log("ROOTS", JSON.stringify(roots), JSON.stringify(all.slice(0, 2)));
     expect(roots.length).toBe(2);
 
     const division = await ctx.post(`/api/v1/teams/${team.id}/divisions`, {

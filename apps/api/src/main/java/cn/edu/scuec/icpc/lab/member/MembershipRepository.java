@@ -10,5 +10,5 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     List<Membership> findByPersonIdOrderByJoinedAtDesc(UUID personId);
 
-    Optional<Membership> findByActiveKey(String activeKey);
+    Optional<Membership> findByActiveKey(UUID activeKey);
 }

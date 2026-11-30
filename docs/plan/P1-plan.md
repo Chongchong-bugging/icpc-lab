@@ -1,6 +1,6 @@
 # P1 计划（增强阶段，15 条 P1 FR）
 
-- **版本**：v1.1（2026-11-30，P1-1 题库与检索交付：WP-P1-01..06，155 后端测试 / e2e 14 通过 4 skip；待 H2.11 评审）
+- **版本**：v1.2（2026-11-30，H2.11 确认：P1-1 全部 WP → `verified`，批次关闭；P1-2 启动，见 `docs/plan/P1-2-plan.md`）
 - **前置**：P0 阶段 23 条 FR 全部关闭（PLAN v1.24）；B1/B2 批次门禁 H2.1/H2.2 仍待人工确认，不影响 P1 编码，但对应 FR 不转 `verified`。
 - **红线不变**：Plan-Execute（先计划后编码）、阈值只提示不自动处置、导出单独授权并审计、历史不可改写（版本/修订留快照）、范围外模块不实现。
 
@@ -68,14 +68,14 @@ create table problem_view (id uuid pk, person_id uuid fk, name varchar(64), filt
 每交付一个 WP：`mvn -f apps/api/pom.xml -B verify` 全绿 + `node scripts/check-permissions.mjs` 65/新增码五处同步 + 前端 `tsc --noEmit`/`vite build` + e2e；回写 PLAN/TRACEABILITY（§15 P1-1 对照）/AT-MATRIX/WORKLOG，并提交 `<type>(<scope>): <summary> [FR-xx]`。
 ## 4. 交付记录
 
-### 4.1 P1-1 题库与检索（2026-11-30，eview）
+### 4.1 P1-1 题库与检索（2026-11-30，review）
 
-- **WP-P1-01 状态机与版本**：V11__p1_problem.sql 给 problem 增 eview_status/reviewed_by/reviewed_at/review_comment/version_no/solution_url，新建 problem_version、problem_view；ProblemService.submit/review/versions/recordVersion（自审 403 SELF_REVIEW_DENIED，已发布修订必须带原因）；ProblemController 增 POST /{id}/submit、POST /{id}/review、GET /{id}/versions；ProblemReviewTest 4 例。
+- **WP-P1-01 状态机与版本**：V11__p1_problem.sql 给 problem 增 review_status/reviewed_by/reviewed_at/review_comment/version_no/solution_url，新建 problem_version、problem_view；ProblemService.submit/review/versions/recordVersion（自审 403 SELF_REVIEW_DENIED，已发布修订必须带原因）；ProblemController 增 POST /{id}/submit、POST /{id}/review、GET /{id}/versions；ProblemReviewTest 4 例。
 - **WP-P1-02 导入导出**：ProblemImportHandler（列 标题,来源,主算法编码,链接,难度,题面，行级错误可下载重传）；ImportService.KINDS 加 PROBLEM；GET /problems/export.csv（BOM、>5000 行 400、审计记录筛选与行数）；ProblemImportExportTest 4 例。
 - **WP-P1-03 检索与视图**：GET /problems/search（分类/难度/来源/有题解/完成状态/关键词，非编辑者只见 APPROVED）、GET|POST /views、DELETE /views/{id}；ProblemSearchTest 4 例。
-- **WP-P1-04 统计下钻**：GET /problems/stats、GET /problems/stats/persons（无训练数据 ssessed=false 前端显示「未评估」）；ProblemStatsTest 4 例。
+- **WP-P1-04 统计下钻**：GET /problems/stats、GET /problems/stats/persons（无训练数据 assessed=false 前端显示「未评估」）；ProblemStatsTest 4 例。
 - **WP-P1-05 学习路线**：GET /algorithm-categories/{id}/route（前置 → 目标 → 直接后继，环在写入时拒绝，路线只读）；CategoryRouteTest 3 例。
 - **WP-P1-06 前端与 e2e**：ProblemsPage（检索、保存视图、录入含题解链接、审核/版本/停用、统计与人员下钻）、CategoryPage（学习路线面板）；e2e/tests/p1-problem-library.spec.ts 2 例（FR-42 独立审核闸门、FR-44 检索+视图+FR-43 未评估+FR-39 路线）。
 - **验证**：mvn -f apps/api/pom.xml -B verify → 155 测试全绿；
-ode scripts/check-permissions.mjs → 65；	sc --noEmit 通过；ite build 51 → 55 modules 337.40 kB（gzip 96.06 kB）；e2e 全量 14 通过 / 4 skip。
+ode scripts/check-permissions.mjs → 65；tsc --noEmit 通过；vite build 51 → 55 modules 337.40 kB（gzip 96.06 kB）；e2e 全量 14 通过 / 4 skip。
 - **待确认**：Q-P1-04 题解仅存链接（题解表属 FR-08）；Q-P1-05 题目导出未并入 export_job 异步导出中心；Q-P1-06 导入模板暂不含标签与次算法。

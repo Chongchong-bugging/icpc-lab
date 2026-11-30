@@ -1,7 +1,7 @@
 # 开发计划（PLAN）
 
-- **版本**：1.25（P1 首批「题库与检索」交付：WP-P1-01..06 完成（FR-39/41/42/43/44），155 后端测试全绿、e2e 14 通过 4 skip；待 H2.11 评审）
-- **当前阶段**：G0/B0–B8 均完成，H2.0–H2.10 已由 owner 确认（B8 于 2026-11-30 关闭，P0 阶段结束）。P1 首批「题库与检索」（FR-39/41/42/43/44）已交付待审：题目状态机/版本、批量导入导出、多维检索与保存视图、算法统计下钻、前置学习路线、前端题库页与 e2e；见 `docs/plan/P1-plan.md` v1.1。P0 的 23 条 FR 服务端全部交付（6 条 `verified` 于 B4/B6，17 条 `implemented` 待 B1/B2 门禁），前端含 WP-P0-27..31（登录/权限导航/个人域/训练域/竞赛/新生/导出 + Playwright e2e 10 通过）。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`）；②P0 收尾缺口——管理域前端页面（组织/算法目录/题目/账号角色/规则/审计/导入）、暑训日历页与附件页（Q-B7-04/05）、成员端本人报名状态（Q-B7-06）、备份恢复（Q-B7-08）；③P1 15 条 FR（含 FR-16 评价与师徒）与 P2 6 条 FR 未启动；④CI 未接 e2e（Q-B7-01）。
+- **版本**：1.26（H2.11 于 2026-11-30 由 owner 确认：WP-P1-01..06 → verified，P1-1「题库与检索」关闭；P1-2「培养与考核」启动（FR-13/14/16/17））
+- **当前阶段**：G0/B0–B8 均完成，H2.0–H2.10 已由 owner 确认（B8 于 2026-11-30 关闭，P0 阶段结束）。P1-1「题库与检索」（FR-39/41/42/43/44）经 H2.11 确认关闭（WP-P1-01..06 → `verified`）。P1-2「培养与考核」启动：FR-13 能力测评与雷达、FR-14 考核评优、FR-16 综合评价与师徒互选（BR-08/09）、FR-17 新生选拔与潜力档案；见 `docs/plan/P1-2-plan.md`。P0 的 23 条 FR 服务端全部交付（6 条 `verified` 于 B4/B6，17 条 `implemented` 待 B1/B2 门禁），前端含 WP-P0-27..31（登录/权限导航/个人域/训练域/竞赛/新生/导出 + Playwright e2e 10 通过）。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`）；②P0 收尾缺口——管理域前端页面（组织/算法目录/题目/账号角色/规则/审计/导入）、暑训日历页与附件页（Q-B7-04/05）、成员端本人报名状态（Q-B7-06）、备份恢复（Q-B7-08）；③P1 15 条 FR（含 FR-16 评价与师徒）与 P2 6 条 FR 未启动；④CI 未接 e2e（Q-B7-01）。
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
 ## 1. 阶段与门禁
@@ -59,12 +59,12 @@
 
 | WP | 交付 | 关联 | 验收证据 | 状态 |
 | --- | --- | --- | --- | --- |
-| WP-P1-01 | 题目状态机与版本（DRAFT→PENDING_REVIEW→APPROVED/RETURNED，修订留前后快照） | FR-42 | `V11__p1_problem.sql`、`ProblemService.submit/review/versions`、`ProblemReviewTest` 4 例 | review |
-| WP-P1-02 | 题目批量导入/导出（预检/重复/错误行/幂等） | FR-41 | `ProblemImportHandler`、`GET /problems/export.csv`、`ProblemImportExportTest` 4 例 | review |
-| WP-P1-03 | 多维检索与保存视图 | FR-44 | `ProblemService.search/saveView`、`ProblemSearchTest` 4 例 | review |
-| WP-P1-04 | 算法统计与下钻 | FR-43 | `ProblemService.stats/personStats`、`ProblemStatsTest` 4 例 | review |
-| WP-P1-05 | 前置学习路线（含环检测） | FR-39 | `CategoryService.route`、`CategoryRouteTest` 3 例 | review |
-| WP-P1-06 | 前端题库页扩展与 e2e | 全部 | `ProblemsPage`/`CategoryPage`、`p1-problem-library.spec.ts` 2 例 | review |
+| WP-P1-01 | 题目状态机与版本（DRAFT→PENDING_REVIEW→APPROVED/RETURNED，修订留前后快照） | FR-42 | `V11__p1_problem.sql`、`ProblemService.submit/review/versions`、`ProblemReviewTest` 4 例 | verified |
+| WP-P1-02 | 题目批量导入/导出（预检/重复/错误行/幂等） | FR-41 | `ProblemImportHandler`、`GET /problems/export.csv`、`ProblemImportExportTest` 4 例 | verified |
+| WP-P1-03 | 多维检索与保存视图 | FR-44 | `ProblemService.search/saveView`、`ProblemSearchTest` 4 例 | verified |
+| WP-P1-04 | 算法统计与下钻 | FR-43 | `ProblemService.stats/personStats`、`ProblemStatsTest` 4 例 | verified |
+| WP-P1-05 | 前置学习路线（含环检测） | FR-39 | `CategoryService.route`、`CategoryRouteTest` 3 例 | verified |
+| WP-P1-06 | 前端题库页扩展与 e2e | 全部 | `ProblemsPage`/`CategoryPage`、`p1-problem-library.spec.ts` 2 例 | verified |
 
 ## 2.1 交付节奏：六功能一批
 
@@ -149,3 +149,4 @@
 | 2026-11-30 | 1.23 | B8 收尾交付：WP-P0-32 管理域页面（`OrgPage`/`CategoryPage`/`ProblemsPage`/`AdminPage`，导航新增组织/算法目录/题目与标签/系统管理）、WP-P0-33 逻辑备份与恢复前校验（`V10__b8_backup.sql`、`BackupService`/`BackupController`、`BackupTest` 4 例）；全量 136 后端测试、e2e 12 通过 4 skip、权限码仍 65；新增 Q-B8-01（覆盖式恢复走 runbook）/Q-B8-02（导入页属 P1）→ `review` |
 | 2026-11-30 | 1.24 | H2.10 确认：WP-P0-32/33 → `verified`，B8 关闭、P0 阶段结束；启动 P1 首批「题库与检索」（FR-39/41/42/43/44，`docs/plan/P1-plan.md` v1.0） |
 | 2026-11-30 | 1.25 | P1-1 交付：WP-P1-01..06（题目状态机/版本、导入导出、检索与保存视图、统计下钻、学习路线、前端题库页与 e2e）；`V11__p1_problem.sql`，后端 155 测试、e2e 14 通过 4 skip、权限码仍 65；新增 Q-P1-04（题解仅存链接）→ `review` |
+| 2026-11-30 | 1.26 | H2.11 确认：WP-P1-01..06 → `verified`，P1-1 关闭；启动 P1-2「培养与考核」（FR-13/14/16/17，`docs/plan/P1-2-plan.md`） |

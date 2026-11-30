@@ -140,7 +140,7 @@
 
 - `mvn -f apps/api/pom.xml verify` → 62 测试、0 失败 0 错误（B2 新增 28：CategoryTest 8 / ProblemTest 7 / ImportTest 6 / TrainingPlanTest 7）。
 - `node scripts/check-permissions.mjs` → 65 个权限码三方一致；`AuthFlowTest.permissionCatalogSize` 同步为 65。
-- 前端构建回归：新增权限码还须同步 packages/shared/src/labels.ts 的 PERMISSION_LABELS（Record<PermissionCode,string>），否则 	sc --noEmit 报 TS2741（首轮 CI 即因此失败，已修复为 d0e5f34）。
+- 前端构建回归：新增权限码还须同步 packages/shared/src/labels.ts 的 PERMISSION_LABELS（Record<PermissionCode,string>），否则 `tsc --noEmit` 报 TS2741（首轮 CI 即因此失败，已修复为 d0e5f34）。
 - Flyway 在 H2 上应用 V1..V4；`RoutePermissionTest` 覆盖新增 4 个控制器（均有 `@PreAuthorize`）。
 
 **遗留 / 下一步**
@@ -197,13 +197,13 @@
 
 **计划（Plan）**
 
-- 新增 \docs/plan/REVIEW-H2.3.md\：五条要点逐条给证据与结论，全部通过；B3 由 \eview\ 转 \erified\；待确认 Q-B3-01（寒假公示范围）不阻断。
+- 新增 `docs/plan/REVIEW-H2.3.md`：五条要点逐条给证据与结论，全部通过；B3 由 `review` 转 `verified`；待确认 Q-B3-01（寒假公示范围）不阻断。
 - 新增 \docs/plan/B4-plan.md\ v1.0：B4 五个 WP（20 暑训 / 21 校赛 / 22 非 XCPC / 23 XCPC / 25 报表导出）；策略为「先共享核心后差异化」，V6 建竞赛共享核心（类型/赛事/报名/阵容快照/成绩/成绩修订），V7 暑训日历，V8 导出任务；先落 WP-P0-22 的竞赛核心，其余 WP 复用。
-- \docs/plan/PLAN.md\ → v1.7：B3 → verified；B4 执行中；WP-P0-22 → \eview\。
+- `docs/plan/PLAN.md` → v1.7：B3 → verified；B4 执行中；WP-P0-22 → `review`。
 
 **执行（WP-P0-22）**
 
-- \pps/api/src/main/resources/db/migration/common/V6__b4_contest.sql\：\contest_type\、\contest\、\contest_registration\、\contest_registration_member\、\contest_result\、\contest_result_revision\ 六表 + 索引 + CHECK/UNIQUE。
+- `apps/api/src/main/resources/db/migration/common/V6__b4_contest.sql`：`contest_type`、`contest`、`contest_registration`、`contest_registration_member`、`contest_result`、`contest_result_revision` 六表 + 索引 + CHECK/UNIQUE。
 - \seed/SeedRunner.java\：新增 \seedContestTypes()\（7 种赛事类型幂等 upsert，run() 内调用）。
 - 新增 \contest/ContestService.java\（JdbcTemplate）：类型/赛事 CRUD、报名（窗口/模式/资格/队长/代报/重复报名版本递增）、审核（APPROVE→PENDING_EXTERNAL）、外部确认（仅 PENDING_EXTERNAL→CONFIRMED）、撤回、\mine\/\listRegistrations\（SQL 层数据范围）、\detail\/\snapshot\、\stats\（DOM-36 状态分列 + 队数/人数去重）；审计 6 类动作 + 通知。
 - 新增 \contest/ContestController.java\：13 个路由，全部带 \@PreAuthorize\（contest:read/write、registration:create/review），权限码沿用 65 个。
@@ -248,7 +248,7 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 
 **缺陷 / 决策**
 
-- 首轮无失败；沿用 WP-22 的「约束名全库唯一」教训，V7 约束统一 ck_summer_* / uq_summer_* / k_summer_*。
+- 首轮无失败；沿用 WP-22 的「约束名全库唯一」教训，V7 约束统一 ck_summer_* / uq_summer_* / fk_summer_*。
 - 决策：不建独立 summer_list 表，名单复用报名域；gradeBand 只支持单档，混合年级（Q-B4-07）待确认；模板固定周日休息（Q-B4-06）。
 
 **遗留 / 下一步**
@@ -386,9 +386,9 @@ ode scripts/check-permissions.mjs → 65 个一致（未新增权限码）。
 **遗留**：WP-30 竞赛与导出页面、WP-31 Playwright。
 ## 2026-11-29（B7 WP-30：竞赛、新生培养与导出页面）
 
-**计划**：用户（m01274）「已确认 下一步」→ WP-P0-29 转 erified（H2.8），进入 WP-P0-30。
+- **计划**：用户（m01274）「已确认 下一步」→ WP-P0-29 转 `verified`（H2.8），进入 WP-P0-30。
 
-**H2.8 回写**：PLAN → v1.20，WP-P0-29 erified、WP-P0-30 eview。
+**H2.8 回写**：PLAN → v1.20，WP-P0-29 `verified`、WP-P0-30 `review`。
 
 **执行（WP-30）**：
 - ContestsPage：赛事类型/列表/创建；个人或团队报名（团队按 teamId）；校内审核后显示「待外部确认」，收到回执再 external-confirm 才显示「已确认报名」（DOM-28）；报名统计按状态分列（DOM-36）；成绩录入、发布（result:verify）、修订版本展示、奖项统计（团队奖计 1 项、人员另计人次，DOM-34）。
@@ -463,18 +463,26 @@ ode node_modules/vite/bin/vite.js build 通过（51 modules / 295.70 kB，gzip 8
 
 **执行**
 - V11__p1_problem.sql：problem 增审核/版本/题解列；新建 problem_version、problem_view；重建 ck_import_kind 纳入 PROBLEM。
-- ProblemService：submit/eview/ersions/ecordVersion、search/savedViews/saveView/deleteView、stats/personStats、exportCsv；ProblemController 增 submit/review/versions/search/views/stats/stats-persons/export.csv；CategoryService.route + GET /algorithm-categories/{id}/route。
+- ProblemService：submit/review/versions/recordVersion、search/savedViews/saveView/deleteView、stats/personStats、exportCsv；ProblemController 增 submit/review/versions/search/views/stats/stats-persons/export.csv；CategoryService.route + GET /algorithm-categories/{id}/route。
 - ProblemImportHandler 接入 ImportService（预检/幂等/错误行）。
 - 前端 ProblemsPage 重写（检索、视图、审核、统计下钻、题解链接）、CategoryPage 增学习路线面板。
 - e2e 新增 p1-problem-library.spec.ts（FR-42 独立审核、FR-44 检索+视图+FR-43 未评估+FR-39 路线）。
 
-**验证**：mvn -f apps/api/pom.xml -B verify → 155 测试全绿；check-permissions → 65；	sc --noEmit、ite build（55 modules / 337.40 kB，gzip 96.06 kB）通过；e2e 全量 14 通过 / 4 skip。
+- **验证**：mvn -f apps/api/pom.xml -B verify → 155 测试全绿；check-permissions → 65；`tsc --noEmit`、`vite build`（55 modules / 337.40 kB，gzip 96.06 kB）通过；e2e 全量 14 通过 / 4 skip。
 
 **缺陷与决策**
 - 迁移漏了 problem.solution_url 列导致录入 500 → V11 补列（迁移文件可改，因尚未发布）。
 - CategoryTest 与 CategoryRouteTest 同 JVM 共享 H2，固定分类名「目标分类」撞 CATEGORY_NAME_EXISTS → 测试分类名加随机后缀、断言用 startsWith。
 - 统计 SQL 里 unknown 是 H2 保留字 → 别名改 unlabeled；无训练数据时覆盖率为 null，前端显示「未评估」。
-- t-13 因页面新增「组合检索」出现两个同 placeholder 输入框 → locator 限定到「新增题目」卡片；录入成功文案改为「题目已创建（草稿，待独立审核）。」。
-- 读者侧检索与导出统一以 eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不进正式题单）。
+- at-13 因页面新增「组合检索」出现两个同 placeholder 输入框 → locator 限定到「新增题目」卡片；录入成功文案改为「题目已创建（草稿，待独立审核）。」。
+- 读者侧检索与导出统一以 
+eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不进正式题单）。
 
 **遗留**：Q-P1-04（题解仅链接，题解表属 FR-08）、Q-P1-05（题目导出未并入 export_job）、Q-P1-06（导入模板不含标签/次算法）；H2.11 评审待 owner 确认。
+## 2026-11-30（H2.11 确认：P1-1 关闭，P1-2 启动）
+
+- owner 确认 H2.11：WP-P1-01..06（题目状态机/版本、导入导出、检索与保存视图、统计下钻、学习路线、前端题库页与 e2e）→ `verified`，P1-1「题库与检索」（FR-39/41/42/43/44）关闭。
+- PLAN → v1.26：P1-1 六行 `verified`；当前阶段改为 P1-2「培养与考核」（FR-13/14/16/17）。
+- TRACEABILITY：FR-39/41/42/43/44 行尾 `implemented` → `verified`；§15 标题标注 H2.11 已确认、BATCH P1-1 关闭。
+- P1-plan → v1.2：P1-1 交付记录保留，P1-2 计划见 `docs/plan/P1-2-plan.md`。
+- 证据基线：后端 155 测试、权限码 65、e2e 14 通过 / 4 skip、`tsc --noEmit` + `vite build` 通过。

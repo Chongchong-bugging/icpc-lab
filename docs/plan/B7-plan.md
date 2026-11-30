@@ -36,11 +36,11 @@
 **4.1 WP-P0-30 交付明细（2026-11-29）**
 
 - ContestsPage.tsx：GET /contest-types、GET /contests、POST /contests（contest:write）、POST /contests/{id}/registrations（个人自报；团队需 teamId）、GET /contests/{id}/registrations + GET /contests/{id}/registration-stats（registration:review，按状态分列 DOM-36）、POST /registrations/{id}/review（APPROVE→待外部确认）、POST /registrations/{id}/external-confirm（confirmed=true 才显示已确认 DOM-28）、成绩列表/录入（result:write）、POST /contests/{id}/results/publish（result:verify）、GET /contests/{id}/results/awards（团队奖计 1 项 + 人次 DOM-34）。
-- NewbiePage.tsx：GET /org/terms、GET/POST /newbie-plans、submit、pprove、GET/POST /newbie-plans/{id}/sessions、POST /newbie-sessions/{id}/attendance/self、POST /newbie-sessions/{id}/feedback、GET /newbie-plans/{id}/stats（次数/总时长/单次区间/周数/材料/反馈逾期分列，符合 BR-06 不折算学时）。
+- NewbiePage.tsx：GET /org/terms、GET/POST /newbie-plans、submit、approve、GET/POST /newbie-plans/{id}/sessions、POST /newbie-sessions/{id}/attendance/self、POST /newbie-sessions/{id}/feedback、GET /newbie-plans/{id}/stats（次数/总时长/单次区间/周数/材料/反馈逾期分列，符合 BR-06 不折算学时）。
 - ExportsPage.tsx：GET /exports/catalog、POST /exports（filtersJson 可空）、GET /exports、GET /exports/all?status=PENDING（export:approve）、POST /exports/{id}/approve|reject（驳回原因必填）、GET /exports/{id}/download（服务端惰性生成后返回签名 URL，DATA-12）。
 - 路由与导航：Shell.tsx 的 contests/
 ewbie/exports 三项接入真实页面，App.tsx 挂载并从占位集合移除。
-- 验证：	sc --noEmit 通过；ite build 通过（51 modules，295.70 kB / gzip 86.93 kB）。未做浏览器联调（Q-B7-01）。
+- 验证：tsc --noEmit 通过；vite build 通过（51 modules，295.70 kB / gzip 86.93 kB）。未做浏览器联调（Q-B7-01）。r
 
 **4.2 WP-P0-31 交付明细（2026-11-29）**
 

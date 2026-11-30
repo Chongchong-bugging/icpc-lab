@@ -348,7 +348,7 @@
 1. **Q-B6-01**：BR-05「理事会备案、抄送培训部」未建备案单，以 `filed_at` + 审计 + 通知留痕；备案载体与抄送部门名称待确认。
 2. **Q-B6-02**：BR-07 的 3 个工作日按「自然日 + 跳过周末」计算，未接校历节假日。
 3. **Q-B6-03**：BR-06 未达 8 次或单次不足 90 分钟只提示不阻断（红线 3「阈值只提示」）。
-## 13. B7 前端批次对照（2026-11-29，进行中）
+## 13. B7 前端批次对照（2026-11-29 交付；2026-11-30 H2.9 确认，B7 关闭）
 
 | 条款 / WP | 落地位置 | 验证 | 状态 |
 |---|---|---|---|
@@ -356,7 +356,7 @@
 | AT-01/02/10 页面路径（WP-P0-28，e2e 通过） | `apps/web/src/pages/ProfilePage.tsx`、`RegistrationsPage.tsx`、`ApplicationsPage.tsx`、`ApprovalsPage.tsx`、`NotificationsPage.tsx`；导航按 `profile:read:self`/`member:read`/`application:read:self`/`approval:read`/`notification:read:self` 过滤 | `tsc --noEmit` 通过；`vite build` 通过；`at-01`/`at-02`/`at-10` 通过 | implemented（页面与 e2e 均通过） |
 | AT-03/04 页面路径（WP-P0-29） | `apps/web/src/pages/TeamsPage.tsx`（建队/成员/提交/审核/公示）、`TasksPage.tsx`（创建/分配/完成率口径/寒假模板）、`AttendancePage.tsx`（场次/本人签到/代录/汇总/修订） | `tsc --noEmit` 通过；`vite build` 通过；`at-01`/`at-02`/`at-10` 通过 | implemented（页面与 e2e 均通过） |
 | AT-06/07/08/12 页面路径（WP-P0-30） | `apps/web/src/pages/ContestsPage.tsx`（竞赛列表/创建/个人或团队报名/校内审核/外部确认/报名统计分列/成绩录入与发布/奖项去重与人次）、`NewbiePage.tsx`（培训计划/课程/本人签到/反馈/次数与单次时长分列统计）、`ExportsPage.tsx`（导出目录/申请/驳回原因/审批/惰性生成后下载） | `tsc --noEmit` 通过；`vite build` 通过（51 modules / 295.70 kB，gzip 86.93 kB）；`at-06`/`at-07`/`at-08`/`at-12` 通过 | implemented（页面与 e2e 均通过） |
-| AT-01..14 浏览器 e2e（WP-P0-31） | `e2e/playwright.config.ts`、`e2e/tests/support/api.ts`、`e2e/tests/at-*.spec.ts`；Playwright 1.56.1 + chromium，后端 H2 内存库、前端 Vite 5173 | `cd e2e; node node_modules/@playwright/test/cli.js test` → 10 通过 / 4 skip（AT-05/09 属 P1、AT-13 缺目录页、AT-14 属 P1），见 `docs/plan/AT-MATRIX.md` v1.1 | implemented |
+| AT-01..14 浏览器 e2e（WP-P0-31，H2.9 通过） | `e2e/playwright.config.ts`、`e2e/tests/support/api.ts`、`e2e/tests/at-*.spec.ts`；Playwright 1.56.1 + chromium，后端 H2 内存库、前端 Vite 5173 | `cd e2e; node node_modules/@playwright/test/cli.js test` → 10 通过 / 4 skip（AT-05/09 属 P1、AT-13 缺目录页、AT-14 属 P1），见 `docs/plan/AT-MATRIX.md` v1.1 | implemented |
 
 已知偏差（登记 Q-B7-01/02/03）：
 

@@ -419,3 +419,16 @@ ode node_modules/vite/bin/vite.js build 通过（51 modules / 295.70 kB，gzip 8
 - 无暑训日历页、无附件/目录页：AT-07 走接口级、AT-13 skip（Q-B7-04/05）。
 
 **遗留**：AT-12 的「恢复备份」未实现（Q-B7-08）；Q-B7-01 Playwright 依赖需联网安装（本机已装，CI 需在流水线加 install 步骤）。
+## 2026-11-30（H2.9：B7 前端批次评审确认）
+
+**计划**：按 PLAN v1.21 门禁，对 WP-P0-30（竞赛/新生/导出页面）与 WP-P0-31（Playwright e2e）做人工评审并收口 B7；对应 NFR-02/03、DOM-28/34/36、DATA-12/13、TECH-11 与 AT-01..14。
+
+**执行**：
+- 新建 `docs/plan/REVIEW-B7.md`：14 条门禁逐条证据（前端基座、个人域/训练域/竞赛页面、e2e 包、AT-08 待外部确认、DOM-36 统计分列、DOM-34 奖项去重与人次、导出三权与审计、TECH-11 SQL 过滤、越权拒绝、权限码一致）。
+- 基线复核：`mvn -f apps/api/pom.xml -B verify` → 132 测试全绿；`node scripts/check-permissions.mjs` → 65 一致；`tsc --noEmit` 与 `vite build` 通过（51 modules / 295.70 kB）；`cd e2e; node node_modules/@playwright/test/cli.js test` → 10 passed / 4 skipped。
+
+**回写**：PLAN → v1.22（WP-P0-30/31 → `verified`，B7 关闭，当前阶段列明剩余缺口）；TRACEABILITY §13 标题与 e2e 行标注 H2.9 通过。
+
+**决策**：B1/B2 的 H2.1/H2.2 门禁仍未人工确认，FR-01..07/09/29/37/38/40 与 WP-P0-06..14/24 保持 `implemented`/`review`，不随本次评审升级（评审记录末尾已声明）。
+
+**遗留**：Q-B7-04/05/06/08（日历页、附件/目录页、成员报名状态、备份恢复）；P1/P2 未启动；CI 未接 e2e。

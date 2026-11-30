@@ -1,7 +1,7 @@
 # 开发计划（PLAN）
 
-- **版本**：1.21（B0–B6 均 verified；P0 全部 23 条 FR 服务端完成；B7 前端批次：WP-P0-27/28/29 已 verified，WP-P0-30 页面与 WP-P0-31 Playwright e2e 已交付待 H2.9）
-- **当前阶段**：G0/B0–B6 均完成并 verified（H1、H2.0–H2.8 已由 owner 确认）；B1/B2 的服务端实现与测试已齐备，仍待 H2.1/H2.2 批评审（不影响 B7 页面交付）。B7 前端批次进行中：WP-P0-27 基座、WP-P0-28 个人域、WP-P0-29 训练域已 `verified`；WP-P0-30 竞赛/新生/导出页面为 `review`（待 H2.9）；WP-P0-31 Playwright e2e 已交付：`e2e/` + 10 条 AT 用例通过（AT-01/02/03/04/06/07/08/10/11/12），AT-05/09/13/14 因 P1 或范围外标记 skip，见 `docs/plan/AT-MATRIX.md` 与 `docs/plan/B7-plan.md`。已知缺口：暑训日历页、附件页未建（Q-B7-04/Q-B7-05），成员端看不到本人报名状态（Q-B7-06）。
+- **版本**：1.22（B0–B7 均 verified；P0 全部 23 条 FR 服务端完成；H2.9 于 2026-11-30 确认 B7，WP-P0-30/31 转 verified；B1/B2 批次门禁 H2.1/H2.2 仍待人工确认）
+- **当前阶段**：G0/B0–B7 均完成，H2.0–H2.9 已由 owner 确认（B7 于 2026-11-30 关闭）。P0 的 23 条 FR 服务端全部交付（6 条 `verified` 于 B4/B6，17 条 `implemented` 待 B1/B2 门禁），前端含 WP-P0-27..31（登录/权限导航/个人域/训练域/竞赛/新生/导出 + Playwright e2e 10 通过）。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`）；②P0 收尾缺口——管理域前端页面（组织/算法目录/题目/账号角色/规则/审计/导入）、暑训日历页与附件页（Q-B7-04/05）、成员端本人报名状态（Q-B7-06）、备份恢复（Q-B7-08）；③P1 15 条 FR（含 FR-16 评价与师徒）与 P2 6 条 FR 未启动；④CI 未接 e2e（Q-B7-01）。
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
 ## 1. 阶段与门禁
@@ -49,8 +49,8 @@
 | WP-P0-27 | 前端基座：登录、会话续期、权限过滤导航、页面框架 | 全部 | B7-plan §1；登录 + 401 静默 refresh + 权限导航 | verified |
 | WP-P0-28 | 个人域页面：档案、学期注册、入会申请、审批待办、通知 | 01..05 | AT-01/02/10 页面路径（`ProfilePage`/`RegistrationsPage`/`ApplicationsPage`/`ApprovalsPage`/`NotificationsPage`） | verified |
 | WP-P0-29 | 训练域页面：队伍、训练任务、考勤、寒假任务 | 06..14 | AT-03/04 页面路径（`TeamsPage`/`TasksPage`/`AttendancePage`） | verified |
-| WP-P0-30 | 竞赛与导出页面：报名审核、成绩奖项、新生培养、导出中心 | 15..25 | AT-06/07/08/12 页面路径（`ContestsPage`/`NewbiePage`/`ExportsPage`） | review |
-| WP-P0-31 | Playwright AT 浏览器 e2e（01..14） | 全部 | AT-MATRIX 逐条（`e2e/tests` 10 通过 / 4 skip） | review |
+| WP-P0-30 | 竞赛与导出页面：报名审核、成绩奖项、新生培养、导出中心 | 15..25 | AT-06/07/08/12 页面路径（`ContestsPage`/`NewbiePage`/`ExportsPage`）；H2.9 通过 | verified |
+| WP-P0-31 | Playwright AT 浏览器 e2e（01..14） | 全部 | AT-MATRIX 逐条（`e2e/tests` 10 通过 / 4 skip）；H2.9 通过 | verified |
 > P1/P2 的 WP 在进入对应阶段时按同样粒度拆分，不得提前实现（SCOPE 红线）。
 
 ## 2.1 交付节奏：六功能一批
@@ -130,6 +130,7 @@
 | 2026-11-29 | 1.17 | B7 前端批次启动（`docs/plan/B7-plan.md`）：WP-P0-27 基座交付（`api.ts`、`auth.tsx`、`Shell`、登录页、权限页、hash 路由；tsc --noEmit + vite build 通过）；WP-28..31 立项 |
 | 2026-11-29 | 1.18 | WP-P0-28 个人域页面交付：档案、学期注册、入会申请（草稿/提交/撤回/审批/生效）、审批待办流程详情、通知已读；tsc --noEmit + vite build 通过；→ `review` |
 | 2026-11-29 | 1.19 | H2.7 审查通过：WP-P0-27/28 → `verified`；WP-P0-29 训练域页面交付（队伍/任务/寒假模板/考勤）；tsc --noEmit + vite build 通过；→ `review` |
+| 2026-11-30 | 1.22 | H2.9 通过（`docs/plan/REVIEW-B7.md`）：WP-P0-30/31 → `verified`，B7 关闭；基线 132 后端测试、65 权限码、tsc/vite build、e2e 10 通过 4 skip |
 | 2026-11-29 | 1.21 | WP-P0-31 交付：新增 `e2e/`（Playwright 1.56.1 + chromium），10 条 AT 用例通过、4 条按 P1/范围外 skip；补齐 AT-02/03/04/08/10/11 的 UI 流程与断言；新增 Q-B7-04..07 → `review` |
 | 2026-11-29 | 1.20 | H2.8 审查通过：WP-P0-29 → `verified`；WP-P0-30 竞赛/新生/导出页面交付（`ContestsPage`/`NewbiePage`/`ExportsPage`，报名审核与外部确认、成绩录入与发布、奖项统计、培训统计与签到反馈、导出申请审批下载）；tsc --noEmit + vite build 通过（51 modules / 295.70 kB，gzip 86.93 kB）→ `review` |
 

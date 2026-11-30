@@ -1,7 +1,7 @@
 # 开发计划（PLAN）
 
-- **版本**：1.23（B0–B8 前端与运维收尾：WP-P0-32 管理域页面、WP-P0-33 逻辑备份与恢复前校验已交付待审；B1/B2 批次门禁 H2.1/H2.2 仍待人工确认）
-- **当前阶段**：G0/B0–B7 均完成，H2.0–H2.9 已由 owner 确认（B7 于 2026-11-30 关闭）；B8（WP-P0-32/33）已按 owner「已确认下一步」推进至 `review`：管理域四页（组织/算法目录/题目与标签/系统管理）与备份生成+校验完成，后端 136 测试、e2e 12 通过 4 skip。P0 的 23 条 FR 服务端全部交付（6 条 `verified` 于 B4/B6，17 条 `implemented` 待 B1/B2 门禁），前端含 WP-P0-27..31（登录/权限导航/个人域/训练域/竞赛/新生/导出 + Playwright e2e 10 通过）。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`）；②P0 收尾缺口——管理域前端页面（组织/算法目录/题目/账号角色/规则/审计/导入）、暑训日历页与附件页（Q-B7-04/05）、成员端本人报名状态（Q-B7-06）、备份恢复（Q-B7-08）；③P1 15 条 FR（含 FR-16 评价与师徒）与 P2 6 条 FR 未启动；④CI 未接 e2e（Q-B7-01）。
+- **版本**：1.24（H2.10 于 2026-11-30 由 owner 确认：WP-P0-32/33 → verified，B8 关闭，P0 阶段全部关闭；P1 启动，见 `docs/plan/P1-plan.md`；B1/B2 门禁 H2.1/H2.2 仍待确认）
+- **当前阶段**：G0/B0–B8 均完成，H2.0–H2.10 已由 owner 确认（B8 于 2026-11-30 关闭，P0 阶段结束）。P1 启动：首批「题库与检索」（FR-39/41/42/43/44），计划见 `docs/plan/P1-plan.md`。P0 的 23 条 FR 服务端全部交付（6 条 `verified` 于 B4/B6，17 条 `implemented` 待 B1/B2 门禁），前端含 WP-P0-27..31（登录/权限导航/个人域/训练域/竞赛/新生/导出 + Playwright e2e 10 通过）。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`）；②P0 收尾缺口——管理域前端页面（组织/算法目录/题目/账号角色/规则/审计/导入）、暑训日历页与附件页（Q-B7-04/05）、成员端本人报名状态（Q-B7-06）、备份恢复（Q-B7-08）；③P1 15 条 FR（含 FR-16 评价与师徒）与 P2 6 条 FR 未启动；④CI 未接 e2e（Q-B7-01）。
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
 ## 1. 阶段与门禁
@@ -51,8 +51,8 @@
 | WP-P0-29 | 训练域页面：队伍、训练任务、考勤、寒假任务 | 06..14 | AT-03/04 页面路径（`TeamsPage`/`TasksPage`/`AttendancePage`） | verified |
 | WP-P0-30 | 竞赛与导出页面：报名审核、成绩奖项、新生培养、导出中心 | 15..25 | AT-06/07/08/12 页面路径（`ContestsPage`/`NewbiePage`/`ExportsPage`）；H2.9 通过 | verified |
 | WP-P0-31 | Playwright AT 浏览器 e2e（01..14） | 全部 | AT-MATRIX 逐条（`e2e/tests` 10 通过 / 4 skip）；H2.9 通过 | verified |
-| WP-P0-32 | 管理域页面：组织/算法目录/题目与标签/账号角色规则审计 | 27..31 | AT-13 页面路径（`OrgPage`/`CategoryPage`/`ProblemsPage`/`AdminPage`）；e2e 12 通过 | review |
-| WP-P0-33 | 逻辑备份与恢复前校验（NFR-06 / AT-12） | 05 | V10 + `BackupService`/`BackupController` + `BackupTest` 4 例；覆盖式恢复按 runbook（Q-B8-01） | review |
+| WP-P0-32 | 管理域页面：组织/算法目录/题目与标签/账号角色规则审计 | 27..31 | AT-13 页面路径（`OrgPage`/`CategoryPage`/`ProblemsPage`/`AdminPage`）；e2e 12 通过；H2.10 通过 | verified |
+| WP-P0-33 | 逻辑备份与恢复前校验（NFR-06 / AT-12） | 05 | V10 + `BackupService`/`BackupController` + `BackupTest` 4 例；覆盖式恢复按 runbook（Q-B8-01）；H2.10 通过 | verified |
 > P1/P2 的 WP 在进入对应阶段时按同样粒度拆分，不得提前实现（SCOPE 红线）。
 
 ## 2.1 交付节奏：六功能一批
@@ -136,3 +136,4 @@
 | 2026-11-29 | 1.21 | WP-P0-31 交付：新增 `e2e/`（Playwright 1.56.1 + chromium），10 条 AT 用例通过、4 条按 P1/范围外 skip；补齐 AT-02/03/04/08/10/11 的 UI 流程与断言；新增 Q-B7-04..07 → `review` |
 | 2026-11-29 | 1.20 | H2.8 审查通过：WP-P0-29 → `verified`；WP-P0-30 竞赛/新生/导出页面交付（`ContestsPage`/`NewbiePage`/`ExportsPage`，报名审核与外部确认、成绩录入与发布、奖项统计、培训统计与签到反馈、导出申请审批下载）；tsc --noEmit + vite build 通过（51 modules / 295.70 kB，gzip 86.93 kB）→ `review` |
 | 2026-11-30 | 1.23 | B8 收尾交付：WP-P0-32 管理域页面（`OrgPage`/`CategoryPage`/`ProblemsPage`/`AdminPage`，导航新增组织/算法目录/题目与标签/系统管理）、WP-P0-33 逻辑备份与恢复前校验（`V10__b8_backup.sql`、`BackupService`/`BackupController`、`BackupTest` 4 例）；全量 136 后端测试、e2e 12 通过 4 skip、权限码仍 65；新增 Q-B8-01（覆盖式恢复走 runbook）/Q-B8-02（导入页属 P1）→ `review` |
+| 2026-11-30 | 1.24 | H2.10 确认：WP-P0-32/33 → `verified`，B8 关闭、P0 阶段结束；启动 P1 首批「题库与检索」（FR-39/41/42/43/44，`docs/plan/P1-plan.md` v1.0） |

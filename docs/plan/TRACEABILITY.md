@@ -118,7 +118,7 @@
 | NFR-03 | 敏感信息按需展示、限制批量导出、密码不明文 | WP-P0-03/25；Argon2id、refresh 仅 HttpOnly、`FileService` 可见性 | in_progress（密码/令牌已满足，导出限制待 P0-25） |
 | NFR-04 | 审批/状态/权限/成绩/考勤/导出可审计 | WP-P0-05；`AuditService` + PG V2 触发器 | in_progress（B1 申请/审核/生效/任职/档案/注册已接入审计与通知） |
 | NFR-05 | 一致性校验、导入预检、错误行与回执 | WP-P0-13；`importing/ImportService.java`（PREVIEW/APPLIED/FAILED、row_error、错误 CSV） | implemented |
-| NFR-06 | 定期备份并验证恢复 | WP-P0-33；`V10__b8_backup.sql`、`system/BackupService.java`（50 表 JSON 快照 + SHA-256 + 表集/行数校验）、`system/BackupController.java`（`/api/v1/system/backups`）、`BackupTest` | implemented（生成与恢复前校验已交付；覆盖式恢复走部署 runbook，Q-B8-01） |
+| NFR-06 | 定期备份并验证恢复 | WP-P0-33；`V10__b8_backup.sql`、`system/BackupService.java`（50 表 JSON 快照 + SHA-256 + 表集/行数校验）、`system/BackupController.java`（`/api/v1/system/backups`）、`BackupTest` | verified（生成与恢复前校验 e2e + BackupTest 通过；覆盖式恢复走部署 runbook，Q-B8-01） |
 | NFR-07 | 规则/学期/日历/赛事/难度/审批人可配置 | WP-P0-02/24 | planned |
 | NFR-08 | 性能目标按真实规模评审后压测 | G1 前 | planned |
 
@@ -369,15 +369,15 @@
 7. **Q-B7-07**：退出告知期只对 `TEAM_MEMBER` 生效，e2e 需先走一次「转入集训队」；普通会员退出不阻断属预期。
 8. **Q-B7-08**：AT-12 的「恢复备份」未实现（无备份/恢复端点），仅覆盖考勤修订、成绩导入与导出审计。
 
-## 14. B8 管理域页面与备份收尾对照（2026-11-30 交付，待 H2.10）
+## 14. B8 管理域页面与备份收尾对照（2026-11-30 交付；H2.10 确认，B8 关闭）
 
 | 条款 / WP | 落地位置 | 验证 | 状态 |
 |---|---|---|---|
 | WP-P0-32 组织管理页（FR-01/AT-02 页面路径） | `apps/web/src/pages/OrgPage.tsx`（部门/岗位/届次/学期 + 任职与结束任职，`org:read`/`org:write`/`position:assign`） | `tsc --noEmit` 通过；`vite build` 通过（55 modules / 329.41 kB，gzip 94.23 kB） | implemented |
-| WP-P0-32 算法目录页（FR-06/37/38，AT-13） | `apps/web/src/pages/CategoryPage.tsx`（三级树、父级仅 stage<3、停用/合并/前置均填原因） | e2e `at-13-category-problem.spec.ts`：三级创建、第四级 400 `CATEGORY_DEPTH_EXCEEDED`、成环 409 `CATEGORY_RELATION_CYCLE` 通过 | implemented（H2.10 待审） |
-| WP-P0-32 题目与标签页（FR-07/40，AT-13） | `apps/web/src/pages/ProblemsPage.tsx`（分页检索、仅三级叶分类可作主/次算法、标签勾选与标签 CRUD、停用） | e2e 同一 spec：恰一主算法 400 `PRIMARY_ALGORITHM_REQUIRED`、题目列表出现新题，通过 | implemented（H2.10 待审） |
+| WP-P0-32 算法目录页（FR-06/37/38，AT-13） | `apps/web/src/pages/CategoryPage.tsx`（三级树、父级仅 stage<3、停用/合并/前置均填原因） | e2e `at-13-category-problem.spec.ts`：三级创建、第四级 400 `CATEGORY_DEPTH_EXCEEDED`、成环 409 `CATEGORY_RELATION_CYCLE` 通过 | verified（H2.10 通过） |
+| WP-P0-32 题目与标签页（FR-07/40，AT-13） | `apps/web/src/pages/ProblemsPage.tsx`（分页检索、仅三级叶分类可作主/次算法、标签勾选与标签 CRUD、停用） | e2e 同一 spec：恰一主算法 400 `PRIMARY_ALGORITHM_REQUIRED`、题目列表出现新题，通过 | verified（H2.10 通过） |
 | WP-P0-32 系统管理页（FR-01/账号/角色/规则/审计） | `apps/web/src/pages/AdminPage.tsx`（账号停用启用与重置密码、角色授权授予撤销、规则 BLOCK/WARN 中文、审计过滤、备份） | `tsc --noEmit` 通过；e2e 备份段通过 | implemented |
-| WP-P0-33 逻辑备份（NFR-06/AT-12） | `apps/api/src/main/resources/db/migration/common/V10__b8_backup.sql`（`backup_snapshot`）、`system/BackupService.java`（50 表白名单、JSON+sha256、表集/行数校验、审计 `system.backup.create|verify`）、`system/BackupController.java`（`GET|POST|POST /{id}/verify`，`system:config`） | `BackupTest` 4 例（创建/校验/仅 SYSADMIN/未知 404）+ e2e `AT-12 备份生成与恢复前校验` | implemented（H2.10 待审） |
+| WP-P0-33 逻辑备份（NFR-06/AT-12） | `apps/api/src/main/resources/db/migration/common/V10__b8_backup.sql`（`backup_snapshot`）、`system/BackupService.java`（50 表白名单、JSON+sha256、表集/行数校验、审计 `system.backup.create|verify`）、`system/BackupController.java`（`GET|POST|POST /{id}/verify`，`system:config`） | `BackupTest` 4 例（创建/校验/仅 SYSADMIN/未知 404）+ e2e `AT-12 备份生成与恢复前校验` | verified（H2.10 通过） |
 | AT-12 备份段 | `e2e/tests/at-13-category-problem.spec.ts` 第 2 例：SYSADMIN 登录 → 系统管理 → 新建备份 → 校验 → 断言「校验通过」与「附件 sha256 与记录一致」 | 全量 e2e 12 通过 / 4 skip | verified（覆盖式恢复见 Q-B8-01） |
 
 已知偏差（登记 Q-B8-01/02）：

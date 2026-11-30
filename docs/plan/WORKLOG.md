@@ -451,3 +451,9 @@ ode node_modules/vite/bin/vite.js build 通过（51 modules / 295.70 kB，gzip 8
 - 备份接口在旧进程上 404 → 重启后端加载 V10 后 200；e2e 前需确认后端已含本次迁移。
 
 **遗留**：Q-B8-01（覆盖式恢复 runbook，H5 前演练）、Q-B8-02（题目导入 P1）、Q-B7-04/05/06 仍开放；B1/B2 门禁 H2.1/H2.2 待确认。
+
+## 2026-11-30（H2.10 确认：B8 关闭，P0 结束）
+
+- owner 确认 H2.10：WP-P0-32（管理域页面）、WP-P0-33（逻辑备份与恢复前校验）→ `verified`；NFR-06 → `verified`；PLAN → v1.24，B8 关闭、**P0 阶段（23 条 P0 FR）全部关闭**。
+- 证据基线：后端 136 测试、65 权限码、`tsc --noEmit`、`vite build`（55 modules / 329.41 kB）、e2e 12 通过 / 4 skip。
+- 下一步：启动 P1，首批「题库与检索」（FR-39/41/42/43/44），计划见 `docs/plan/P1-plan.md`。

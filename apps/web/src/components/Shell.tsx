@@ -25,7 +25,13 @@ export type RouteKey =
   | "newbieprofile"
   | "season"
   | "problemsets"
-  | "teamwork";
+  | "teamwork"
+  | "finance"
+  | "assets"
+  | "activities"
+  | "governance"
+  | "mbti"
+  | "recommend";
 
 export type NavItem = {
   key: RouteKey;
@@ -190,6 +196,48 @@ export const NAV_ITEMS: NavItem[] = [
     permission: "team:read",
     endpoint: "/api/v1/team-mock-sessions",
     batch: "WP-P1-16",
+  },
+  {
+    key: "finance",
+    label: "财务账簿",
+    permission: "report:read",
+    endpoint: "/api/v1/finance/entries",
+    batch: "WP-P2-01",
+  },
+  {
+    key: "assets",
+    label: "资产台账",
+    permission: "report:read",
+    endpoint: "/api/v1/assets",
+    batch: "WP-P2-02",
+  },
+  {
+    key: "activities",
+    label: "对外活动",
+    permission: "report:read",
+    endpoint: "/api/v1/activities",
+    batch: "WP-P2-03",
+  },
+  {
+    key: "governance",
+    label: "会议换届",
+    permission: "report:read",
+    endpoint: "/api/v1/governance/elections",
+    batch: "WP-P2-04",
+  },
+  {
+    key: "mbti",
+    label: "性格记录",
+    permission: "profile:read:self",
+    endpoint: "/api/v1/mbti/me",
+    batch: "WP-P2-05",
+  },
+  {
+    key: "recommend",
+    label: "训练推荐",
+    permission: "profile:read:self",
+    endpoint: "/api/v1/recommendations/me",
+    batch: "WP-P2-06",
   },
 ];
 

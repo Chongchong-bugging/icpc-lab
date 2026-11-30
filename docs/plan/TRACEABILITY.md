@@ -49,12 +49,12 @@
 | FR-28 | P1 | 正赛备战/每周模拟/赛站资料/成绩奖项总结 | WP-P1-13 | `season/SeasonService.java`（`preparations`/`addMock`/`addMaterial`/`upsertSummary`） | `SeasonTest.mockRecordsDriveWeeklyHint_FR28_BR17`、e2e `p1-season` | implemented |
 | FR-29 | P0 | 审批待办/通知/提醒/结果/归档；退回可重提 | WP-P0-24 | `approval/ApprovalService.java`、`notification/NotificationService.java` | `application/ApplicationFlowTest`（待办/退回重提/通知） | implemented |
 | FR-30 | P0 | 按学期/年级/状态/部门/队伍统计与导出；同权限+审计 | WP-P0-25 | `export/ExportService.java`、`export/ExportController.java`、`V8__b4_export.sql` | `ExportTest` 6 例 | verified |
-| FR-31 | P2 | 财务账簿/凭证/报销/双审批/公示 | P2-财务 | — | — | deferred |
-| FR-32 | P2 | 资产台账/保管/维护/盘点/交接 | P2-资产 | — | — | deferred |
-| FR-33 | P2 | 对外活动策划/审核/校方批准/总结 | P2-活动 | — | — | deferred |
-| FR-34 | P2 | 会议/换届/公示/表决/备案 | P2-治理 | — | — | deferred |
-| FR-35 | P2 | MBTI 记录与展示；自愿、限可见、不作资格依据 | P2-MBTI | — | — | deferred |
-| FR-36 | P2 | 薄弱项推荐训练题；解释依据、人工可调 | P2-推荐 | — | — | deferred |
+| FR-31 | P2 | 财务账簿/凭证/报销/双审批/公示 | WP-P2-01 | `finance/FinanceService.java`、`V15__p2_governance.sql` | `FinanceTest` 3 例、e2e `p2-governance` | implemented |
+| FR-32 | P2 | 资产台账/保管/维护/盘点/交接 | WP-P2-02 | `asset/AssetService.java` | `P2Test` 资产盘点例 | implemented |
+| FR-33 | P2 | 对外活动策划/审核/校方批准/总结 | WP-P2-03 | `activity/ActivityService.java` | `P2Test` 活动门禁例、e2e `p2-governance` | implemented |
+| FR-34 | P2 | 会议/换届/公示/表决/备案 | WP-P2-04 | `governance/GovernanceService.java` | `P2Test` 换届例、e2e `p2-governance` | implemented |
+| FR-35 | P2 | MBTI 记录与展示；自愿、限可见、不作资格依据 | WP-P2-05 | `mbti/MbtiService.java` | `P2Test` MBTI 例、e2e `p2-governance` | implemented |
+| FR-36 | P2 | 薄弱项推荐训练题；解释依据、人工可调 | WP-P2-06 | `recommendation/RecommendationService.java` | `P2Test` 推荐例、e2e `p2-governance` | implemented |
 | FR-37 | P0 | 算法大类/子类/知识点三级目录；增改排序停用合并 | WP-P0-11 | `category/CategoryService.java`（MAX_DEPTH=3、merge） | `category/CategoryTest.categoryTreeAllowsThreeLevelsAndRejectsFourth_DOM18`、`mergeMovesProblemsAndKeepsAlias_DOM21` | implemented |
 | FR-38 | P0 | 分类属性：简称/说明/阶段/建议难度/排序/负责人 | WP-P0-11 | `category/AlgorithmCategory.java`（short_name/description/stage/suggested_difficulty/owner_person_id/sort_order）、`category/CategoryAttribute.java` | `category/CategoryTest.attributeUpsertValidatesValueType_DOM18` | implemented |
 | FR-39 | P1 | 前置关系与学习路线；阻止循环依赖 | WP-P1-05 | `category/CategoryService.java`（`route`/`collectPrerequisites`）、`V4__b2_problem_plan.sql`（`category_relation`） | `CategoryRouteTest` 3 例 | verified |
@@ -459,3 +459,22 @@ ode scripts/check-permissions.mjs |
 | Q-P1-4-01 题解形态 | 题单引用既有题目（`problem_set_item`），题解仍为 `problem.solution_url` 链接（Q-P1-04）；结构化题解表未建 | `V14` | — |
 | Q-P1-4-02 分配对象范围 | GROUP 暂以 ID 引用（指导小组模型在 P1-2 `mentor_group`），未做对象选择器校验存在性 | `ProblemSetService.assign` | — |
 | Q-P1-4-03 模拟赛提示强度 | 阵容/清单/全程均只提示，不阻断保存，不自动处罚（BR-17 未确认阈值） | `TeamWorkService.createMock` | — |
+## 19. P2 扩展域条款对照（2026-11-30，owner 授权自主推进）
+
+| 条目 | 落地 | 代码 | 测试 |
+|---|---|---|---|
+| FR-31 双审批阈值 | `JOINT_THRESHOLD = 500`：金额 >500 生成 PRESIDENT + ADVISOR 两条待批；≤500 仅 PRESIDENT | `finance/FinanceService.submit`、`V15` `finance_approval` | `FinanceTest`、e2e `p2-governance` |
+| FR-31 共同审批与结论 | 任一 REJECT → REJECTED；全部 APPROVE → APPROVED；否则保持 PENDING；每次决定写审计并通知申请人 | `FinanceService.decide` | `FinanceTest` |
+| FR-31 不得自批 | `assertNotSelf(created_by)` → 403 `SELF_APPROVAL_DENIED` | `FinanceService.decide` | `FinanceTest`、e2e `p2-governance` |
+| FR-31 公示 | `finance_disclosure` 按学期公示收支说明；`summary` 只统计 APPROVED 并按分类汇总 | `FinanceService.disclose/disclosures/summary` | `FinanceTest` |
+| FR-32 台账与盘点 | 资产编号唯一；盘亏（MISSING）将资产置 RETIRED；盘点关闭后不可再登记或重复关闭（409） | `asset/AssetService.recordLine/closeInventory` | `P2Test`、e2e `p2-governance` |
+| FR-33 校方批准门禁 | 未登记校方批准资料（`schoolApprovalRef` 空）→ 409 `ACTIVITY_SCHOOL_APPROVAL_REQUIRED`，不得标为可开展；登记后才可 APPROVED 并总结 | `activity/ActivityService.approve/finish` | `P2Test`、e2e `p2-governance` |
+| FR-34 一人一票与结果 | 仅 PUBLISHED 可投票；重复投票 409 `ELECTION_BALLOT_EXISTS`；关闭时按票数写 `election_result.ranked` | `governance/GovernanceService.vote/close/results` | `P2Test`、e2e `p2-governance` |
+| FR-35 自愿与可见范围 | 仅本人可写；SELF 范围他人读取 403 `MBTI_NOT_VISIBLE`；16 型与 SELF/ADVISOR/PUBLIC 校验；代码注释与文档均声明不作为资格/能力依据 | `mbti/MbtiService` | `P2Test`、e2e `p2-governance` |
+| FR-36 推荐解释与人工调整 | 按顶层分类完成率取 ≤3 个薄弱项，候选题排除已完成/APPROVED 之外的题；每项 `reason` 含完成率；HIDE 排除、PIN 优先，调整必须写原因 | `recommendation/RecommendationService` | `P2Test`、e2e `p2-governance` |
+| 权限 | 财务读 `report:read`、写 `profile:read:self`（自建报销）/`member:write`（公示）；资产/活动/治理写 `member:write`；MBTI `profile:read:self`/`member:read`；推荐 `profile:read:self`/`report:read`/`problem:write`；**未新增权限码（65 不变）**；OFFICE 种子补 `member:write` 以承担办公室职责 | `SeedRunner.rolePermissions`、各控制器 | `FinanceTest`/`P2Test` 403 用例、`check-permissions.mjs` |
+| 统计口径 | 财务汇总只计 APPROVED 并单列待批数；盘点按 PRESENT/MISSING/DAMAGED 分列 | `FinanceService.summary`、`AssetService.inventories` | `FinanceTest`、`P2Test` |
+| Q-P2-01 凭证形态 | `voucher_file_id` 引用 `file_object`，上传走既有 `file:upload`；不内嵌凭证二进制 | `V15`、`FileService` | — |
+| Q-P2-02 盘点修正 | 盘点关闭后不允许改判；如需修正应新开盘点（保留历史），避免改写已备案结果 | `AssetService.closeInventory` | — |
+| Q-P2-03 校方批准登记 | 批准编号与时间为人工登记字段，不与校方系统对接（范围外） | `activity/ActivityService.approve` | — |
+| Q-P2-04 MBTI 用途 | 仅记录与授权展示，不进入任何选拔、考核、推荐计算，符合「阈值只提示/不作依据」红线 | `mbti/MbtiService` | — |

@@ -1,7 +1,7 @@
 # 开发计划（PLAN）
 
-- **版本**：1.30（2026-11-30：P1-4「题单与团队协作」交付——FR-08 题单版本与按对象分配、FR-20 团队分工与能力报告、FR-22 模拟赛阵容/清单/复盘；WP-P1-15..17 → verified；后端 180 测试、e2e 22 通过 4 skip、权限码 65）
-- **当前阶段**：G0/B0–B8 均完成，H2.0–H2.10 已由 owner 确认（B8 于 2026-11-30 关闭，P0 阶段结束）。P1-1「题库与检索」（FR-39/41/42/43/44）经 H2.11 确认关闭（WP-P1-01..06 → `verified`）。P1-2「培养与考核」已交付并经 owner 授权确认（H2.12，2026-11-30）：FR-13 能力测评与雷达、FR-14 考核评优、FR-16 综合评价与师徒互选（BR-08/09）、FR-17 新生选拔与潜力档案；见 `docs/plan/P1-2-plan.md`，WP-P1-07..11 均为 `review`。P0 的 23 条 FR 服务端全部交付（6 条 `verified` 于 B4/B6，17 条 `implemented` 待 B1/B2 门禁），前端含 WP-P0-27..31（登录/权限导航/个人域/训练域/竞赛/新生/导出 + Playwright e2e 10 通过）。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`）；②P0 收尾缺口——管理域前端页面（组织/算法目录/题目/账号角色/规则/审计/导入）、暑训日历页与附件页（Q-B7-04/05）、成员端本人报名状态（Q-B7-06）、备份恢复（Q-B7-08）；③P1 15 条 FR（含 FR-16 评价与师徒）与 P2 6 条 FR 未启动；④CI 未接 e2e（Q-B7-01）。
+- **版本**：1.31（2026-11-30：P2「扩展域」交付——FR-31 财务账簿/双人审批/公示、FR-32 资产台账与盘点、FR-33 对外活动校方批准门禁、FR-34 会议换届与投票、FR-35 MBTI 自愿与可见范围、FR-36 薄弱项训练推荐；WP-P2-01..06 → review；后端 188 测试、e2e 27 通过 4 skip、权限码 65）
+- **当前阶段**：G0/B0–B8 均完成，H2.0–H2.10 已由 owner 确认（B8 于 2026-11-30 关闭，P0 阶段结束）。P1 四批已全部交付并关闭：P1-1「题库与检索」（H2.11）、P1-2「培养与考核」（H2.12，FR-13/14/16/17）、P1-3「报名与备战」（FR-25/27/28）、P1-4「题单与团队协作」（FR-08/20/22）。P2 六条扩展 FR（FR-31..36：财务/资产/对外活动/会议换届/MBTI/训练推荐）已按 owner 授权（m03028「直接完成所有任务内容，不需要询问我下一步」）交付：后端 188 测试全绿、e2e 27 通过 4 skip、权限码仍 65，WP-P2-01..06 → `review`，见 `docs/plan/P2-plan.md`。**未完成**：①B1/B2 批次门禁 H2.1/H2.2 尚未人工确认（WP-P0-06..14/24 仍 `review`，17 条 P0 FR 仍 `implemented`）；②前端缺口：暑训日历页、附件页、成员端本人报名状态（Q-B7-04/05/06）、导入页（Q-B8-02）；③P2 待 owner 复核（H2.13）；④CI 未接 e2e（Q-B7-01）。
 - **总目标**：按 P0 → P1 → P2 交付 44 条 FR，P0 必须 100% 可演示、可追溯
 
 ## 1. 阶段与门禁
@@ -92,6 +92,18 @@
 | WP-P1-16 | 团队知识点分工、队长可见的团队能力报告、模拟赛阵容/检查清单/会议/复盘与提示 | FR-20/22 | `teamwork/TeamWorkService.java`、`TeamWorkController`、`TeamWorkTest` 2 例、e2e `p1-teamwork` 次例、`TeamWorkPage` | verified |
 | WP-P1-17 | 前端「题单资料」「团队协作」两页与导航 | 全部 | `ProblemSetsPage.tsx`、`TeamWorkPage.tsx`；tsc/vite build 通过（62 modules / 391.83 kB gzip 107.29 kB） | verified |
 
+### 2.4 P2 WP（扩展域，2026-11-30）
+
+| WP | 内容 | 需求 | 验收证据 | 状态 |
+|---|---|---|---|---|
+| WP-P2-01 | 财务：凭证、报销申请、>500 元会长+指导老师共同审批、自批禁止、财务公示与汇总 | FR-31 | `V15__p2_governance.sql`（`finance_entry`/`finance_approval`/`finance_disclosure`）、`finance/FinanceService.java`、`FinanceTest` 3 例、e2e `p2-governance` 首例 | review |
+| WP-P2-02 | 资产：台账、保管人、维修/领用记录、盘点（盘亏置退役）与交接 | FR-32 | `asset/AssetService.java`、`P2Test` 盘点例、`AssetsPage` | review |
+| WP-P2-03 | 对外活动：策划→理事会→校方批准登记→执行→总结，未登记校方批准不得标为可开展 | FR-33 | `activity/ActivityService.java`（`ACTIVITY_SCHOOL_APPROVAL_REQUIRED`）、`P2Test` 活动例、e2e `p2-governance` | review |
+| WP-P2-04 | 会议记录、换届候选、公示、一人一票、结果与备案 | FR-34 | `governance/GovernanceService.java`、`P2Test` 换届例、`GovernancePage` | review |
+| WP-P2-05 | MBTI 自愿填写、可更新、可见范围限制，明确不作为资格或能力依据 | FR-35 | `mbti/MbtiService.java`、`P2Test` MBTI 例、`MbtiPage` | review |
+| WP-P2-06 | 按知识点薄弱项与完成情况推荐训练题，解释推荐依据并允许人工调整 | FR-36 | `recommendation/RecommendationService.java`（完成率解释 + HIDE/PIN）、`P2Test` 推荐例 | review |
+| WP-P2-07 | 前端财务/资产/活动/会议换届/性格记录/训练推荐六页与导航 | 全部 | `FinancePage`/`AssetsPage`/`ActivitiesPage`/`GovernancePage`/`MbtiPage`（含 `RecommendationsPage`）；tsc/vite build 通过（67 modules / 417.40 kB gzip 112.59 kB） | review |
+
 ## 2.1 交付节奏：六功能一批
 
 - 计数单位是 **FR**（用户可感知功能）；每批最多 6 条，批内必须可独立演示。
@@ -178,5 +190,6 @@
 | 2026-11-30 | 1.26 | H2.11 确认：WP-P1-01..06 → `verified`，P1-1 关闭；启动 P1-2「培养与考核」（FR-13/14/16/17，`docs/plan/P1-2-plan.md`） |
 | 2026-11-30 | 1.27 | P1-2 交付：`V12__p1_assessment.sql`（12 表）+ `ability/`/`review/`/`mentorship/`/`newbie/` 扩展 + 4 个前端页面 + e2e `p1-training-assessment.spec.ts`；后端 171 测试、e2e 18 通过 4 skip、权限码 65；待 H2.12 |
 | 2026-11-30 | 1.28 | owner 授权自主推进（m03028）：H2.12 视为通过，WP-P1-07..11 → `verified`，P1-2 关闭；后续各批不再逐步询问 |
-| 2026-11-30 | 1.30 | P1-4 交付：`V14__p1_teamwork.sql`（题单/分配/版本/分工 + `team_mock` 扩展）、`problemset/` 与 `teamwork/` 包、`ProblemSetTest`/`TeamWorkTest` 4 例、`ProblemSetsPage`/`TeamWorkPage`；后端 180 测试、e2e 22 通过 4 skip；新增 Q-P1-4-01..03 |
 | 2026-11-30 | 1.29 | P1-3 交付：`V13__p1_season.sql`（8 表）、报名补正与版本留史（FR-25）、内部排序/赛站名额/备战与模拟赛提示（FR-27/28）、`SeasonPage` 与补正入口；后端 176 测试、e2e 20 通过 4 skip、权限码 65；新增 Q-P1-3-01..04 |
+| 2026-11-30 | 1.30 | P1-4 交付：`V14__p1_teamwork.sql`（题单/分配/版本/分工 + `team_mock` 扩展）、`problemset/` 与 `teamwork/` 包、`ProblemSetTest`/`TeamWorkTest` 4 例、`ProblemSetsPage`/`TeamWorkPage`；后端 180 测试、e2e 22 通过 4 skip；新增 Q-P1-4-01..03 |
+| 2026-11-30 | 1.31 | P2 交付：`V15__p2_governance.sql`（14 表）+ `finance/`/`asset/`/`activity/`/`governance/`/`mbti/`/`recommendation/` 六包 + 六个前端页面；后端 188 测试、e2e 27 通过 4 skip、权限码 65；新增 Q-P2-01..04（凭证仅引用/盘点关闭后不可改/校方批准编号人工登记/MBTI 不参与选拔），WP-P2-01..07 → `review` |

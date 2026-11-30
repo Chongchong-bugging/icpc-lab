@@ -177,7 +177,7 @@ public class SeedRunner implements ApplicationRunner {
                 "audit:read", "file:download");
         List<String> office = List.of("profile:read:self", "profile:read:scoped", "application:create",
                 "application:read:self", "application:read:scoped", "application:review", "application:withdraw",
-                "member:read", "org:read", "plan:read", "team:read", "contest:read", "approval:read",
+                "member:read", "member:write", "org:read", "plan:read", "team:read", "contest:read", "approval:read",
                 "approval:act", "approval:delegate", "notification:read:self", "notification:send", "report:read",
                 "report:read:scoped", "export:request", "export:download", "rule:read", "file:upload",
                 "file:download");

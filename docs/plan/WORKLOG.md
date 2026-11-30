@@ -536,3 +536,11 @@ eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不�
 - 建队 API 需 `seasonTermId` + `captainPersonId`，e2e 与单测均按真实契约补齐；`algorithm-categories` 返回扁平列表（`parentId` 为 null 时字段被 Jackson 省略），前端不再按 `parentId` 过滤根节点。
 
 **遗留**：Q-P1-4-01 题解仍为链接；Q-P1-4-02 GROUP 分配未校验小组存在性；Q-P1-4-03 提示强度待 H2.13。
+## 2026-11-30（P2 扩展域：FR-31..36）
+
+- 计划：`docs/plan/P2-plan.md` v1.0（六域范围、V15 数据模型、接口与权限、错误码、Q-P2-01..04）。
+- 回写：PLAN v1.31（新增 `### 2.4 P2 WP`，WP-P2-01..07 → `review`）、TRACEABILITY §1 FR-31..36 → `implemented` + §19 对照、AT-MATRIX v1.5（e2e 27 通过 4 skip）。
+- 执行：`V15__p2_governance.sql`（14 表）；`finance/`（>500 双审批、禁自批、公示与汇总）、`asset/`（台账/维护/盘点盘亏退役）、`activity/`（校方批准门禁）、`governance/`（会议/换届/一人一票/结果）、`mbti/`（自愿与可见范围）、`recommendation/`（薄弱项解释与 HIDE/PIN）；六个前端页面与导航。
+- 验证：后端 188 测试全绿（`FinanceTest` 3、`P2Test` 5）；`check-permissions.mjs` 65；`tsc --noEmit` + `vite build`（67 modules / 417.40 kB gzip 112.59 kB）；e2e `p2-governance.spec.ts` 5 例通过，全量 27 通过 4 skip。
+- 缺陷与决策：①`asset.value` 触发 H2 保留字 → 列名改 `asset_value`（Java record 仍 `value`）；②H2 不支持 `on conflict do update` → MBTI/盘点行/选举结果三处 upsert 改为「先 update，0 行再 insert」；③财务创建走 `profile:read:self`、返回视图用无权限的 `load()`，避免内部调用 `get()` 造成 403；④换届 `elections/candidates` 拆 `load*` 私有方法，修复投票 403；⑤OFFICE 种子补 `member:write`（办公室承担财务/资产/活动/会议）。
+- 遗留：P2 待 owner 复核（H2.13）；导入页（Q-B8-02）、附件页（Q-B7-05）、CI 接 e2e（Q-B7-01）。

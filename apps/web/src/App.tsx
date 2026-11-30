@@ -27,6 +27,11 @@ import { NewbieProfilePage } from "./pages/NewbieProfilePage";
 import { SeasonPage } from "./pages/SeasonPage";
 import { ProblemSetsPage } from "./pages/ProblemSetsPage";
 import { TeamWorkPage } from "./pages/TeamWorkPage";
+import { FinancePage } from "./pages/FinancePage";
+import { AssetsPage } from "./pages/AssetsPage";
+import { ActivitiesPage } from "./pages/ActivitiesPage";
+import { GovernancePage } from "./pages/GovernancePage";
+import { MbtiPage, RecommendationsPage } from "./pages/MbtiPage";
 
 function readRoute(): RouteKey {
   const key = window.location.hash.replace(/^#\/?/, "");
@@ -102,11 +107,17 @@ export default function App() {
         {route === "season" && allowed && <SeasonPage />}
         {route === "problemsets" && allowed && <ProblemSetsPage />}
         {route === "teamwork" && allowed && <TeamWorkPage />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin", "ability", "assessment", "mentorship", "newbieprofile", "season", "problemsets", "teamwork"].includes(
+        {route === "finance" && allowed && <FinancePage />}
+        {route === "assets" && allowed && <AssetsPage />}
+        {route === "activities" && allowed && <ActivitiesPage />}
+        {route === "governance" && allowed && <GovernancePage />}
+        {route === "mbti" && allowed && <MbtiPage />}
+        {route === "recommend" && allowed && <RecommendationsPage />}
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin", "ability", "assessment", "mentorship", "newbieprofile", "season", "problemsets", "teamwork", "finance", "assets", "activities", "governance", "mbti", "recommend"].includes(
         route,
       ) &&
         allowed && <ModulePlaceholder item={item} />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin", "ability", "assessment", "mentorship", "newbieprofile", "season", "problemsets", "teamwork"].includes(
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin", "ability", "assessment", "mentorship", "newbieprofile", "season", "problemsets", "teamwork", "finance", "assets", "activities", "governance", "mbti", "recommend"].includes(
         route,
       ) &&
         !allowed && (

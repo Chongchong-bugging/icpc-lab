@@ -121,6 +121,18 @@ public class ContestController {
         return contestService.withdraw(id, command == null ? null : command.reason());
     }
 
+    @PostMapping("/registrations/{id}/supplement")
+    @PreAuthorize("hasAuthority('registration:create')")
+    public ContestService.RegistrationView supplement(@PathVariable UUID id,
+                                                     @RequestBody ContestService.SupplementCommand command) {
+        return contestService.supplement(id, command);
+    }
+
+    @GetMapping("/registrations/{id}/revisions")
+    @PreAuthorize("hasAuthority('registration:create')")
+    public List<ContestService.RevisionView> revisions(@PathVariable UUID id) {
+        return contestService.revisions(id);
+    }
     @GetMapping("/registrations/{id}/members")
     @PreAuthorize("hasAuthority('registration:create')")
     public List<ContestService.SnapshotMember> members(@PathVariable UUID id) {

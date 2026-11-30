@@ -369,7 +369,28 @@ export function ContestsPage() {
                               </button>
                             </>
                           )}
-                          {registration.status === "PENDING_EXTERNAL" && (
+                          {(registration.status === "REJECTED" || registration.status === "SUBMITTED") && (
+                            <button
+                              type="button"
+                              className="ghost"
+                              disabled={busy}
+                              onClick={() =>
+                                void act(
+                                  () =>
+                                    api(`/api/v1/registrations/${registration.id}/supplement`, {
+                                      method: "POST",
+                                      body: JSON.stringify({
+                                        formJson: "{}",
+                                        reason: "补充报名材料（FR-25）",
+                                      }),
+                                    }),
+                                  "已补正并重新提交，等待校内审核。",
+                                )
+                              }
+                            >
+                              补正重提
+                            </button>
+                          )}                          {registration.status === "PENDING_EXTERNAL" && (
                             <button
                               type="button"
                               className="ghost"

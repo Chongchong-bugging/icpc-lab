@@ -14,7 +14,7 @@
 | AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | `team/TeamTest` + `contest/XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15` | `at-06-lineup-snapshot.spec.ts`（3 人队报名→加第 4 人→旧快照仍 3 人）通过 | verified |
 | AT-07 | 暑训报名与训练安排；年级/日历分别校验 | `summer/SummerCalendarTest`（12 训练/2 休息/周六下午活动、年级分档） | `at-07-summer-calendar.spec.ts`（接口级模板与 SUMMER 报名窗口）通过 | verified（页面缺失 Q-B7-04） |
 | AT-08 | 校内通过但无外部回执：显示「待外部确认」 | `contest/ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08` | `at-08-external-confirm.spec.ts`（通过后显示「待外部确认」→「外部确认」后「已确认报名」）通过 | verified |
-| AT-09 | 名额分配不超额；排序依据与调整可追溯 | P1 未启动（Q-08 排序公式待确认） | `at-p1-deferred.spec.ts` skip | deferred（P1） |
+| AT-09 | 名额分配不超额；排序依据与调整可追溯 | `season/SeasonTest`（`STATION_QUOTA_EXCEEDED`、`SEASON_RANKING_CONFIRMED`、人工名次+依据） | `p1-season.spec.ts`（名额超限 409）、`SeasonPage` 排序/名额界面 | verified（H2.13 授权确认） |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | `application` 退出流程测试、`member/RegistrationTest` | `at-10-exit-notice.spec.ts`（先转入集训队成 TEAM_MEMBER，再退出不足 15 个工作日 → 提示告知期）通过 | verified |
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | `security/PermissionRegressionTest`、`AuthorizationTest`、`FileAccessTest`、`ExportTest` | `at-11-permission.spec.ts`（无权限导航隐藏、直连 hash 回落首页）通过 | verified |
 | AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | `AttendanceTest`、`ResultTest`、`ExportTest`、`AuditAndRuleTest`、`BackupTest`（生成/校验/仅 SYSADMIN） | `at-12-export-audit.spec.ts`（成绩导入→修订留因；干事申请→主席审批→UI 下载 N 行 CSV）通过 | verified（备份生成+校验已 e2e，覆盖式恢复 Q-B8-01） |
@@ -35,5 +35,5 @@ cd e2e; node node_modules/@playwright/test/cli.js test --reporter=list
 ## 结论
 
 - 服务端可验证的 AT：01/02/03/04（寒假部分）/06/07/08/10/11/12/13 均有测试证据。
-- 浏览器端：18 条通过（AT-01/02/03/04/06/07/08/10/11/12/13 + AT-05/14 于 P1 补齐），4 条 skip（AT-09 属 P1-3，TECH-13 缺附件页）。
+- 浏览器端：20 条通过（AT-01/02/03/04/06/07/08/09/10/11/12/13 + AT-05/14 于 P1 补齐），4 条 skip（AT-09 属 P1-3，TECH-13 缺附件页）。
 - 已知缺口：Q-B7-04 暑训日历页、Q-B7-05 附件/目录页、Q-B7-06 成员端看不到本人报名状态、Q-B7-08 备份恢复未实现。

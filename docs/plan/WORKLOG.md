@@ -504,3 +504,16 @@ eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不�
 **缺陷与决策**：①`GET /ability/me` 首次 500（termId 必填）→ `@RequestParam(required=false)`；无 membership 的账号 400 → `latestTerm()` 回退最近学期；②`membership` 无 term_id 列导致考核成员查询 500 → 改按 `active_key is not null`；③文档中残留 366 处行尾 `r`（早前 here-string 转义事故）已批量清除；④Q-P1-2-01..06 待 H2.12 确认。
 
 **遗留**：能力雷达 SVG 多边形；H2.12 评审；P1-3 报名与备战（FR-25/27/28）、P1-4 团队与资料（FR-08/20/22）。
+## 2026-11-30（P1-3：报名补正、内部排序、赛站名额与备战）
+
+- 计划：`docs/plan/P1-3-plan.md` v1.0（FR-25/27/28；Q-P1-3-01..04；不新增权限码）。
+- 回写：PLAN 新增 `### 2.2 P1-3 WP`（WP-P1-12..14）→ v1.29；TRACEABILITY FR-25/27/28 行 → implemented、AT-09 → verified、新增 §17；AT-MATRIX AT-09 行更新。
+- 执行：
+  - `V13__p1_season.sql` 8 表（补正留史、排序与条目、赛站名额、备战、模拟赛、赛站资料、赛后总结）。
+  - `contest/ContestService.supplement/revisions`（reason 必填、版本 +1、状态回 SUBMITTED、通知审核人）。
+  - `season/SeasonService` + `SeasonController`（12 路由）：排序人工登记并确认冻结；名额分配超额 409；备战列表按近 7 天模拟赛生成「少于建议的每周 3 次」提示；资料/总结归档。
+  - 前端 `SeasonPage.tsx`（排序/名额/备战/资料/总结）、`ContestsPage` 增加「补正重提」；导航新增「赛季备战」。
+  - `SeasonTest` 5 例、`e2e/tests/p1-season.spec.ts` 2 例。
+- 验证：`mvn -f apps/api/pom.xml -B verify` → 176 测试全绿；`node scripts/check-permissions.mjs` → 65；`tsc --noEmit` + `vite build` → 60 modules / 379.22 kB（gzip 104.86 kB）；e2e 全量 20 passed / 4 skipped。
+- 缺陷与决策：①排序与名额自动计算受 Q-08 阻塞，全部人工登记，确认后冻结；②模拟赛不足仅 warnings（红线 3）；③补正不限次数但必须填原因。
+- 遗留：Q-P1-3-01..04 待 owner 确认；P1-4（FR-08/20/22）与 P2（FR-31..36）未启动。

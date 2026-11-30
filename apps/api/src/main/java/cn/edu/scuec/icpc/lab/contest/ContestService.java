@@ -369,6 +369,59 @@ public class ContestService {
         return getRegistration(id);
     }
 
+    /** FR-25 报名补正：本人/本队或具备 registration:create 的人可补正；补正后重新进入待审核，历史留版本。 */
+    @Transactional
+    public RegistrationView supplement(UUID id, SupplementCommand command) {
+        RegistrationView reg = getRegistration(id);
+        if (!List.of(SUBMITTED, REJECTED).contains(reg.status())) {
+            throw ApiException.conflict("REGISTRATION_STATUS_INVALID", "只有待审核或被拒的报名可补正");
+        }
+        UUID actor = currentUser.principal().personId();
+        boolean own = PERSON.equals(reg.subjectType())
+                ? reg.personId() != null && reg.personId().equals(actor)
+                : reg.teamId() != null && scopeGuard.teamIdsOf(actor).contains(reg.teamId());
+        if (!own && !scopeGuard.hasGlobal("registration:create")) {
+            throw ApiException.forbidden("FORBIDDEN", "只能补正本人或本队的报名");
+        }
+        if (command.reason() == null || command.reason().isBlank()) {
+            throw ApiException.badRequest("REGISTRATION_REASON_REQUIRED", "补正需要说明原因");
+        }
+        int nextVersion = reg.versionNo() + 1;
+        jdbc.update("""
+                update contest_registration set version_no = ?, form_json = coalesce(?, form_json),
+                    note = coalesce(?, note), status = 'SUBMITTED', submitted_at = current_timestamp,
+                    reviewed_at = null, reviewed_by = null, updated_by = ?, updated_at = current_timestamp
+                where id = ?
+                """, nextVersion, command.formJson(), command.note(), actor, id);
+        jdbc.update("""
+                insert into contest_registration_revision (id, registration_id, version_no, form_json, note, reason,
+                    created_by, created_at)
+                values (?, ?, ?, ?, ?, ?, ?, current_timestamp)
+                """, UUID.randomUUID(), id, nextVersion, command.formJson(), command.note(), command.reason(), actor);
+        auditService.record("contest.registration.supplement", "contest_registration", id,
+                Map.of("versionNo", reg.versionNo(), "status", reg.status()),
+                Map.of("versionNo", nextVersion, "status", SUBMITTED), command.reason());
+        notifyReviewers(load(reg.contestId()), id, "报名已补正并重新提交：" + reg.subjectType());
+        return getRegistration(id);
+    }
+
+    /** 报名历史（版本、补正原因）。 */
+    public List<RevisionView> revisions(UUID id) {
+        detail(id);
+        return jdbc.query("""
+                select version_no, form_json, note, reason, created_by, created_at
+                from contest_registration_revision where registration_id = ? order by version_no
+                """, (rs, i) -> new RevisionView(rs.getInt("version_no"), rs.getString("form_json"),
+                rs.getString("note"), rs.getString("reason"), rs.getObject("created_by", UUID.class),
+                instant(rs, "created_at")), id);
+    }
+
+    public record SupplementCommand(String formJson, String note, String reason) {
+    }
+
+    public record RevisionView(int versionNo, String formJson, String note, String reason,
+                               UUID createdBy, java.time.Instant createdAt) {
+    }
     public RegistrationView getRegistration(UUID id) {
         List<RegistrationView> rows = jdbc.query("""
                 select r.*, p.name as person_name, t.name as team_name, c.batch

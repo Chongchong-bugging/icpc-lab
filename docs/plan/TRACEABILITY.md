@@ -31,11 +31,11 @@
 | FR-10 | P0 | 个人规划与薄弱点任务；月度调整留前后版本 | WP-P0-15 | `task/TaskService.java`、`task/Task.java`（PERSONAL/WEEKLY + task_problem） | `task/TaskTest` | implemented（月度调整版本化随计划版本复用，个人规划模板待前端） |
 | FR-11 | P0 | 观察/新生/非观察/队伍差异化任务；个人与团队不重复计分 | WP-P0-15 | `task/TaskService.java`（target_type 校验、assign、分列完成率） | `task/TaskTest.differentiatedAssignmentAndDuplicateRejected_FR11`、`personAndTeamCountedSeparately_FR11` | implemented |
 | FR-12 | P0 | 签到/请假/补录/完成/错题；修改留原因 | WP-P0-16 | `attendance/AttendanceService.java`、`attendance/AttendanceAmendment.java` | `attendance/AttendanceTest`（幂等/修订留因/三时长） | implemented（错题本随 P1 题库） |
-| FR-13 | P1 | 能力测评与雷达图；证据可追溯；缺数据标未评估 | WP-P1-07 | `ability/AbilityService.java`、`ability/AbilityController.java`、`V12__p1_assessment.sql` | `AbilityTest` 4 例、e2e `p1-training-assessment` | implemented |
-| FR-14 | P1 | 月度/学期考核、评优、提醒；绑定规则版本 | WP-P1-08 | `review/AssessmentService.java`、`review/AssessmentController.java` | `AssessmentTest` 4 例、e2e `p1-training-assessment` | implemented |
+| FR-13 | P1 | 能力测评与雷达图；证据可追溯；缺数据标未评估 | WP-P1-07 | `ability/AbilityService.java`、`ability/AbilityController.java`、`V12__p1_assessment.sql` | `AbilityTest` 4 例、e2e `p1-training-assessment` | verified |
+| FR-14 | P1 | 月度/学期考核、评优、提醒；绑定规则版本 | WP-P1-08 | `review/AssessmentService.java`、`review/AssessmentController.java` | `AssessmentTest` 4 例、e2e `p1-training-assessment` | verified |
 | FR-15 | P0 | 新生课程/讲师/课件/录屏/签到/反馈/总结 | WP-P0-17 | `newbie/NewbieService.java`、`newbie/NewbieController.java`、`V9__b6_newbie.sql` | `NewbieTest` 6 例 | verified |
-| FR-16 | P1 | 新生综合评价、拔高/普及分组、师徒互选；>3 阻断 | WP-P1-09/10 | `newbie/NewbieProfileService.java`、`mentorship/MentorshipService.java` | `MentorshipTest` 4 例、`NewbieProfileTest` 4 例、e2e AT-05 | implemented |
-| FR-17 | P1 | 新生选拔赛、潜力档案、进阶推荐 | WP-P1-09 | `newbie/NewbieProfileService.java`（选拔/推荐/发展记录）、`V12__p1_assessment.sql` | `NewbieProfileTest` 4 例、e2e `p1-training-assessment` | implemented |
+| FR-16 | P1 | 新生综合评价、拔高/普及分组、师徒互选；>3 阻断 | WP-P1-09/10 | `newbie/NewbieProfileService.java`、`mentorship/MentorshipService.java` | `MentorshipTest` 4 例、`NewbieProfileTest` 4 例、e2e AT-05 | verified |
+| FR-17 | P1 | 新生选拔赛、潜力档案、进阶推荐 | WP-P1-09 | `newbie/NewbieProfileService.java`（选拔/推荐/发展记录）、`V12__p1_assessment.sql` | `NewbieProfileTest` 4 例、e2e `p1-training-assessment` | verified |
 | FR-18 | P0 | 寒假按周任务；新生第一学期 4 周；提交/答疑/完成率 | WP-P0-18 | `task/TaskService.java`（winterTemplate、week_no）、V5 `uq_task_plan_week` | `task/WinterTest` | implemented |
 | FR-19 | P0 | 组队/队长/沟通/审批/公示/调整；正式 3 人；阵容留史 | WP-P0-19 | `team/TeamService.java`、`team/TeamMember.java`、`security/ScopeGuard.java`（TEAM） | `team/TeamTest` | implemented |
 | FR-20 | P1 | 团队分工、队长提醒、团队能力报告 | P1-团队 | — | — | deferred |
@@ -43,10 +43,10 @@
 | FR-22 | P1 | 模拟赛/赛前会/赛后复盘/规则检查清单 | P1-团队 | — | — | deferred |
 | FR-23 | P0 | 校赛计划/报名/名单/成绩/排名/奖项/总结；导出导入 | WP-P0-21 | `contest/ContestResultService.java`、`contest/ContestResultController.java`、`V6__b4_contest.sql`（成绩/修订表）；报名复用 `ContestService` | `ResultTest` 5 例；`ContestTest` 报名链路 | verified |
 | FR-24 | P0 | 非 XCPC 赛事配置化报名（个人/团队、字段、截止） | WP-P0-22 | `contest/ContestService.java`、`contest/ContestController.java`、`V6__b4_contest.sql` | `ContestTest` 8 例 | verified |
-| FR-25 | P1 | 补正/撤回/通知/外部结果；校内与主办方状态分开 | P1-报名 | — | — | deferred |
+| FR-25 | P1 | 补正/撤回/通知/外部结果；校内与主办方状态分开 | WP-P1-12 | `contest/ContestService.java`（`supplement`/`revisions`）、`V13__p1_season.sql` | `SeasonTest.correctionResubmitsAndKeepsRevisionHistory_FR25`、e2e `p1-season` | implemented |
 | FR-26 | P0 | 赛季/预选/报名/成绩/证据；同赛季多场；成员快照 | WP-P0-23 | `contest/ContestService.java`（`season()`、`xcpcRequiredSize()`）、`contest/ContestResultService.java`（`assertEvidence`）、`V6__b4_contest.sql` | `XcpcSeasonTest` 5 例 | verified |
-| FR-27 | P1 | 内部排序/名额/选择；公式未定只能人工 | P1-排序 | — | — | deferred |
-| FR-28 | P1 | 正赛备战/每周模拟/赛站资料/成绩奖项总结 | P1-备战 | — | — | deferred |
+| FR-27 | P1 | 内部排序/名额/选择；公式未定只能人工 | WP-P1-13 | `season/SeasonService.java`（`rankings`/`createRanking`/`addEntry`/`confirmRanking`/`quotas`/`setQuota`/`allocate`） | `SeasonTest.rankingIsManualAndLocksAfterConfirmation_FR27`、`allocationCannotExceedStationQuota_FR27`、e2e `p1-season` | implemented |
+| FR-28 | P1 | 正赛备战/每周模拟/赛站资料/成绩奖项总结 | WP-P1-13 | `season/SeasonService.java`（`preparations`/`addMock`/`addMaterial`/`upsertSummary`） | `SeasonTest.mockRecordsDriveWeeklyHint_FR28_BR17`、e2e `p1-season` | implemented |
 | FR-29 | P0 | 审批待办/通知/提醒/结果/归档；退回可重提 | WP-P0-24 | `approval/ApprovalService.java`、`notification/NotificationService.java` | `application/ApplicationFlowTest`（待办/退回重提/通知） | implemented |
 | FR-30 | P0 | 按学期/年级/状态/部门/队伍统计与导出；同权限+审计 | WP-P0-25 | `export/ExportService.java`、`export/ExportController.java`、`V8__b4_export.sql` | `ExportTest` 6 例 | verified |
 | FR-31 | P2 | 财务账簿/凭证/报销/双审批/公示 | P2-财务 | — | — | deferred |
@@ -102,7 +102,7 @@
 | AT-06 | 未满 3 人只能草稿；补齐后确认；历史阵容不变 | FR-19/26 | WP-P0-19/23 | `TeamTest` + `XcpcSeasonTest.roundSnapshotIsFrozenAfterRosterChange_DOM15` + e2e | verified（e2e `at-06-lineup-snapshot.spec.ts` 通过） |
 | AT-07 | 暑训报名与训练安排；年级/日历分别校验 | FR-21 | WP-P0-20 | `SummerCalendarTest.templateFollowsBr14MondayToSaturdayTrainingSundayRest`、`registrationSplitsNewbieAndHighGradeBands_AT07`；`e2e/tests/at-07-summer-calendar.spec.ts` | verified（e2e `at-07-summer-calendar.spec.ts` 通过；无暑训日历页 Q-B7-04） |
 | AT-08 | 校内通过但无外部回执：显示"待外部确认" | FR-24/25 | WP-P0-22 | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`；`e2e/tests/at-08-external-confirm.spec.ts` | verified（e2e `at-08-external-confirm.spec.ts` 通过） |
-| AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | P1-排序 | e2e/at-09.spec.ts | deferred |
+| AT-09 | 名额分配不超额；排序依据与调整可追溯 | FR-27 | WP-P1-13 | `SeasonTest`（`STATION_QUOTA_EXCEEDED`、`SEASON_RANKING_CONFIRMED`）+ e2e `p1-season` | verified |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | FR-05 | WP-P0-10 | `e2e/tests/at-10-exit-notice.spec.ts`（服务端：`ExitFlowTest`、`RegistrationTest`） | verified（e2e `at-10-exit-notice.spec.ts` 通过） |
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | NFR-02/03 | WP-P0-26 | `PermissionRegressionTest`（11 角色权限基线 + member/captain/council 403 + 未认证 401 + SYSADMIN 不得审批）、`AuthorizationTest`、`FileAccessTest`、`ExportTest.onlyRequesterOrGlobalDownloaderMayFetch`；浏览器 e2e 待前端批次 | verified（e2e `at-11-permission.spec.ts` 通过） |
 | AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | FR-12/30；NFR-06 | WP-P0-25/33 | `e2e/tests/at-12-export-audit.spec.ts`、`e2e/tests/at-13-category-problem.spec.ts`（备份段）；服务端 `AttendanceTest` 修订、`ResultTest.importIsValidatedFirstThenIdempotent`、`ExportTest.downloadBeforeApprovalIsRejectedThenGeneratesSignedCsv_DATA12`、`BackupTest` 4 例（生成/校验/仅 SYSADMIN/未知 404） | verified（考勤修订、成绩导入、导出审批下载、备份生成与恢复前校验 e2e 均通过；覆盖式恢复按 runbook 人工执行，Q-B8-01） |
@@ -407,7 +407,7 @@ ode scripts/check-permissions.mjs |
 - **Q-P1-05**：export_job 的 PROBLEMS 类型未新增（题目导出走同步 GET /problems/export.csv，>5000 行 400 EXPORT_TOO_LARGE）；是否并入异步导出中心待 P1-2 评审确认。
 - **Q-P1-06**：导入模板列固定为 标题,来源,主算法编码,链接,难度,题面，标签与次算法暂不导入（登记 P1-3 题单/标签增强）。
 
-## 16. P1-2 培养与考核条款对照（2026-11-30）
+## 16. P1-2 培养与考核条款对照（2026-11-30，H2.12 经 owner 授权确认）
 
 | 条款 | 落地 | 代码 / 迁移 | 测试 | 状态 |
 | --- | --- | --- | --- | --- |
@@ -427,3 +427,19 @@ ode scripts/check-permissions.mjs |
 | Q-P1-2-04 未达标处理 | 只生成建议文本，不改 membership/评审结论 | `AssessmentService.suggestion` | — | 待确认 |
 | Q-P1-2-05 BR-08 人数 | 推荐 15 名，超出/不足返回说明，不阻断 | `NewbieProfileService.confirmSelection` | `NewbieProfileTest` | 待确认 |
 | Q-P1-2-06 无学期归属成员 | `GET /ability/me` 无 termId 时回退最近学期（`latestTerm`），不报 400 | `ability/AbilityService.report/latestTerm` | e2e `p1-training-assessment` | 待确认 |
+
+## 17. P1-3 报名与备战条款对照（2026-11-30，owner 授权自主推进）
+
+| 条目 | 落地 | 代码 | 测试 |
+|---|---|---|---|
+| FR-25 补正与版本 | 被拒/待审报名可补正重提，版本号 +1、修订留原因与前后表单 | `contest/ContestService.supplement/revisions`、`V13` `contest_registration_revision` | `SeasonTest.correctionResubmitsAndKeepsRevisionHistory_FR25` |
+| FR-25 校内 ≠ 主办方 | 审核通过只到 `PENDING_EXTERNAL`，外部确认后才 `CONFIRMED`（DOM-28） | `ContestService.review/externalConfirm` | `ContestTest.internalApprovalIsPendingExternalNotSuccess_AT08`、e2e AT-08 |
+| FR-27 人工排序 | 公式未确认（Q-08），只登记名次/入选/依据；确认后冻结 | `season/SeasonService.createRanking/addEntry/confirmRanking` | `SeasonTest.rankingIsManualAndLocksAfterConfirmation_FR27` |
+| FR-27 名额上限 | 分配队伍数超过名额 → 409 `STATION_QUOTA_EXCEEDED`，不超额入库 | `SeasonService.allocate` | `SeasonTest.allocationCannotExceedStationQuota_FR27`、e2e `p1-season` |
+| FR-28 每周模拟赛 | 近 7 天模拟赛 <3 只提示（BR-17），模拟赛关联阵容/成绩/复盘 | `SeasonService.preparations/addMock` | `SeasonTest.mockRecordsDriveWeeklyHint_FR28_BR17` |
+| FR-28 赛站资料与总结 | 资料按赛站归档、总结按（学期,赛站）唯一 upsert | `SeasonService.addMaterial/materials/upsertSummary/summary` | `SeasonTest.mockRecordsDriveWeeklyHint_FR28_BR17` |
+| 权限 | 赛季读 `contest:read`、写 `contest:write`，未新增权限码（65 不变） | `SeasonController` | `SeasonTest.seasonWritesAreRestrictedToContestWriters_ENG07` |
+| Q-P1-3-01 排序公式 | 未确认，全部人工登记名次与依据（沿用 Q-08） | `season_ranking.method=MANUAL` | — |
+| Q-P1-3-02 名额分配口径 | 教练/负责人手工选定队伍，不自动按排序选（公式未定） | `SeasonService.allocate(teamIds)` | — |
+| Q-P1-3-03 模拟赛提示阈值 | 3 次/周为提示项，不阻断、不自动处罚 | `RECOMMENDED_MOCKS_PER_WEEK` | — |
+| Q-P1-3-04 补正次数 | 未限制次数，每次留版本与原因；如设上限需确认 | `supplement` | — |

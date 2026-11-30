@@ -22,7 +22,8 @@ export type RouteKey =
   | "ability"
   | "assessment"
   | "mentorship"
-  | "newbieprofile";
+  | "newbieprofile"
+  | "season";
 
 export type NavItem = {
   key: RouteKey;
@@ -167,6 +168,12 @@ export const NAV_ITEMS: NavItem[] = [
     permission: "member:read",
     endpoint: "/api/v1/newbie-selections",
     batch: "WP-P1-09",
+  },  {
+    key: "season",
+    label: "赛季备战",
+    endpoint: "/season-rankings",
+    batch: "WP-P1-13",
+    permission: "contest:read",
   },
 ];
 

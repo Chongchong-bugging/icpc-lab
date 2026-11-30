@@ -60,11 +60,11 @@ test("AT-13 三级算法目录、前置成环拒绝与每题恰一主算法", as
   await navTo(page, "题目与标签");
   await page.getByPlaceholder("编码（唯一）").fill(`E2EP${stamp}`);
   await page.getByPlaceholder("标题", { exact: true }).fill(`e2e 单源最短路 ${stamp}`);
-  await page.getByPlaceholder("来源（如 Codeforces）").fill("e2e");
+  await page.getByRole("article").filter({ hasText: "新增题目（草稿 → 提交 → 独立审核）" }).getByPlaceholder("来源（如 Codeforces）").fill("e2e");
   const primarySelect = page.locator("select", { has: page.locator("option", { hasText: "主算法（必填，唯一）" }) });
   await primarySelect.selectOption(dijkstra.id);
   await page.getByRole("button", { name: "录入题目" }).click();
-  await expect(page.getByText("题目已创建（恰一主算法）。")).toBeVisible();
+  await expect(page.getByText("题目已创建（草稿，待独立审核）。")).toBeVisible();
   await expect(page.getByRole("cell", { name: `e2e 单源最短路 ${stamp}` })).toBeVisible();
 
   const noPrimary = await ctx.post("/api/v1/problems", {

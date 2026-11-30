@@ -457,3 +457,24 @@ ode node_modules/vite/bin/vite.js build 通过（51 modules / 295.70 kB，gzip 8
 - owner 确认 H2.10：WP-P0-32（管理域页面）、WP-P0-33（逻辑备份与恢复前校验）→ `verified`；NFR-06 → `verified`；PLAN → v1.24，B8 关闭、**P0 阶段（23 条 P0 FR）全部关闭**。
 - 证据基线：后端 136 测试、65 权限码、`tsc --noEmit`、`vite build`（55 modules / 329.41 kB）、e2e 12 通过 / 4 skip。
 - 下一步：启动 P1，首批「题库与检索」（FR-39/41/42/43/44），计划见 `docs/plan/P1-plan.md`。
+## 2026-11-30（P1-1 题库与检索：状态机、导入导出、检索视图、统计与路线）
+
+**计划**：按 docs/plan/P1-plan.md v1.0 拆 WP-P1-01..06，先状态机与版本（FR-42）再导入导出（FR-41）、检索视图（FR-44）、统计（FR-43）、路线（FR-39），最后前端与 e2e。
+
+**执行**
+- V11__p1_problem.sql：problem 增审核/版本/题解列；新建 problem_version、problem_view；重建 ck_import_kind 纳入 PROBLEM。
+- ProblemService：submit/eview/ersions/ecordVersion、search/savedViews/saveView/deleteView、stats/personStats、exportCsv；ProblemController 增 submit/review/versions/search/views/stats/stats-persons/export.csv；CategoryService.route + GET /algorithm-categories/{id}/route。
+- ProblemImportHandler 接入 ImportService（预检/幂等/错误行）。
+- 前端 ProblemsPage 重写（检索、视图、审核、统计下钻、题解链接）、CategoryPage 增学习路线面板。
+- e2e 新增 p1-problem-library.spec.ts（FR-42 独立审核、FR-44 检索+视图+FR-43 未评估+FR-39 路线）。
+
+**验证**：mvn -f apps/api/pom.xml -B verify → 155 测试全绿；check-permissions → 65；	sc --noEmit、ite build（55 modules / 337.40 kB，gzip 96.06 kB）通过；e2e 全量 14 通过 / 4 skip。
+
+**缺陷与决策**
+- 迁移漏了 problem.solution_url 列导致录入 500 → V11 补列（迁移文件可改，因尚未发布）。
+- CategoryTest 与 CategoryRouteTest 同 JVM 共享 H2，固定分类名「目标分类」撞 CATEGORY_NAME_EXISTS → 测试分类名加随机后缀、断言用 startsWith。
+- 统计 SQL 里 unknown 是 H2 保留字 → 别名改 unlabeled；无训练数据时覆盖率为 null，前端显示「未评估」。
+- t-13 因页面新增「组合检索」出现两个同 placeholder 输入框 → locator 限定到「新增题目」卡片；录入成功文案改为「题目已创建（草稿，待独立审核）。」。
+- 读者侧检索与导出统一以 eview_status='APPROVED' 为闸门；编辑者可见全部（FR-42 未审核不进正式题单）。
+
+**遗留**：Q-P1-04（题解仅链接，题解表属 FR-08）、Q-P1-05（题目导出未并入 export_job）、Q-P1-06（导入模板不含标签/次算法）；H2.11 评审待 owner 确认。

@@ -21,6 +21,17 @@ type CategoryView = {
 };
 
 const STAGE_TEXT: Record<number, string> = { 1: "一级", 2: "二级", 3: "三级" };
+type RouteStep = {
+  order: number;
+  id: string;
+  code: string;
+  name: string;
+  stage?: number | null;
+  target: boolean;
+  downstream: boolean;
+  prerequisites: string[];
+};
+type RouteView = { categoryId: string; categoryName: string; steps: RouteStep[] };
 
 export function CategoryPage() {
   const { can } = useAuth();
@@ -30,6 +41,8 @@ export function CategoryPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [routeId, setRouteId] = useState("");
+  const [route, setRoute] = useState<RouteView | null>(null);
 
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -123,6 +136,18 @@ export function CategoryPage() {
         }),
       "分类已停用。",
     );
+  };
+
+  const showRoute = async (id: string) => {
+    if (!id) {
+      return;
+    }
+    setRouteId(id);
+    try {
+      setRoute(await api<RouteView>(`/api/v1/algorithm-categories/${id}/route`));
+    } catch (cause) {
+      setError(errorText(cause));
+    }
   };
 
   const merge = (id: string) => {
@@ -250,6 +275,54 @@ export function CategoryPage() {
           </tbody>
         </table>
         {ordered.length === 0 && <p className="muted">目录为空，先建一级分类。</p>}
+      </article>
+
+      <article className="card">
+        <h3>学习路线（FR-39）</h3>
+        <div className="form">
+          <select value={routeId} onChange={(e) => void showRoute(e.target.value)}>
+            <option value="">选择知识点查看学习路线</option>
+            {categories
+              .filter((item) => item.active)
+              .map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.code} {item.name}
+                </option>
+              ))}
+          </select>
+          <button className="ghost" type="button" disabled={!routeId} onClick={() => void showRoute(routeId)}>
+            刷新路线
+          </button>
+        </div>
+        {route && (
+          <>
+            <p className="muted small">
+              目标：{route.categoryName}；路线按「前置 → 目标 → 直接后继」排序，环路在写入时即被拒绝（DOM-20）。
+            </p>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>顺序</th>
+                  <th>知识点</th>
+                  <th>角色</th>
+                  <th>前置</th>
+                </tr>
+              </thead>
+              <tbody>
+                {route.steps.map((step) => (
+                  <tr key={step.id}>
+                    <td>{step.order}</td>
+                    <td>
+                      {step.code} {step.name}
+                    </td>
+                    <td>{step.target ? "目标" : step.downstream ? "后继" : "前置"}</td>
+                    <td>{step.prerequisites.length > 0 ? step.prerequisites.join("、") : "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
       </article>
     </section>
   );

@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 /**
@@ -38,8 +39,26 @@ public class Problem extends BaseEntity {
     @Column(length = 4000)
     private String statement;
 
+    @Column(name = "solution_url", length = 500)
+    private String solutionUrl;
+
     @Column(nullable = false)
     private boolean active = true;
+
+    @Column(name = "review_status", nullable = false, length = 16)
+    private String reviewStatus = "DRAFT";
+
+    @Column(name = "reviewed_by")
+    private UUID reviewedBy;
+
+    @Column(name = "reviewed_at")
+    private OffsetDateTime reviewedAt;
+
+    @Column(name = "review_comment", length = 500)
+    private String reviewComment;
+
+    @Column(name = "version_no", nullable = false)
+    private int versionNo = 1;
 
     @Column(name = "created_by")
     private UUID createdBy;
@@ -63,8 +82,21 @@ public class Problem extends BaseEntity {
     public void setDifficulty(String difficulty) { this.difficulty = difficulty; }
     public String getStatement() { return statement; }
     public void setStatement(String statement) { this.statement = statement; }
+    public String getSolutionUrl() { return solutionUrl; }
+    public void setSolutionUrl(String solutionUrl) { this.solutionUrl = solutionUrl; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+    public String getReviewStatus() { return reviewStatus; }
+    public void setReviewStatus(String reviewStatus) { this.reviewStatus = reviewStatus; }
+    public UUID getReviewedBy() { return reviewedBy; }
+    public void setReviewedBy(UUID reviewedBy) { this.reviewedBy = reviewedBy; }
+    public OffsetDateTime getReviewedAt() { return reviewedAt; }
+    public void setReviewedAt(OffsetDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
+    public String getReviewComment() { return reviewComment; }
+    public void setReviewComment(String reviewComment) { this.reviewComment = reviewComment; }
+    public int getVersionNo() { return versionNo; }
+    public void setVersionNo(int versionNo) { this.versionNo = versionNo; }
+
     public UUID getCreatedBy() { return createdBy; }
     public void setCreatedBy(UUID createdBy) { this.createdBy = createdBy; }
     public UUID getUpdatedBy() { return updatedBy; }

@@ -34,7 +34,7 @@ public class ImportService {
     static final long MAX_BYTES = 5L * 1024 * 1024;
     static final int MAX_ROWS = 5000;
     private static final int MAX_ERRORS_IN_RESPONSE = 200;
-    private static final Set<String> KINDS = Set.of("MEMBER", "ATTENDANCE", "RESULT");
+    private static final Set<String> KINDS = Set.of("MEMBER", "ATTENDANCE", "RESULT", "PROBLEM");
 
     private final List<ImportHandler> handlers;
     private final JdbcTemplate jdbc;
@@ -241,7 +241,7 @@ public class ImportService {
     private String normalizeKind(String kindRaw) {
         String kind = kindRaw == null ? "" : kindRaw.trim().toUpperCase(Locale.ROOT);
         if (!KINDS.contains(kind)) {
-            throw ApiException.badRequest("IMPORT_KIND_INVALID", "导入类型只能是 MEMBER/ATTENDANCE/RESULT");
+            throw ApiException.badRequest("IMPORT_KIND_INVALID", "导入类型只能是 MEMBER/ATTENDANCE/RESULT/PROBLEM");
         }
         return kind;
     }

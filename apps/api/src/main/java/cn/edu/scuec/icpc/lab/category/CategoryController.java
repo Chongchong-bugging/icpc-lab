@@ -81,6 +81,12 @@ public class CategoryController {
         return categoryService.removeRelation(id, prerequisiteId);
     }
 
+    @GetMapping("/{id}/route")
+    @PreAuthorize("hasAuthority('problem:read')")
+    public CategoryService.RouteView route(@PathVariable UUID id) {
+        return categoryService.route(id);
+    }
+
     public record MergeRequest(UUID targetId, String reason) {
     }
 

@@ -470,6 +470,57 @@ public class CategoryService {
         return map;
     }
 
+    // ------------------------------------------------------------------ 学习路线（FR-39）
+
+    /**
+     * 知识点学习路线：先列全部（递归）前置知识点，再列目标本身，最后列直接后继。
+     * 写入侧已拒绝环（CATEGORY_RELATION_CYCLE），此处仍用 visited 集合防御脏数据。
+     */
+    @Transactional(readOnly = true)
+    public RouteView route(UUID categoryId) {
+        scopeGuard.requireAnyScope("problem:read");
+        AlgorithmCategory target = require(categoryId);
+        List<UUID> order = new ArrayList<>();
+        Set<UUID> visited = new HashSet<>();
+        collectPrerequisites(categoryId, visited, order);
+        if (!visited.contains(categoryId)) {
+            order.add(categoryId);
+            visited.add(categoryId);
+        }
+        List<UUID> dependents = relations.findAllByPrerequisiteId(categoryId).stream()
+                .map(relation -> relation.getCategoryId())
+                .filter(dependent -> visited.add(dependent))
+                .sorted()
+                .toList();
+        order.addAll(dependents);
+        List<RouteStep> steps = new ArrayList<>();
+        for (int index = 0; index < order.size(); index++) {
+            UUID id = order.get(index);
+            AlgorithmCategory category = require(id);
+            List<String> prerequisites = relations.findAllByCategoryId(id).stream()
+                    .map(relation -> categories.findById(relation.getPrerequisiteId())
+                            .map(AlgorithmCategory::getName).orElse(null))
+                    .filter(Objects::nonNull)
+                    .sorted()
+                    .toList();
+            steps.add(new RouteStep(index + 1, id, category.getCode(), category.getName(), category.getStage(),
+                    id.equals(target.getId()), id.equals(target.getId()) || dependents.contains(id),
+                    prerequisites));
+        }
+        return new RouteView(target.getId(), target.getName(), steps);
+    }
+
+    private void collectPrerequisites(UUID categoryId, Set<UUID> visited, List<UUID> order) {
+        for (CategoryRelation relation : relations.findAllByCategoryId(categoryId)) {
+            UUID prerequisiteId = relation.getPrerequisiteId();
+            if (!visited.add(prerequisiteId)) {
+                continue;
+            }
+            collectPrerequisites(prerequisiteId, visited, order);
+            order.add(prerequisiteId);
+        }
+    }
+
     private Map<String, Object> snapshot(CategoryAttribute attribute) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("categoryId", attribute.getCategoryId());
@@ -508,5 +559,12 @@ public class CategoryService {
     }
 
     public record CategoryNode(CategoryView category, List<CategoryNode> children) {
+    }
+
+    public record RouteStep(int order, UUID id, String code, String name, Integer stage, boolean target,
+                            boolean downstream, List<String> prerequisites) {
+    }
+
+    public record RouteView(UUID categoryId, String categoryName, List<RouteStep> steps) {
     }
 }

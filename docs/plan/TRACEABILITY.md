@@ -57,12 +57,12 @@
 | FR-36 | P2 | 薄弱项推荐训练题；解释依据、人工可调 | P2-推荐 | — | — | deferred |
 | FR-37 | P0 | 算法大类/子类/知识点三级目录；增改排序停用合并 | WP-P0-11 | `category/CategoryService.java`（MAX_DEPTH=3、merge） | `category/CategoryTest.categoryTreeAllowsThreeLevelsAndRejectsFourth_DOM18`、`mergeMovesProblemsAndKeepsAlias_DOM21` | implemented |
 | FR-38 | P0 | 分类属性：简称/说明/阶段/建议难度/排序/负责人 | WP-P0-11 | `category/AlgorithmCategory.java`（short_name/description/stage/suggested_difficulty/owner_person_id/sort_order）、`category/CategoryAttribute.java` | `category/CategoryTest.attributeUpsertValidatesValueType_DOM18` | implemented |
-| FR-39 | P1 | 前置关系与学习路线；阻止循环依赖 | P1-题库 | — | — | deferred |
+| FR-39 | P1 | 前置关系与学习路线；阻止循环依赖 | WP-P1-05 | `category/CategoryService.java`（`route`/`collectPrerequisites`）、`V4__b2_problem_plan.sql`（`category_relation`） | `CategoryRouteTest` 3 例 | implemented |
 | FR-40 | P0 | 标签区分主/辅算法、题型、技巧、年份、级别；恰一主算法 | WP-P0-12 | `problem/ProblemService.java`（PRIMARY_ALGORITHM_REQUIRED/MULTIPLE_PRIMARY_ALGORITHMS）、`problem/Tag.java` | `problem/ProblemTest`（双主/无主/改主） | implemented |
-| FR-41 | P1 | 题目批量导入/导出/去重/校验；错误行可下载重传 | P1-题库 | — | — | deferred |
-| FR-42 | P1 | 题目审核/纠错/下架/版本；未审核不进正式题单 | P1-题库 | — | — | deferred |
-| FR-43 | P1 | 按算法统计题量/难度/覆盖率/完成率/薄弱点；可下钻 | P1-统计 | — | — | deferred |
-| FR-44 | P1 | 多维组合检索；结果正确；常用筛选可保存 | P1-题库 | — | — | deferred |
+| FR-41 | P1 | 题目批量导入/导出/去重/校验；错误行可下载重传 | WP-P1-02 | `importing/ProblemImportHandler.java`、`ImportService`（KINDS 含 PROBLEM）、`ProblemService.exportCsv`、`V11__p1_problem.sql` | `ProblemImportExportTest` 4 例 | implemented |
+| FR-42 | P1 | 题目审核/纠错/下架/版本；未审核不进正式题单 | WP-P1-01 | `problem/ProblemService.java`（`submit`/`review`/`versions`/`recordVersion`）、`ProblemController`、`V11__p1_problem.sql`（`problem_version`、`review_status`） | `ProblemReviewTest` 4 例 | implemented |
+| FR-43 | P1 | 按算法统计题量/难度/覆盖率/完成率/薄弱点；可下钻 | WP-P1-04 | `problem/ProblemService.java`（`stats`/`personStats`） | `ProblemStatsTest` 4 例 | implemented |
+| FR-44 | P1 | 多维组合检索；结果正确；常用筛选可保存 | WP-P1-03 | `problem/ProblemService.java`（`search`/`savedViews`/`saveView`/`deleteView`）、`V11__p1_problem.sql`（`problem_view`） | `ProblemSearchTest` 4 例 | implemented |
 
 ## 2. 业务规则（21 条）
 
@@ -384,3 +384,25 @@
 
 1. **Q-B8-01**：备份只做「生成 + 恢复前校验」，覆盖式在线恢复不做（需停机窗口），由 `docs/ops` 部署 runbook 人工执行并留审计；恢复演练在 H5 前补。
 2. **Q-B8-02**：题目批量导入（FR-41）属 P1，`ImportService.KINDS` 目前只有 MEMBER/ATTENDANCE/RESULT；AT-13 的「导入重复/错误项」段随 P1 交付，前端导入页（Q-B7-05）一并补。
+## 15. P1-1 题库与检索条款对照（2026-11-30）
+
+| 条款 | 落地 | 证据 |
+| --- | --- | --- |
+| FR-42 未审核不进正式题单 | 非 problem:write 侧检索与导出强制 eview_status = 'APPROVED' | ProblemService.search/exportCsv 的 !scopeGuard.has("problem:write") 分支；ProblemSearchTest 读者仅见 APPROVED |
+| FR-42 自审被拒 | eview 校验 createdBy == actor → 403 SELF_REVIEW_DENIED | ProblemService.review；ProblemReviewTest |
+| FR-42 修订留前后快照 | APPROVED 后更新必须带 eason，ersion_no+1 并写 problem_version.snapshot | ProblemService.update/recordVersion；ProblemReviewTest.approvedRevisionNeedsReasonAndKeepsVersionHistory |
+| FR-41 错误行可下载重传 | ImportService 预检产出 import_row_error，GET /imports/{id}/errors.csv | ProblemImportHandler、ProblemImportExportTest |
+| FR-41 导入提示条（DOM-32） | 预检分列「成功/重复/错误」，apply 幂等（已存在题目跳过并计 skipped） | ProblemImportExportTest.importIsIdempotentAfterApply |
+| FR-44 组合检索 | 分类（含子类）/难度/来源/有题解/完成状态/关键词组合过滤 | ProblemService.search；ProblemSearchTest |
+| FR-44 保存视图 | problem_view 个人视图，同名 409、他人删除 403 | ProblemService.saveView/deleteView；ProblemSearchTest |
+| FR-43 未评估 | 无 	ask_assignment → ssessed=false、ate=null，前端显示「未评估」 | ProblemService.stats；ProblemStatsTest |
+| FR-43 可下钻 | 分类 → 题目明细、人员下钻 personStats（需 eport:read 且范围校验） | ProblemService.personStats；ProblemStatsTest |
+| FR-39 学习路线 | 递归前置 + 目标 + 直接后继，isited 防环；环路写入 409 CATEGORY_RELATION_CYCLE | CategoryService.route；CategoryRouteTest |
+| TECH-09 权限码 | 复用既有 problem:read/problem:write/import:write/report:read，仍 65 码 | 
+ode scripts/check-permissions.mjs |
+
+已知偏差与待确认：
+
+- **Q-P1-04**：题解只存 problem.solution_url 链接，题解文本/附件表属 FR-08（P1-4），未在本批建表。
+- **Q-P1-05**：export_job 的 PROBLEMS 类型未新增（题目导出走同步 GET /problems/export.csv，>5000 行 400 EXPORT_TOO_LARGE）；是否并入异步导出中心待 P1-2 评审确认。
+- **Q-P1-06**：导入模板列固定为 标题,来源,主算法编码,链接,难度,题面，标签与次算法暂不导入（登记 P1-3 题单/标签增强）。

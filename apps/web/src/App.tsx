@@ -16,6 +16,10 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { RegistrationsPage } from "./pages/RegistrationsPage";
 import { TasksPage } from "./pages/TasksPage";
 import { TeamsPage } from "./pages/TeamsPage";
+import { OrgPage } from "./pages/OrgPage";
+import { CategoryPage } from "./pages/CategoryPage";
+import { ProblemsPage } from "./pages/ProblemsPage";
+import { AdminPage } from "./pages/AdminPage";
 
 function readRoute(): RouteKey {
   const key = window.location.hash.replace(/^#\/?/, "");
@@ -80,11 +84,15 @@ export default function App() {
       {route === "contests" && allowed && <ContestsPage />}
       {route === "newbie" && allowed && <NewbiePage />}
       {route === "exports" && allowed && <ExportsPage />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports"].includes(
+      {route === "org" && allowed && <OrgPage />}
+      {route === "categories" && allowed && <CategoryPage />}
+      {route === "problems" && allowed && <ProblemsPage />}
+      {route === "admin" && allowed && <AdminPage />}
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin"].includes(
         route,
       ) &&
         allowed && <ModulePlaceholder item={item} />}
-      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports"].includes(
+      {!["home", "permissions", "profile", "registrations", "applications", "approvals", "notifications", "teams", "tasks", "attendance", "contests", "newbie", "exports", "org", "categories", "problems", "admin"].includes(
         route,
       ) &&
         !allowed && (

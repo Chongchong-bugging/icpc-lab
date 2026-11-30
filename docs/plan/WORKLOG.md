@@ -432,3 +432,22 @@ ode node_modules/vite/bin/vite.js build 通过（51 modules / 295.70 kB，gzip 8
 **决策**：B1/B2 的 H2.1/H2.2 门禁仍未人工确认，FR-01..07/09/29/37/38/40 与 WP-P0-06..14/24 保持 `implemented`/`review`，不随本次评审升级（评审记录末尾已声明）。
 
 **遗留**：Q-B7-04/05/06/08（日历页、附件/目录页、成员报名状态、备份恢复）；P1/P2 未启动；CI 未接 e2e。
+
+## 2026-11-30（B8 WP-32/33：管理域页面 + 逻辑备份与恢复前校验）
+
+**计划**：按 owner「已确认下一步」补齐 P0 可演示收尾——管理域四类页面（组织、算法目录、题目与标签、账号/角色/规则/审计/备份）与 NFR-06 备份能力；不做覆盖式在线恢复（Q-B8-01），不做题目导入页（P1/FR-41，Q-B8-02）。
+
+**执行**
+1. 后端：`V10__b8_backup.sql`（`backup_snapshot`，状态/计数/外键约束与索引）；`system/BackupService.java`（50 表白名单 JSON 快照、SHA-256、`create`/`verify`/`list`、审计 `system.backup.create|verify`）；`system/BackupController.java`（`/api/v1/system/backups`，全部 `system:config`）。
+2. 前端：`OrgPage`（部门/岗位/届次/学期 + 任职）、`CategoryPage`（三级树、父级仅 stage<3、停用/合并/前置留因）、`ProblemsPage`（分页检索、仅叶分类作主/次算法、标签 CRUD）、`AdminPage`（账号/角色/规则/审计/备份五页签）。
+3. e2e：新增 `at-13-category-problem.spec.ts`（三级目录、第四级 400、成环 409、恰一主算法 400、题目落表）+ AT-12 备份段（SYSADMIN 生成 → 校验 → 断言 checks）；修正 `at-p1-deferred` 的 AT-13 命名（原误标附件上传）、`at-11` 断言（会员可见组织只读页但写接口 403）。
+
+**验证**：`mvn -f apps/api/pom.xml -B verify` → **136 测试全绿**；`node scripts/check-permissions.mjs` → 65 一致；`tsc --noEmit` 通过；`vite build` 55 modules / 329.41 kB（gzip 94.23 kB）；`cd e2e; node node_modules/@playwright/test/cli.js test` → **12 通过 / 4 skip**。
+
+**缺陷与决策**
+- 白名单首版写了 `account`/`position`，实际表名 `user_account`/`org_position` → `Table not found`；已按真实表名并按外键依赖排序。
+- 分类编码只允许字母/数字/下划线（`VALIDATION_ERROR`），e2e 编码改为 `E2EGRAPH<ts>` 形式。
+- `selectOption` 不接受正则 label → 改为按 `id` 选项值选择。
+- 备份接口在旧进程上 404 → 重启后端加载 V10 后 200；e2e 前需确认后端已含本次迁移。
+
+**遗留**：Q-B8-01（覆盖式恢复 runbook，H5 前演练）、Q-B8-02（题目导入 P1）、Q-B7-04/05/06 仍开放；B1/B2 门禁 H2.1/H2.2 待确认。

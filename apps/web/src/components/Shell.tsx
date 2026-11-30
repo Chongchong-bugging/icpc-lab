@@ -15,7 +15,10 @@ export type RouteKey =
   | "contests"
   | "newbie"
   | "exports"
-  | "org";
+  | "org"
+  | "categories"
+  | "problems"
+  | "admin";
 
 export type NavItem = {
   key: RouteKey;
@@ -108,9 +111,30 @@ export const NAV_ITEMS: NavItem[] = [
   {
     key: "org",
     label: "组织管理",
-    permission: "member:write",
+    permission: "org:read",
     endpoint: "/api/v1/org/terms",
-    batch: "WP-P0-28",
+    batch: "WP-P0-32",
+  },
+  {
+    key: "categories",
+    label: "算法目录",
+    permission: "problem:read",
+    endpoint: "/api/v1/algorithm-categories",
+    batch: "WP-P0-32",
+  },
+  {
+    key: "problems",
+    label: "题目与标签",
+    permission: "problem:read",
+    endpoint: "/api/v1/problems",
+    batch: "WP-P0-32",
+  },
+  {
+    key: "admin",
+    label: "系统管理",
+    permission: "account:read",
+    endpoint: "/api/v1/accounts",
+    batch: "WP-P0-32",
   },
 ];
 

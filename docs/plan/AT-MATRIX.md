@@ -1,6 +1,6 @@
 # AT 验收矩阵
 
-- 版本：v1.1（2026-11-29，WP-P0-31 交付浏览器 e2e 后更新）
+- 版本：v1.2（2026-11-30，B8 管理域页面与备份校验后更新）
 - 用途：把 `docs/plan/TRACEABILITY.md` §3 的 AT-01..14 逐条落到可执行证据；服务端一列可在本仓库直接打开，浏览器列对应 `e2e/tests/*.spec.ts`。
 - 说明：浏览器 e2e 通过才在 TRACEABILITY 里把 AT 标 `verified`；P1/范围外的 AT 保持 skip 并登记原因。
 
@@ -17,8 +17,8 @@
 | AT-09 | 名额分配不超额；排序依据与调整可追溯 | P1 未启动（Q-08 排序公式待确认） | `at-p1-deferred.spec.ts` skip | deferred（P1） |
 | AT-10 | 低出勤提醒不除名；普通/集训队退出分别处理 | `application` 退出流程测试、`member/RegistrationTest` | `at-10-exit-notice.spec.ts`（先转入集训队成 TEAM_MEMBER，再退出不足 15 个工作日 → 提示告知期）通过 | verified |
 | AT-11 | 普通会员/队长/离任部长越权读取与下载被拒 | `security/PermissionRegressionTest`、`AuthorizationTest`、`FileAccessTest`、`ExportTest` | `at-11-permission.spec.ts`（无权限导航隐藏、直连 hash 回落首页）通过 | verified |
-| AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | `AttendanceTest`、`ResultTest`、`ExportTest`、`AuditAndRuleTest` | `at-12-export-audit.spec.ts`（成绩导入→修订留因；干事申请→主席审批→UI 下载 N 行 CSV）通过 | verified（备份恢复未做，Q-B7-08） |
-| AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | `category/CategoryTest`、`problem/ProblemTest`、`importing/ImportTest` | `at-p1-deferred.spec.ts` skip（前端暂无附件/目录页，Q-B7-05） | deferred（范围外页面） |
+| AT-12 | 考勤修订/成绩导入/导出/恢复备份；日志回执完整 | `AttendanceTest`、`ResultTest`、`ExportTest`、`AuditAndRuleTest`、`BackupTest`（生成/校验/仅 SYSADMIN） | `at-12-export-audit.spec.ts`（成绩导入→修订留因；干事申请→主席审批→UI 下载 N 行 CSV）通过 | verified（备份生成+校验已 e2e，覆盖式恢复 Q-B8-01） |
+| AT-13 | 三级目录+前置无环+导入重复/错误；每题一主算法 | `category/CategoryTest`、`problem/ProblemTest`、`importing/ImportTest` | `at-13-category-problem.spec.ts`（UI 建三级、第四级 400、成环 409、恰一主算法 400）通过；导入段随 P1/FR-41（Q-B8-02） | verified（P0 段；导入段 deferred） |
 | AT-14 | 多维检索与算法覆盖统计，可下钻到有效完成 | P1 未启动 | `at-p1-deferred.spec.ts` skip | deferred（P1） |
 
 ## 运行方式

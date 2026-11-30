@@ -11,8 +11,8 @@ test("AT-09 直播与录屏链路（范围外/待确认）", async () => {
   test.skip(true, "直播录屏链路未纳入首期范围（Q-B6-02 备案待确认）");
 });
 
-test("AT-13 附件上传与签名下载鉴权", async () => {
-  test.skip(true, "服务端已由 FileTest 覆盖；前端暂无附件页（Q-B7-05）");
+test("TECH-13 附件上传与签名下载鉴权", async () => {
+  test.skip(true, "服务端已由 FileTest 覆盖；前端暂无附件页（Q-B7-05）；AT-13 算法目录/题目已由 at-13-category-problem.spec.ts 覆盖");
 });
 
 test("AT-14 阶段目标与学期复盘（P1）", async () => {

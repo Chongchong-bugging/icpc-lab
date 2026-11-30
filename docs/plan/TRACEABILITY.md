@@ -495,3 +495,15 @@ ode scripts/check-permissions.mjs |
 2. 附件上传不能复用 `api()`（它会为有 body 的请求补 `application/json`），统一走 `upload.ts` 的 multipart 助手。
 3. 导入预检要求 MEMBER 模板包含 `学号,姓名,邮箱,电话,专业,年级` 六列，缺列返回 400 `IMPORT_HEADER_MISSING`。
 4. CI e2e job 与本地一致使用 H2 内存库，不需要 PostgreSQL/Docker；失败产物保留 7 天。
+
+## 21. 发布准备（H3/H5，2026-11-30）
+
+| 交付 | 文件 | 内容 | 状态 |
+|---|---|---|---|
+| 部署手册 | `docs/ops/DEPLOY.md` | 单机部署（jar + Nginx + PostgreSQL）、生产必填环境变量、首次部署与升级/回滚、最小权限 SQL、安全基线、故障排查、H5 门禁 | implemented（PG 实库执行待试运行环境） |
+| 备份与恢复手册 | `docs/ops/BACKUP-RESTORE.md` | 应用级快照（`/system/backups` 生成/列表/校验，50 表 JSON + SHA-256）、`pg_dump` + 附件每日备份、恢复演练步骤与判据、停机恢复流程与禁止项 | implemented（恢复演练待执行） |
+| 操作手册 | `docs/ops/MANUAL.md` | 11 角色职责与权限、入会/注册/队伍/任务/考勤/新生/暑训/竞赛/成绩/导出导入/管理域的操作路径、常见问题、AT-01..14 入口映射 | implemented |
+| 发布检查单 | `docs/plan/RELEASE-CHECKLIST.md` | 代码构建、迁移、AT/e2e、安全、备份、文档、运维、发布动作、已知限制（9 类 Q 项） | implemented（5 项待试运行/签字） |
+| B1/B2 评审包 | `docs/plan/REVIEW-B1B2.md` | B1（WP-P0-06..10/24）与 B2（WP-P0-11..14）门禁条目、测试证据、已知偏差、签字栏 | 待 owner 签字（不代签） |
+
+说明：发布文档不改变任何 FR/WP 状态；B1/B2 的 `implemented`/`review` 保持原样，直到 `REVIEW-B1B2.md` 签字。
